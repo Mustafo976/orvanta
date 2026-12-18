@@ -13,7 +13,7 @@ Last updated: 2026-12-19 (final)
 | Supabase schema | Applied | Migration `202612190001_init.sql` executed; 8 tables verified |
 | RLS | Applied | All tables RLS-enabled; own-row policies verified |
 | Vercel project | Complete | `bright-minds11/orvanta` |
-| Deployment | READY | Production URL: <https://orvanta-blush.vercel.app>; smoke tests passed on all public routes. |
+| Deployment | READY | Production URL: <https://orvanta-blush.vercel.app>; deployment ID `dpl_2ho2UN8ttGZjWHmpZG6xBatTaH8m`; smoke tests passed on all public routes. |
 
 ## Implemented & verified
 

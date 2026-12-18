@@ -1,6 +1,6 @@
 # ORVANTA — Production Status
 
-Last updated: 2026-12-19
+Last updated: 2026-12-19 (final)
 
 ## Infrastructure
 
@@ -8,12 +8,12 @@ Last updated: 2026-12-19
 | --- | --- | --- |
 | Local folder | Complete | `~/Projects/orvanta` |
 | Independent codebase | Complete | Next.js 16 + TypeScript, no EduBridge code reused |
-| GitHub repo | Created | `Mustafo976/orvanta` (pending push at time of doc generation; see final report for current state) |
+| GitHub repo | Complete | <https://github.com/Mustafo976/orvanta> |
 | Supabase project | Created | `orvanta`, ref `zcstrxcuinuuhbbfddhy`, region `eu-central-1`, plan: free org `BrightMinds` |
 | Supabase schema | Applied | Migration `202612190001_init.sql` executed; 8 tables verified |
 | RLS | Applied | All tables RLS-enabled; own-row policies verified |
-| Vercel project | Pending creation | See final report |
-| Deployment | Pending | See final report |
+| Vercel project | Complete | `bright-minds11/orvanta` |
+| Deployment | READY | Production URL: <https://orvanta-blush.vercel.app>; smoke tests passed on all public routes. |
 
 ## Implemented & verified
 

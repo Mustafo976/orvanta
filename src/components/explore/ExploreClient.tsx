@@ -7,7 +7,7 @@ import { Search, Loader2, Info, Bookmark, BookmarkCheck, AlertTriangle } from "l
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from "recharts";
 import { createClient } from "@/lib/supabase/client";
 
-const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="w-full h-full bg-[#dbe6ef] flex items-center justify-center text-[#5A6E80] text-sm">Loading map…</div> });
+const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="w-full h-full bg-[#081321] flex items-center justify-center text-[#9ab0c5] text-sm">Loading map…</div> });
 
 type NdviPoint = { date: string; ndvi: number; raw: number; qaModland: number | null };
 type NdviResult = {
@@ -154,12 +154,12 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
   };
 
   return (
-    <div className="bg-[#F2F0E8]">
-      <section className="bg-[#14283D] text-[#F2F0E8] py-14 md:py-20">
+    <div className="bg-[#060d18]">
+      <section className="bg-[#071425] text-[#eef3f8] py-14 md:py-20">
         <div className="container-shell">
           <p className="eyebrow mb-5">Explore Earth</p>
           <h1 className="font-serif text-[38px] md:text-[56px] leading-[1.1] mb-5 max-w-4xl">Observe change from orbit.</h1>
-          <p className="text-[17px] leading-8 text-[#C9D8E5] max-w-2xl">
+          <p className="text-[17px] leading-8 text-[#c5d7e8] max-w-2xl">
             Select a location and time range to examine real satellite-derived vegetation signals (NDVI). Results show measured values, source, and limitations.
           </p>
         </div>
@@ -169,8 +169,8 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
           {/* Controls */}
           <div className="xl:col-span-4 space-y-5">
-            <div className="bg-white border border-[rgba(20,40,61,0.1)] p-6">
-              <h2 className="font-serif text-[22px] text-[#14283D] mb-5">Observation settings</h2>
+            <div className="bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)] p-6">
+              <h2 className="font-serif text-[22px] text-[#eef3f8] mb-5">Observation settings</h2>
 
               <div className="mb-5">
                 <label className="field-label">Preset location</label>
@@ -197,7 +197,7 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
                   <input className="field-input" value={lonInput} onChange={(e) => setLonInput(e.target.value)} placeholder="e.g. 69.2401" />
                 </div>
               </div>
-              <button onClick={applyCoords} className="text-[12px] font-semibold tracking-[0.06em] uppercase text-[#14283D] border-b border-[#D7B875] pb-0.5 mb-6">
+              <button onClick={applyCoords} className="text-[12px] font-semibold tracking-[0.06em] uppercase text-[#eef3f8] border-b border-[#D7B875] pb-0.5 mb-6">
                 Apply coordinates
               </button>
 
@@ -222,15 +222,15 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
               <button onClick={runObservation} disabled={loading} className="btn-primary w-full justify-center">
                 {loading ? <><Loader2 size={16} className="animate-spin" /> Loading observation…</> : <><Search size={16} /> Run observation</>}
               </button>
-              <p className="mt-4 text-[12px] leading-6 text-[#6A7C8D]">
+              <p className="mt-4 text-[12px] leading-6 text-[#93a8bc]">
                 Tip: click the map to set coordinates. NDVI data is fetched from NASA/ORNL DAAC MODIS MOD13Q1 for the selected point.
               </p>
             </div>
 
-            <div className="bg-[#14283D] text-[#F2F0E8] p-6">
+            <div className="bg-[#071425] text-[#eef3f8] p-6">
               <div className="flex items-center gap-2 mb-3">
-                <Info size={16} className="text-[#D7B875]" />
-                <h3 className="text-[12px] font-bold tracking-[0.14em] uppercase text-[#D7B875]">How to read this</h3>
+                <Info size={16} className="text-[#d7b875]" />
+                <h3 className="text-[12px] font-bold tracking-[0.14em] uppercase text-[#d7b875]">How to read this</h3>
               </div>
               <p className="text-[13px] leading-7 text-[#C5D5E3]">
                 NDVI (Normalized Difference Vegetation Index) ranges roughly from -0.2 to 1.0 for land. Higher values generally indicate denser green vegetation. Values near 0 can indicate bare soil or sparse vegetation; negative values often indicate water. A change in NDVI is a signal of surface change—not proof of a specific cause.
@@ -240,23 +240,23 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
 
           {/* Map */}
           <div className="xl:col-span-8">
-            <div className="bg-white border border-[rgba(20,40,61,0.1)]">
-              <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-[rgba(20,40,61,0.08)] flex-wrap">
+            <div className="bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)]">
+              <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-[rgba(127,212,230,0.1)] flex-wrap">
                 <div>
-                  <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#6A7C8D]">Map view</p>
-                  <p className="text-[14px] text-[#14283D] mt-1">{layer.name} <span className="text-[#7A8A99]">· click to select location</span></p>
+                  <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#93a8bc]">Map view</p>
+                  <p className="text-[14px] text-[#eef3f8] mt-1">{layer.name} <span className="text-[#93a8bc]">· click to select location</span></p>
                 </div>
-                <div className="text-[12px] text-[#5A6E80] font-mono">
+                <div className="text-[12px] text-[#9ab0c5] font-mono">
                   {lat.toFixed(4)}, {lon.toFixed(4)}
                 </div>
               </div>
-              <div className="h-[420px] md:h-[560px]">
+              <div className="h-[420px] md:h-[560px] min-h-[420px]">
                 <MapView lat={lat} lon={lon} onMapClick={onMapClick} tileUrl={layer.url} tileAttribution={layer.attribution} tileOpacity={layer.opacity} />
               </div>
-              <div className="px-5 py-3 border-t border-[rgba(20,40,61,0.08)] flex flex-wrap gap-x-6 gap-y-2 text-[11px] text-[#6A7C8D]">
-                <span><span className="text-[#8A9AA8]">Layer source:</span> {layer.attribution}</span>
-                <span><span className="text-[#8A9AA8]">Basemap:</span> © OpenStreetMap contributors</span>
-                <span><span className="text-[#8A9AA8]">GIBS date:</span> 2024-06-01 (context imagery)</span>
+              <div className="px-5 py-3 border-t border-[rgba(127,212,230,0.1)] flex flex-wrap gap-x-6 gap-y-2 text-[11px] text-[#93a8bc]">
+                <span><span className="text-[#8fa4b8]">Layer source:</span> {layer.attribution}</span>
+                <span><span className="text-[#8fa4b8]">Basemap:</span> © OpenStreetMap contributors</span>
+                <span><span className="text-[#8fa4b8]">GIBS date:</span> 2024-06-01 (context imagery)</span>
               </div>
             </div>
           </div>
@@ -265,7 +265,7 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
         {/* Results */}
         <div ref={resultRef} className="mt-8 space-y-6">
           {error && (
-            <div className="bg-[#FDF3F1] border border-[#E8CFC9] p-5 flex gap-3 text-[#7A2E25]">
+            <div className="bg-[rgba(120,40,35,0.18)] border border-[rgba(220,120,110,0.25)] p-5 flex gap-3 text-[#f2b8b1]">
               <AlertTriangle size={18} className="shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold text-[14px] mb-1">Observation could not be completed</p>
@@ -277,41 +277,41 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
           {result && (
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                <div className="bg-white border border-[rgba(20,40,61,0.1)] p-6">
-                  <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#6A7C8D] mb-2">Mean NDVI (Period A)</p>
-                  <p className="font-serif text-[36px] text-[#14283D]">{fmtNdvi(result.periodA.mean)}</p>
-                  <p className="text-[12px] text-[#6A7C8D] mt-2 leading-5">{result.periodA.label}</p>
-                  <p className="text-[12px] text-[#8A9AA8] mt-1">{result.periodA.count} observations</p>
+                <div className="bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)] p-6">
+                  <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#93a8bc] mb-2">Mean NDVI (Period A)</p>
+                  <p className="font-serif text-[36px] text-[#eef3f8]">{fmtNdvi(result.periodA.mean)}</p>
+                  <p className="text-[12px] text-[#93a8bc] mt-2 leading-5">{result.periodA.label}</p>
+                  <p className="text-[12px] text-[#8fa4b8] mt-1">{result.periodA.count} observations</p>
                 </div>
-                <div className="bg-white border border-[rgba(20,40,61,0.1)] p-6">
-                  <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#6A7C8D] mb-2">Mean NDVI (Period B)</p>
-                  <p className="font-serif text-[36px] text-[#14283D]">{fmtNdvi(result.periodB.mean)}</p>
-                  <p className="text-[12px] text-[#6A7C8D] mt-2 leading-5">{result.periodB.label}</p>
-                  <p className="text-[12px] text-[#8A9AA8] mt-1">{result.periodB.count} observations</p>
+                <div className="bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)] p-6">
+                  <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#93a8bc] mb-2">Mean NDVI (Period B)</p>
+                  <p className="font-serif text-[36px] text-[#eef3f8]">{fmtNdvi(result.periodB.mean)}</p>
+                  <p className="text-[12px] text-[#93a8bc] mt-2 leading-5">{result.periodB.label}</p>
+                  <p className="text-[12px] text-[#8fa4b8] mt-1">{result.periodB.count} observations</p>
                 </div>
-                <div className="bg-white border border-[rgba(20,40,61,0.1)] p-6">
-                  <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#6A7C8D] mb-2">Change (B − A)</p>
-                  <p className={`font-serif text-[36px] ${result.delta !== null && result.delta < -0.01 ? "text-[#A44A3F]" : result.delta !== null && result.delta > 0.01 ? "text-[#3E7B57]" : "text-[#14283D]"}`}>
+                <div className="bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)] p-6">
+                  <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#93a8bc] mb-2">Change (B − A)</p>
+                  <p className={`font-serif text-[36px] ${result.delta !== null && result.delta < -0.01 ? "text-[#A44A3F]" : result.delta !== null && result.delta > 0.01 ? "text-[#3E7B57]" : "text-[#eef3f8]"}`}>
                     {result.delta !== null ? (result.delta > 0 ? "+" : "") + result.delta.toFixed(3) : "—"}
                   </p>
-                  <p className="text-[12px] text-[#6A7C8D] mt-2 leading-5">
+                  <p className="text-[12px] text-[#93a8bc] mt-2 leading-5">
                     {result.delta === null ? "Insufficient data" : Math.abs(result.delta) < 0.01 ? "Small / near-stable signal" : result.delta < 0 ? "Lower mean NDVI in later period" : "Higher mean NDVI in later period"}
                   </p>
                 </div>
-                <div className="bg-white border border-[rgba(20,40,61,0.1)] p-6">
-                  <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#6A7C8D] mb-2">Observations</p>
-                  <p className="font-serif text-[36px] text-[#14283D]">{result.points.length}</p>
-                  <p className="text-[12px] text-[#6A7C8D] mt-2 leading-5">MODIS 16-day composites at selected point</p>
-                  <p className="text-[12px] text-[#8A9AA8] mt-1">250 m product</p>
+                <div className="bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)] p-6">
+                  <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#93a8bc] mb-2">Observations</p>
+                  <p className="font-serif text-[36px] text-[#eef3f8]">{result.points.length}</p>
+                  <p className="text-[12px] text-[#93a8bc] mt-2 leading-5">MODIS 16-day composites at selected point</p>
+                  <p className="text-[12px] text-[#8fa4b8] mt-1">250 m product</p>
                 </div>
               </div>
 
-              <div className="bg-white border border-[rgba(20,40,61,0.1)] p-6 md:p-8">
+              <div className="bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)] p-6 md:p-8">
                 <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
                   <div>
                     <p className="eyebrow eyebrow-dark mb-3">Time series</p>
-                    <h2 className="font-serif text-[28px] text-[#14283D]">NDVI over time</h2>
-                    <p className="text-[14px] text-[#5A6E80] mt-2">Each point is a MOD13Q1 16-day composite value (scaled from raw product value × 0.0001).</p>
+                    <h2 className="font-serif text-[28px] text-[#eef3f8]">NDVI over time</h2>
+                    <p className="text-[14px] text-[#9ab0c5] mt-2">Each point is a MOD13Q1 16-day composite value (scaled from raw product value × 0.0001).</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <button onClick={saveObservation} disabled={saving || saved} className="btn-outline-dark !py-3 !px-5 !text-[12px]">
@@ -320,8 +320,11 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
                   </div>
                 </div>
                 {saveMsg && (
-                  <div className={`mb-5 p-4 text-[13px] leading-6 ${saveMsg.includes("Sign in") ? "bg-[#F6F4EE] border border-[#D7CDAA] text-[#5C4A1E]" : saved ? "bg-[#F2F8F4] border border-[#CFE2D5] text-[#2F5E43]" : "bg-[#FDF3F1] border border-[#E8CFC9] text-[#7A2E25]"}`}>
-                    {saveMsg} {saveMsg.includes("Sign in") && <a href={`/auth/sign-in?next=${encodeURIComponent("/explore")}`} className="underline font-semibold ml-1">Sign in</a>}
+                  <div className={`mb-5 p-4 text-[13px] leading-6 ${saveMsg.includes("Sign in") ? "bg-[rgba(127,212,230,0.06)] border border-[rgba(127,212,230,0.2)] text-[#cfe0ef]" : saved ? "bg-[rgba(40,120,80,0.16)] border border-[rgba(120,200,150,0.25)] text-[#bde5ca]" : "bg-[rgba(120,40,35,0.18)] border border-[rgba(220,120,110,0.25)] text-[#f2b8b1]"}`}>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+                      <span>{saveMsg}</span>
+                      {saveMsg.includes("Sign in") && <a href={`/auth/sign-in?next=${encodeURIComponent("/explore")}`} className="btn-primary !py-2 !px-4 !text-[11px] self-start shrink-0">Sign in to save</a>}
+                    </div>
                   </div>
                 )}
                 <div className="h-[340px] md:h-[420px]">
@@ -339,9 +342,9 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-white border border-[rgba(20,40,61,0.1)] p-6 md:p-8">
-                  <h3 className="font-serif text-[22px] text-[#14283D] mb-4">Methodology</h3>
-                  <ol className="space-y-3 text-[14px] leading-7 text-[#445565] list-decimal pl-5">
+                <div className="bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)] p-6 md:p-8">
+                  <h3 className="font-serif text-[22px] text-[#eef3f8] mb-4">Methodology</h3>
+                  <ol className="space-y-3 text-[14px] leading-7 text-[#b7c9da] list-decimal pl-5">
                     <li>Selected point: <span className="font-mono text-[13px]">{result.lat.toFixed(4)}, {result.lon.toFixed(4)}</span>.</li>
                     <li>Requested MODIS {result.product} NDVI values from ORNL DAAC MODIS/VIIRS Subset API for {result.startDate} to {result.endDate}.</li>
                     <li>Converted raw NDVI integers using MODIS scale factor (× 0.0001).</li>
@@ -349,13 +352,13 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
                     <li>Displayed the measured time series and period comparison. No causal claim is made.</li>
                   </ol>
                 </div>
-                <div className="bg-white border border-[rgba(20,40,61,0.1)] p-6 md:p-8">
-                  <h3 className="font-serif text-[22px] text-[#14283D] mb-4">Limitations & source</h3>
-                  <ul className="space-y-3 text-[14px] leading-7 text-[#445565]">
-                    <li className="flex gap-3"><span className="text-[#D7B875] mt-0.5">—</span><span>NDVI is a vegetation-signal indicator, not a direct measure of forest area, biomass, or cause of change.</span></li>
-                    <li className="flex gap-3"><span className="text-[#D7B875] mt-0.5">—</span><span>MODIS 250 m pixels mix land covers; small features may be blurred or missed.</span></li>
-                    <li className="flex gap-3"><span className="text-[#D7B875] mt-0.5">—</span><span>Cloud, snow, smoke, seasonality, and sensor/view angle can affect values. Averages can hide within-period variation.</span></li>
-                    <li className="flex gap-3"><span className="text-[#D7B875] mt-0.5">—</span><span><span className="font-semibold text-[#14283D]">Source:</span> {result.source}.</span></li>
+                <div className="bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)] p-6 md:p-8">
+                  <h3 className="font-serif text-[22px] text-[#eef3f8] mb-4">Limitations & source</h3>
+                  <ul className="space-y-3 text-[14px] leading-7 text-[#b7c9da]">
+                    <li className="flex gap-3"><span className="text-[#d7b875] mt-0.5">—</span><span>NDVI is a vegetation-signal indicator, not a direct measure of forest area, biomass, or cause of change.</span></li>
+                    <li className="flex gap-3"><span className="text-[#d7b875] mt-0.5">—</span><span>MODIS 250 m pixels mix land covers; small features may be blurred or missed.</span></li>
+                    <li className="flex gap-3"><span className="text-[#d7b875] mt-0.5">—</span><span>Cloud, snow, smoke, seasonality, and sensor/view angle can affect values. Averages can hide within-period variation.</span></li>
+                    <li className="flex gap-3"><span className="text-[#d7b875] mt-0.5">—</span><span><span className="font-semibold text-[#eef3f8]">Source:</span> {result.source}.</span></li>
                   </ul>
                 </div>
               </div>

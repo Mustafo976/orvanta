@@ -14,7 +14,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F2F0E8]">
+    <div className="min-h-screen flex flex-col bg-[#060d18] text-[#eef3f8]">
       <Header userEmail={email} />
       <main className="flex-1">{children}</main>
       <Footer />

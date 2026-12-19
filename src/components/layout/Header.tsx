@@ -18,8 +18,8 @@ export function Header({ userEmail }: { userEmail?: string | null }) {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-50 bg-[#14283D]/96 backdrop-blur border-b border-white/10">
-      <div className="container-shell flex items-center justify-between h-[76px]">
+    <header className="sticky top-0 z-50 bg-[#081321]/82 backdrop-blur-xl border-b border-[rgba(127,212,230,0.12)]">
+      <div className="container-shell flex items-center justify-between h-[78px]">
         <Link href="/" className="flex items-center gap-3 shrink-0" aria-label="ORVANTA home">
           <Image src="/logo-orvanta-light.svg" alt="ORVANTA" width={210} height={48} priority className="h-10 w-auto" />
         </Link>
@@ -31,7 +31,7 @@ export function Header({ userEmail }: { userEmail?: string | null }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`text-[13px] tracking-[0.06em] transition-colors ${active ? "text-[#D7B875]" : "text-[#E6EDF3]/85 hover:text-[#D7B875]"}`}
+                className={`text-[13px] tracking-[0.06em] transition-colors ${active ? "text-[#9fd3e2]" : "text-[#d6e4f1]/78 hover:text-[#9fd3e2]"}`}
               >
                 {item.label}
               </Link>
@@ -41,11 +41,11 @@ export function Header({ userEmail }: { userEmail?: string | null }) {
 
         <div className="hidden lg:flex items-center gap-5">
           {userEmail ? (
-            <Link href="/account" className="text-[13px] text-[#D7B875] hover:text-[#e6d39a] tracking-[0.04em]">
+            <Link href="/account" className="text-[13px] text-[#9fd3e2] hover:text-[#c8edf5] tracking-[0.04em]">
               My Account
             </Link>
           ) : (
-            <Link href="/auth/sign-in" className="text-[13px] text-[#E6EDF3]/85 hover:text-[#D7B875] tracking-[0.04em]">
+            <Link href="/auth/sign-in" className="text-[13px] text-[#d6e4f1]/78 hover:text-[#9fd3e2] tracking-[0.04em]">
               Sign in
             </Link>
           )}
@@ -55,7 +55,7 @@ export function Header({ userEmail }: { userEmail?: string | null }) {
         </div>
 
         <button
-          className="lg:hidden text-[#F2F0E8] p-2 -mr-2"
+          className="lg:hidden text-[#eef3f8] p-2 -mr-2"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
@@ -65,14 +65,14 @@ export function Header({ userEmail }: { userEmail?: string | null }) {
       </div>
 
       {open && (
-        <div className="lg:hidden border-t border-white/10 bg-[#14283D]">
+        <div className="lg:hidden border-t border-[rgba(127,212,230,0.12)] bg-[#081321]/96 backdrop-blur-xl">
           <nav className="container-shell py-6 flex flex-col gap-1" aria-label="Mobile">
             {nav.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="py-3 text-[15px] text-[#E6EDF3]/90 hover:text-[#D7B875] border-b border-white/5"
+                className="py-3 text-[15px] text-[#E6EDF3]/90 hover:text-[#9fd3e2] border-b border-white/5"
               >
                 {item.label}
               </Link>

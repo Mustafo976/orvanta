@@ -44,25 +44,26 @@ export function SignInClient() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F2F0E8] flex flex-col">
-      <div className="p-6">
+    <div className="min-h-screen bg-[#060d18] flex flex-col relative overflow-hidden">
+      <div className="absolute inset-0 pointer-events-none" style={{backgroundImage:'radial-gradient(1px 1px at 15% 20%, rgba(255,255,255,0.7), transparent), radial-gradient(1px 1px at 70% 30%, rgba(255,255,255,0.4), transparent), radial-gradient(1px 1px at 85% 70%, rgba(255,255,255,0.5), transparent), radial-gradient(ellipse 700px 360px at 70% 40%, rgba(46,120,180,0.16), transparent 70%)'}} />
+      <div className="p-6 relative">
         <Link href="/" className="inline-block">
-          <Image src="/logo-orvanta.svg" alt="ORVANTA" width={200} height={46} className="h-9 w-auto" />
+          <Image src="/logo-orvanta-light.svg" alt="ORVANTA" width={200} height={46} className="h-9 w-auto" />
         </Link>
       </div>
-      <div className="flex-1 flex items-center justify-center px-6 py-12">
-        <div className="w-full max-w-[480px] bg-white border border-[rgba(20,40,61,0.1)] p-10 md:p-12">
+      <div className="flex-1 flex items-center justify-center px-6 py-12 relative">
+        <div className="w-full max-w-[480px] bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)] p-10 md:p-12">
           <p className="eyebrow eyebrow-dark mb-5">Account</p>
-          <h1 className="font-serif text-[36px] text-[#14283D] leading-[1.15] mb-4">Sign in to ORVANTA</h1>
-          <p className="text-[15px] leading-7 text-[#526577] mb-8">
+          <h1 className="font-serif text-[36px] text-[#eef3f8] leading-[1.15] mb-4">Sign in to ORVANTA</h1>
+          <p className="text-[15px] leading-7 text-[#a9bfd2] mb-8">
             Save observations, keep favorite research, and build your personal Earth-observation collection.
           </p>
 
           {error && (
-            <div className="mb-6 p-4 bg-[#FDF3F1] border border-[#E8CFC9] text-[14px] text-[#7A2E25] leading-6">
+            <div className="mb-6 p-4 bg-[rgba(120,40,35,0.18)] border border-[rgba(220,120,110,0.25)] text-[14px] text-[#f2b8b1] leading-6">
               {error}
               {error.toLowerCase().includes("provider") || error.toLowerCase().includes("oauth") ? (
-                <p className="mt-2 text-[13px] text-[#6A3A33]">
+                <p className="mt-2 text-[13px] text-[#e7c2bc]">
                   Google sign-in requires OAuth configuration in the Supabase project dashboard. See docs/PRODUCTION_STATUS.md for setup steps.
                 </p>
               ) : null}
@@ -72,7 +73,7 @@ export function SignInClient() {
           <button
             onClick={signInWithGoogle}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-3 bg-[#14283D] text-[#F2F0E8] px-6 py-4 text-[14px] font-semibold tracking-[0.01em] hover:bg-[#0E1D2E] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-3 bg-[#071425] text-[#eef3f8] px-6 py-4 text-[14px] font-semibold tracking-[0.01em] hover:bg-[#081321] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
               <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615Z"/>
@@ -83,22 +84,22 @@ export function SignInClient() {
             {loading ? "Redirecting..." : "Continue with Google"}
           </button>
 
-          <p className="mt-6 text-[12px] leading-6 text-[#7A8A99] text-center">
+          <p className="mt-6 text-[12px] leading-6 text-[#93a8bc] text-center">
             By signing in, you agree to use ORVANTA responsibly. Your account is used only for authentication and saving your own observations.
           </p>
 
           <hr className="hairline my-8" />
 
           <div className="text-center">
-            <p className="text-[14px] text-[#526577] mb-3">Just exploring?</p>
-            <Link href="/explore" className="text-[14px] font-semibold text-[#14283D] underline decoration-[#D7B875] underline-offset-4 hover:text-[#0E1D2E]">
+            <p className="text-[14px] text-[#a9bfd2] mb-3">Just exploring?</p>
+            <Link href="/explore" className="text-[14px] font-semibold text-[#eef3f8] underline decoration-[#7fd4e6] underline-offset-4 hover:text-[#c8edf5]">
               Continue as guest
             </Link>
           </div>
         </div>
       </div>
-      <div className="p-6 text-center text-[12px] text-[#7A8A99]">
-        <Link href="/" className="hover:text-[#14283D]">← Back to home</Link>
+      <div className="p-6 text-center text-[12px] text-[#93a8bc] relative">
+        <Link href="/" className="hover:text-[#eef3f8]">← Back to home</Link>
       </div>
     </div>
   );

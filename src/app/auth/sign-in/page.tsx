@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function SignInPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F2F0E8]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#060d18]" />}>
       <SignInClient />
     </Suspense>
   );

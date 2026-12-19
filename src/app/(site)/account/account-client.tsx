@@ -51,8 +51,8 @@ export function AccountClient({ user, profile, initialObservations, initialFavor
   };
 
   return (
-    <div className="bg-[#F2F0E8] min-h-screen">
-      <section className="bg-[#14283D] text-[#F2F0E8] py-14 md:py-20">
+    <div className="bg-[#060d18] min-h-screen">
+      <section className="bg-[#071425] text-[#eef3f8] py-14 md:py-20">
         <div className="container-shell">
           <p className="eyebrow mb-5">Account</p>
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
@@ -62,15 +62,15 @@ export function AccountClient({ user, profile, initialObservations, initialFavor
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={profile.avatar_url} alt="" className="w-full h-full object-cover" />
                 ) : (
-                  <User size={28} className="text-[#D7B875]" />
+                  <User size={28} className="text-[#d7b875]" />
                 )}
               </div>
               <div>
                 <h1 className="font-serif text-[34px] md:text-[46px] leading-[1.1]">{profile.full_name || "Your account"}</h1>
-                <p className="text-[#B9C9D8] mt-2 text-[15px]">{user.email}</p>
+                <p className="text-[#b7c9d8] mt-2 text-[15px]">{user.email}</p>
               </div>
             </div>
-            <button onClick={signOut} disabled={busy === "signout"} className="inline-flex items-center gap-2 text-[13px] text-[#D4DFE8] border border-white/20 px-5 py-3 hover:border-[#D7B875] hover:text-[#D7B875] transition-colors self-start">
+            <button onClick={signOut} disabled={busy === "signout"} className="inline-flex items-center gap-2 text-[13px] text-[#cfe0ef] border border-white/20 px-5 py-3 hover:border-[#7fd4e6] hover:text-[#9fd3e2] transition-colors self-start">
               <LogOut size={15} /> {busy === "signout" ? "Signing out..." : "Sign out"}
             </button>
           </div>
@@ -78,72 +78,72 @@ export function AccountClient({ user, profile, initialObservations, initialFavor
       </section>
 
       <div className="container-shell py-10 space-y-8">
-        {message && <div className="p-4 bg-[#FDF3F1] border border-[#E8CFC9] text-[14px] text-[#7A2E25]">{message}</div>}
+        {message && <div className="p-4 bg-[rgba(120,40,35,0.18)] border border-[rgba(220,120,110,0.25)] text-[14px] text-[#f2b8b1]">{message}</div>}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-4 space-y-6">
-            <div className="bg-white border border-[rgba(20,40,61,0.1)] p-7">
-              <h2 className="font-serif text-[24px] text-[#14283D] mb-5">Profile</h2>
+            <div className="bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)] p-7">
+              <h2 className="font-serif text-[24px] text-[#eef3f8] mb-5">Profile</h2>
               <dl className="space-y-4 text-[14px]">
                 <div>
-                  <dt className="text-[#6A7C8D] text-[11px] font-semibold tracking-[0.12em] uppercase mb-1">Name</dt>
-                  <dd className="text-[#22384A]">{profile.full_name || "Not provided"}</dd>
+                  <dt className="text-[#93a8bc] text-[11px] font-semibold tracking-[0.12em] uppercase mb-1">Name</dt>
+                  <dd className="text-[#dbe7f3]">{profile.full_name || "Not provided"}</dd>
                 </div>
                 <div>
-                  <dt className="text-[#6A7C8D] text-[11px] font-semibold tracking-[0.12em] uppercase mb-1">Email</dt>
-                  <dd className="text-[#22384A]">{user.email}</dd>
+                  <dt className="text-[#93a8bc] text-[11px] font-semibold tracking-[0.12em] uppercase mb-1">Email</dt>
+                  <dd className="text-[#dbe7f3]">{user.email}</dd>
                 </div>
                 <div>
-                  <dt className="text-[#6A7C8D] text-[11px] font-semibold tracking-[0.12em] uppercase mb-1">Account ID</dt>
-                  <dd className="text-[#6A7C8D] font-mono text-[12px] break-all">{user.id}</dd>
+                  <dt className="text-[#93a8bc] text-[11px] font-semibold tracking-[0.12em] uppercase mb-1">Account ID</dt>
+                  <dd className="text-[#93a8bc] font-mono text-[12px] break-all">{user.id}</dd>
                 </div>
               </dl>
-              <p className="mt-6 text-[12px] leading-6 text-[#7A8A99]">
+              <p className="mt-6 text-[12px] leading-6 text-[#93a8bc]">
                 Profile details are sourced from your Google account via Supabase Auth. Personal data is protected by Row Level Security.
               </p>
             </div>
 
-            <div className="bg-[#14283D] text-[#F2F0E8] p-7">
+            <div className="bg-[#071425] text-[#eef3f8] p-7">
               <h3 className="font-serif text-[22px] mb-3">Explore more</h3>
-              <p className="text-[14px] leading-7 text-[#C2D3E1] mb-5">Run a new observation and save it to your collection.</p>
+              <p className="text-[14px] leading-7 text-[#bfd2e3] mb-5">Run a new observation and save it to your collection.</p>
               <Link href="/explore" className="btn-primary !py-3 !px-5 !text-[12px]">Open Explorer</Link>
             </div>
           </div>
 
           <div className="lg:col-span-8 space-y-8">
-            <div className="bg-white border border-[rgba(20,40,61,0.1)] p-7">
+            <div className="bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)] p-7">
               <div className="flex items-center gap-3 mb-6">
-                <MapPin size={20} className="text-[#7FA6C5]" strokeWidth={1.5} />
-                <h2 className="font-serif text-[26px] text-[#14283D]">Saved observations</h2>
-                <span className="ml-auto text-[12px] text-[#6A7C8D]">{observations.length}</span>
+                <MapPin size={20} className="text-[#7fd4e6]" strokeWidth={1.5} />
+                <h2 className="font-serif text-[26px] text-[#eef3f8]">Saved observations</h2>
+                <span className="ml-auto text-[12px] text-[#93a8bc]">{observations.length}</span>
               </div>
               {observations.length === 0 ? (
-                <div className="py-10 text-center border border-dashed border-[rgba(20,40,61,0.15)] bg-[#FAFAF7]">
-                  <p className="text-[15px] text-[#526577] mb-2">No saved observations yet.</p>
-                  <p className="text-[13px] text-[#7A8A99] mb-5">Run an observation in Explore Earth and save it here.</p>
-                  <Link href="/explore" className="text-[13px] font-semibold text-[#14283D] underline decoration-[#D7B875] underline-offset-4">Go to Explore Earth</Link>
+                <div className="py-10 text-center border border-dashed border-[rgba(127,212,230,0.18)] bg-[rgba(10,22,38,0.6)]">
+                  <p className="text-[15px] text-[#a9bfd2] mb-2">No saved observations yet.</p>
+                  <p className="text-[13px] text-[#93a8bc] mb-5">Run an observation in Explore Earth and save it here.</p>
+                  <Link href="/explore" className="text-[13px] font-semibold text-[#eef3f8] underline decoration-[#7fd4e6] underline-offset-4">Go to Explore Earth</Link>
                 </div>
               ) : (
                 <div className="space-y-4">
                   {observations.map((o) => (
-                    <div key={o.id} className="border border-[rgba(20,40,61,0.1)] p-5 flex flex-col sm:flex-row sm:items-start gap-4">
+                    <div key={o.id} className="border border-[rgba(127,212,230,0.14)] p-5 flex flex-col sm:flex-row sm:items-start gap-4">
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-[16px] font-semibold text-[#14283D] mb-1">{o.title}</h3>
-                        <p className="text-[13px] text-[#5A6E80] mb-2">{o.region_name}</p>
-                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#6A7C8D]">
+                        <h3 className="text-[16px] font-semibold text-[#eef3f8] mb-1">{o.title}</h3>
+                        <p className="text-[13px] text-[#9ab0c5] mb-2">{o.region_name}</p>
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#93a8bc]">
                           <span>{o.start_date} to {o.end_date}</span>
                           <span>{Number(o.lat).toFixed(4)}, {Number(o.lon).toFixed(4)}</span>
                           {o.result_summary?.delta !== undefined && o.result_summary?.delta !== null && (
                             <span>Δ NDVI: {Number(o.result_summary.delta) > 0 ? "+" : ""}{Number(o.result_summary.delta).toFixed(3)}</span>
                           )}
                         </div>
-                        <p className="text-[11px] text-[#8A9AA8] mt-2">Saved {formatDate(o.created_at)}</p>
+                        <p className="text-[11px] text-[#8fa4b8] mt-2">Saved {formatDate(o.created_at)}</p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <Link href={`/explore?lat=${o.lat}&lon=${o.lon}&start=${o.start_date}&end=${o.end_date}`} className="p-2 text-[#5A6E80] hover:text-[#14283D] hover:bg-[#F2F0E8]" title="Open in explorer">
+                        <Link href={`/explore?lat=${o.lat}&lon=${o.lon}&start=${o.start_date}&end=${o.end_date}`} className="p-2 text-[#9ab0c5] hover:text-[#eef3f8] hover:bg-[#060d18]" title="Open in explorer">
                           <ExternalLink size={16} />
                         </Link>
-                        <button onClick={() => deleteObservation(o.id)} disabled={busy === o.id} className="p-2 text-[#8A6A6A] hover:text-[#A44A3F] hover:bg-[#FDF3F1]" title="Delete">
+                        <button onClick={() => deleteObservation(o.id)} disabled={busy === o.id} className="p-2 text-[#8A6A6A] hover:text-[#A44A3F] hover:bg-[rgba(120,40,35,0.18)]" title="Delete">
                           <Trash2 size={16} />
                         </button>
                       </div>
@@ -153,17 +153,17 @@ export function AccountClient({ user, profile, initialObservations, initialFavor
               )}
             </div>
 
-            <div className="bg-white border border-[rgba(20,40,61,0.1)] p-7">
+            <div className="bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)] p-7">
               <div className="flex items-center gap-3 mb-6">
-                <Bookmark size={20} className="text-[#7FA6C5]" strokeWidth={1.5} />
-                <h2 className="font-serif text-[26px] text-[#14283D]">Favorite research</h2>
-                <span className="ml-auto text-[12px] text-[#6A7C8D]">{favorites.length}</span>
+                <Bookmark size={20} className="text-[#7fd4e6]" strokeWidth={1.5} />
+                <h2 className="font-serif text-[26px] text-[#eef3f8]">Favorite research</h2>
+                <span className="ml-auto text-[12px] text-[#93a8bc]">{favorites.length}</span>
               </div>
               {favorites.length === 0 ? (
-                <div className="py-10 text-center border border-dashed border-[rgba(20,40,61,0.15)] bg-[#FAFAF7]">
-                  <p className="text-[15px] text-[#526577] mb-2">No favorites saved yet.</p>
-                  <p className="text-[13px] text-[#7A8A99] mb-5">Save publications from the Research Library to find them here.</p>
-                  <Link href="/library" className="text-[13px] font-semibold text-[#14283D] underline decoration-[#D7B875] underline-offset-4">Browse the library</Link>
+                <div className="py-10 text-center border border-dashed border-[rgba(127,212,230,0.18)] bg-[rgba(10,22,38,0.6)]">
+                  <p className="text-[15px] text-[#a9bfd2] mb-2">No favorites saved yet.</p>
+                  <p className="text-[13px] text-[#93a8bc] mb-5">Save publications from the Research Library to find them here.</p>
+                  <Link href="/library" className="text-[13px] font-semibold text-[#eef3f8] underline decoration-[#7fd4e6] underline-offset-4">Browse the library</Link>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -171,13 +171,13 @@ export function AccountClient({ user, profile, initialObservations, initialFavor
                     const p = pubFromFav(f);
                     if (!p) return null;
                     return (
-                      <div key={f.id} className="border border-[rgba(20,40,61,0.1)] p-5 flex flex-col sm:flex-row sm:items-start gap-4">
+                      <div key={f.id} className="border border-[rgba(127,212,230,0.14)] p-5 flex flex-col sm:flex-row sm:items-start gap-4">
                         <div className="flex-1">
-                          <p className="text-[11px] tracking-[0.12em] uppercase text-[#6A7C8D] mb-2">{p.is_sample ? "Sample template" : "Publication"}</p>
-                          <Link href={`/library/${p.slug}`} className="text-[16px] font-semibold text-[#14283D] hover:underline decoration-[#D7B875] underline-offset-4">{p.title}</Link>
-                          <p className="text-[13px] text-[#5A6E80] mt-2 line-clamp-2">{p.summary}</p>
+                          <p className="text-[11px] tracking-[0.12em] uppercase text-[#93a8bc] mb-2">{p.is_sample ? "Sample template" : "Publication"}</p>
+                          <Link href={`/library/${p.slug}`} className="text-[16px] font-semibold text-[#eef3f8] hover:underline decoration-[#7fd4e6] underline-offset-4">{p.title}</Link>
+                          <p className="text-[13px] text-[#9ab0c5] mt-2 line-clamp-2">{p.summary}</p>
                         </div>
-                        <button onClick={() => removeFavorite(f.id)} disabled={busy === f.id} className="p-2 text-[#8A6A6A] hover:text-[#A44A3F] hover:bg-[#FDF3F1] shrink-0" title="Remove">
+                        <button onClick={() => removeFavorite(f.id)} disabled={busy === f.id} className="p-2 text-[#8A6A6A] hover:text-[#A44A3F] hover:bg-[rgba(120,40,35,0.18)] shrink-0" title="Remove">
                           <Trash2 size={16} />
                         </button>
                       </div>

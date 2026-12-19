@@ -1,22 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Source_Serif_4, Source_Sans_3 } from "next/font/google";
+import { Source_Serif_4, Inter } from "next/font/google";
 import "./globals.css";
+import { getLocale } from "@/lib/i18n/server";
+import { getDir } from "@/lib/i18n/config";
 
 const serif = Source_Serif_4({
-  variable: "--font-source-serif",
-  subsets: ["latin"],
+  variable: "--font-serif",
+  subsets: ["latin", "cyrillic", "latin-ext", "greek", "vietnamese"],
+  display: "swap",
   weight: ["400", "500", "600", "700"],
+});
+
+const sans = Inter({
+  variable: "--font-sans",
+  subsets: ["latin", "cyrillic", "latin-ext", "greek", "vietnamese"],
   display: "swap",
 });
 
-const sans = Source_Sans_3({
-  variable: "--font-source-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://orvanta.vercel.app";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://orvanta-blush.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -40,29 +41,16 @@ export const metadata: Metadata = {
   creator: "Mustafo Nigmanjonov",
   publisher: "ORVANTA",
   manifest: "/manifest.json",
-  icons: {
-    icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-    ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
-  },
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
-    locale: "en_US",
     url: siteUrl,
     siteName: "ORVANTA",
     title: "ORVANTA — Earth Intelligence & Research",
     description:
       "ORVANTA explores Earth's changing environment through satellite imagery, science, and technology.",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "ORVANTA — Earth Intelligence & Research",
-      },
-    ],
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "ORVANTA — Earth Intelligence & Research" }],
+    locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
@@ -71,24 +59,34 @@ export const metadata: Metadata = {
       "ORVANTA explores Earth's changing environment through satellite imagery, science, and technology.",
     images: ["/og-image.png"],
   },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
   robots: { index: true, follow: true },
   category: "science",
 };
 
 export const viewport: Viewport = {
   themeColor: "#081321",
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
-  colorScheme: "light",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+  const dir = getDir(locale);
   return (
-    <html lang="en">
+    <html lang={locale} dir={dir}>
       <body className={`${serif.variable} ${sans.variable} antialiased`}>
         {children}
       </body>

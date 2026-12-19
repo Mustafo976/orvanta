@@ -59,12 +59,12 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
   const [compareStart, setCompareStart] = useState("2020-01-01");
   const [compareEnd, setCompareEnd] = useState("2020-12-31");
   const [imageryDate, setImageryDate] = useState("2024-06-01");
-  const [basemap, setBasemap] = useState<"osm" | "sat">("osm");
+  const [basemap, setBasemap] = useState<"osm" | "sat">("sat");
   const [activeLayers, setActiveLayers] = useState<string[]>(["truecolor"]);
   const [opacity, setOpacity] = useState<Record<string, number>>({ truecolor:0.95, viirs:0.95, ndvi8:0.75, lst_day:0.65 });
   const [panel, setPanel] = useState<"analyze" | "layers" | "research">("analyze");
   const [leftOpen, setLeftOpen] = useState(true);
-  const [rightOpen, setRightOpen] = useState(true);
+  const [rightOpen, setRightOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1280px)");

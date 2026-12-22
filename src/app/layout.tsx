@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Source_Serif_4, Inter } from "next/font/google";
 import "./globals.css";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { getLocale } from "@/lib/i18n/server";
 import { getDir } from "@/lib/i18n/config";
 
@@ -88,7 +89,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} dir={dir}>
       <body className={`${serif.variable} ${sans.variable} antialiased`}>
-        {children}
+        <LocaleProvider locale={locale}>{children}</LocaleProvider>
       </body>
     </html>
   );

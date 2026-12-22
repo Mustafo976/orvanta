@@ -17,7 +17,7 @@ export function Footer() {
           </div>
           <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-8">
             <div>
-              <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#9fd3e2] mb-5">Platform</h3>
+              <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#9fd3e2] mb-5">{t("footer.platform")}</h3>
               <ul className="space-y-3">
                 <li><Link href="/" className="text-[14px] text-[#B7C9D9] hover:text-[#eef3f8] transition-colors">{t("nav.workspace")}</Link></li>
                 <li><Link href="/research" className="text-[14px] text-[#B7C9D9] hover:text-[#eef3f8] transition-colors">{t("nav.research")}</Link></li>
@@ -26,7 +26,7 @@ export function Footer() {
               </ul>
             </div>
             <div>
-              <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#9fd3e2] mb-5">Research</h3>
+              <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#9fd3e2] mb-5">{t("footer.research")}</h3>
               <ul className="space-y-3">
                 <li><Link href="/research/forest-change" className="text-[14px] text-[#B7C9D9] hover:text-[#eef3f8] transition-colors">Forest Change</Link></li>
                 <li><Link href="/research/water-watch" className="text-[14px] text-[#B7C9D9] hover:text-[#eef3f8] transition-colors">Water Watch</Link></li>
@@ -35,14 +35,14 @@ export function Footer() {
               </ul>
             </div>
             <div>
-              <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#9fd3e2] mb-5">Account</h3>
+              <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#9fd3e2] mb-5">{t("footer.account")}</h3>
               <ul className="space-y-3">
                 <li><Link href="/auth/sign-in" className="text-[14px] text-[#B7C9D9] hover:text-[#eef3f8] transition-colors">{t("nav.signIn")}</Link></li>
                 <li><Link href="/account" className="text-[14px] text-[#B7C9D9] hover:text-[#eef3f8] transition-colors">{t("nav.account")}</Link></li>
               </ul>
             </div>
             <div>
-              <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#9fd3e2] mb-5">Legal</h3>
+              <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#9fd3e2] mb-5">{t("footer.legal")}</h3>
               <ul className="space-y-3">
                 <li><Link href="/privacy" className="text-[14px] text-[#B7C9D9] hover:text-[#eef3f8] transition-colors">{t("legal.privacy")}</Link></li>
                 <li><Link href="/cookies" className="text-[14px] text-[#B7C9D9] hover:text-[#eef3f8] transition-colors">{t("legal.cookies")}</Link></li>
@@ -56,7 +56,7 @@ export function Footer() {
         <hr className="hairline-light my-2" />
         <div className="flex flex-col md:flex-row justify-between gap-4 text-[12px] text-[#8298ad] tracking-[0.01em] pt-6">
           <p>© {new Date().getFullYear()} ORVANTA. Built by Mustafo Nigmanjonov.</p>
-          <p>Satellite imagery courtesy of NASA GIBS / NASA Earthdata. Not affiliated with NASA or ESA.</p>
+          <p>{t("footer.credit")}</p>
         </div>
       </div>
     </footer>

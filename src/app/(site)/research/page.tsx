@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, Leaf, Droplets, Building2, ThermometerSun } from "lucide-react";
 import { categories } from "@/lib/data/research";
 import type { Metadata } from "next";
+import { getLocale } from "@/lib/i18n/server";
+import { t as translate } from "@/lib/i18n/messages";
 
 export const metadata: Metadata = {
   title: "Research Areas",
@@ -15,18 +17,21 @@ const iconMap: Record<string, React.ComponentType<{ className?: string; size?: n
   "climate-insights": ThermometerSun,
 };
 
-export default function ResearchPage() {
+export default async function ResearchPage() {
+  const locale = await getLocale();
+  const tr = (key: string) => translate(locale, key);
+
   return (
     <>
       <section className="relative overflow-hidden bg-[#071425] text-[#eef3f8] py-20 md:py-28 border-b border-[rgba(127,212,230,0.12)]">
         <div className="absolute inset-0" style={{backgroundImage:'radial-gradient(1px 1px at 15% 30%, rgba(255,255,255,0.7), transparent), radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,0.4), transparent), radial-gradient(1px 1px at 75% 25%, rgba(255,255,255,0.6), transparent), radial-gradient(ellipse 700px 360px at 80% 40%, rgba(46,120,180,0.18), transparent 70%), linear-gradient(180deg, #09182a 0%, #060d18 100%)'}} />
         <div className="container-shell relative">
-          <p className="eyebrow mb-6">Research Areas</p>
+          <p className="eyebrow mb-6">{tr("research.eyebrow")}</p>
           <h1 className="font-serif text-[40px] md:text-[60px] leading-[1.1] max-w-4xl mb-6">
-            Four lenses on a changing planet.
+            {tr("research.heroTitle")}
           </h1>
           <p className="text-[18px] leading-8 text-[#c5d7e8] max-w-2xl">
-            ORVANTA organizes its work around four environmental domains. Each area combines satellite observations, documented methods, and careful interpretation.
+            {tr("research.heroText")}
           </p>
         </div>
       </section>
@@ -48,10 +53,10 @@ export default function ResearchPage() {
                     </div>
                     <span className="text-[12px] tracking-[0.16em] uppercase text-[#93a8bc]">0{i + 1}</span>
                   </div>
-                  <h2 className="font-serif text-[32px] text-[#eef3f8] mb-4 group-hover:text-[#c8edf5]">{cat.name}</h2>
-                  <p className="text-[16px] leading-8 text-[#a9bfd2] mb-8">{cat.description}</p>
+                  <h2 className="font-serif text-[32px] text-[#eef3f8] mb-4 group-hover:text-[#c8edf5]">{tr(`research.cat.${cat.slug}.name`)}</h2>
+                  <p className="text-[16px] leading-8 text-[#a9bfd2] mb-8">{tr(`research.cat.${cat.slug}.description`)}</p>
                   <span className="inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.04em] text-[#eef3f8] border-b border-[#D7B875] pb-1">
-                    Explore {cat.name.toLowerCase()} <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
+                    {tr("research.explore")} {tr(`research.cat.${cat.slug}.name`)} <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
                   </span>
                 </Link>
               );
@@ -62,9 +67,9 @@ export default function ResearchPage() {
 
       <section className="bg-[rgba(16,30,50,0.72)] backdrop-blur border-t border-[rgba(127,212,230,0.1)] py-16">
         <div className="container-shell max-w-4xl">
-          <p className="eyebrow eyebrow-dark mb-5">A note on scope</p>
+          <p className="eyebrow eyebrow-dark mb-5">{tr("research.noteScopeTitle")}</p>
           <p className="text-[16px] leading-8 text-[#b7c9da]">
-            ORVANTA&apos;s research areas define the platform&apos;s focus, not completed claims. Where an area page includes a live observation workflow (such as vegetation/NDVI in Explore Earth), results are generated from real data at the time of analysis. Where workflows are still being developed, the page states that clearly. We do not publish fabricated findings.
+            {tr("research.noteScopeText")}
           </p>
         </div>
       </section>

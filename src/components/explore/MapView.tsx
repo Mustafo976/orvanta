@@ -43,7 +43,7 @@ export default function MapView({
   basemap: "osm" | "sat";
 }) {
   return (
-    <MapContainer center={[lat, lon]} zoom={5} scrollWheelZoom={true} className="w-full h-full" style={{ background: "#081321", height: "100%", minHeight: 420 }}>
+    <MapContainer center={[lat, lon]} zoom={5} scrollWheelZoom={true} className="w-full h-full" style={{ background: "#dfe8e3", height: "100%", minHeight: 420 }}>
       {basemap === "sat" ? (
         <TileLayer attribution='Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics' url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" />
       ) : (
@@ -57,7 +57,7 @@ export default function MapView({
           <Popup><div style={{fontSize:12}}><strong>{m.label}</strong><br />{m.lat.toFixed(4)}, {m.lon.toFixed(4)}{m.kind ? <><br />{m.kind}</> : null}</div></Popup>
         </Marker>
       ))}
-      <CircleMarker center={[lat, lon]} radius={8} pathOptions={{ color: "#D7B875", fillColor: "#D7B875", fillOpacity: 0.95, weight: 2 }} />
+      <CircleMarker center={[lat, lon]} radius={8} pathOptions={{ color: "#1f7a45", fillColor: "#6fe3a1", fillOpacity: 0.95, weight: 2 }} />
       <CircleMarker center={[lat, lon]} radius={18} pathOptions={{ color: "#7fd4e6", fillColor: "#7fd4e6", fillOpacity: 0.08, weight: 1 }} />
       <ClickHandler onMapClick={onMapClick} />
       <Recenter lat={lat} lon={lon} />

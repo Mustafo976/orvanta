@@ -21,3 +21,20 @@ export function isLocale(v: string | null | undefined): v is Locale {
 export function getDir(locale: Locale) {
   return LOCALES.find((l) => l.code === locale)?.dir ?? "ltr";
 }
+
+const INTL_TAGS: Record<Locale, string> = {
+  en: "en-US",
+  zh: "zh-CN",
+  ru: "ru-RU",
+  uz: "uz-UZ",
+  vi: "vi-VN",
+  es: "es-ES",
+  ar: "ar-SA",
+  fr: "fr-FR",
+  pt: "pt-PT",
+  hi: "hi-IN",
+};
+
+export function intlLocale(locale: Locale) {
+  return INTL_TAGS[locale] || "en-US";
+}

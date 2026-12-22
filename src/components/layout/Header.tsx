@@ -7,12 +7,12 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { LanguageSelector } from "@/components/i18n/LanguageSelector";
-import type { Locale } from "@/lib/i18n/config";
 
-export function Header({ userEmail, locale }: { userEmail?: string | null; locale: Locale }) {
+export function Header({ userEmail }: { userEmail?: string | null }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const { t } = useI18n();
+  const isWorkspace = pathname === "/";
 
   const nav = [
     { href: "/", label: t("nav.workspace") },
@@ -22,49 +22,52 @@ export function Header({ userEmail, locale }: { userEmail?: string | null; local
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-[#081321]/88 backdrop-blur-xl border-b border-[rgba(127,212,230,0.12)]">
-      <div className="container-shell flex items-center justify-between h-[72px] gap-4">
-        <Link href="/" className="flex items-center gap-3 shrink-0" aria-label="ORVANTA home">
-          <Image src="/logo-orvanta-light.svg" alt="ORVANTA" width={210} height={48} priority className="h-9 md:h-10 w-auto" />
-        </Link>
+    <header style={{position:'sticky', top:0, zIndex:50, background: isWorkspace ? '#ffffff' : 'rgba(7,17,31,0.96)', backdropFilter:'blur(16px)', borderBottom: isWorkspace ? '1px solid #dbe5ef' : '1px solid rgba(127,212,230,0.12)'}}>
+      <div style={{maxWidth: isWorkspace ? 'none' : 1280, margin: isWorkspace ? undefined : '0 auto', padding: isWorkspace ? '0 16px' : '0 24px', height:64, display:'flex', alignItems:'center', justifyContent:'space-between', gap:16}}>
+        <div style={{display:'flex', alignItems:'center', gap:12, minWidth:0}}>
+          <Link href="/" style={{display:'inline-flex', alignItems:'center', gap:12, flexShrink:0}} aria-label="ORVANTA home">
+            <Image src="/logo-orvanta-light.svg" alt="ORVANTA" width={190} height={44} priority style={{height:34, width:'auto'}} />
+          </Link>
+          {isWorkspace && <div style={{paddingLeft:12, borderLeft:'1px solid #d7e3ee', minWidth:0}} className="hidden md:block"><p style={{fontSize:11, letterSpacing:'0.08em', textTransform:'uppercase', color:'#4b6b57', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', fontWeight:700}}>Forest Cover Change Detection System</p></div>}
+        </div>
 
-        <nav className="hidden lg:flex items-center gap-6" aria-label="Primary">
+        <nav className="hidden lg:flex" style={{alignItems:'center', gap:24}} aria-label="Primary">
           {nav.map((item) => {
             const active = item.href === "/" ? pathname === "/" : (pathname === item.href || pathname.startsWith(item.href + "/"));
             return (
-              <Link key={item.href} href={item.href} className={`text-[13px] tracking-[0.04em] transition-colors ${active ? "text-[#9fd3e2]" : "text-[#d6e4f1]/78 hover:text-[#9fd3e2]"}`}>
+              <Link key={item.href} href={item.href} style={{fontSize:13, letterSpacing:'0.02em', color: active ? (isWorkspace?'#1f6a45':'#9fd3e2') : (isWorkspace?'#5b6b7c':'rgba(214,228,241,0.78)'), textDecoration:'none', fontWeight: active?600:500}}>
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="hidden lg:flex items-center gap-3">
-          <LanguageSelector locale={locale} />
+        <div className="hidden lg:flex" style={{alignItems:'center', gap:12}}>
+          <LanguageSelector />
           {userEmail ? (
-            <Link href="/account" className="text-[13px] text-[#9fd3e2] hover:text-[#c8edf5] tracking-[0.04em] px-2">{t("nav.account")}</Link>
+            <Link href="/account" style={{fontSize:13, color: isWorkspace?'#1f6a45':'#9fd3e2', padding:'0 8px', textDecoration:'none', fontWeight:600}}>{t("nav.account")}</Link>
           ) : (
-            <Link href="/auth/sign-in" className="text-[13px] text-[#d6e4f1]/78 hover:text-[#9fd3e2] tracking-[0.04em] px-2">{t("nav.signIn")}</Link>
+            <Link href="/auth/sign-in" style={{fontSize:13, color: isWorkspace?'#425466':'rgba(214,228,241,0.78)', padding:'0 8px', textDecoration:'none', fontWeight:600}}>{t("nav.signIn")}</Link>
           )}
         </div>
 
-        <div className="lg:hidden flex items-center gap-2">
-          <LanguageSelector locale={locale} />
-          <button className="text-[#eef3f8] p-2 -mr-2" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <div className="lg:hidden" style={{display:'flex', alignItems:'center', gap:8}}>
+          <LanguageSelector />
+          <button style={{color: isWorkspace?'#243b53':'#eef3f8', padding:8, background:'transparent', border:'none'}} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
             {open ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
       </div>
 
       {open && (
-        <div className="lg:hidden border-t border-[rgba(127,212,230,0.12)] bg-[#081321]/96 backdrop-blur-xl">
-          <nav className="container-shell py-6 flex flex-col gap-1" aria-label="Mobile">
+        <div className="lg:hidden" style={{borderTop:'1px solid rgba(127,212,230,0.12)', background:'rgba(8,19,33,0.98)', backdropFilter:'blur(16px)'}}>
+          <nav style={{padding:'20px 24px', display:'flex', flexDirection:'column', gap:4}} aria-label="Mobile">
             {nav.map((item) => (
-              <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className="py-3 text-[15px] text-[#E6EDF3]/90 hover:text-[#9fd3e2] border-b border-white/5">
+              <Link key={item.href} href={item.href} onClick={() => setOpen(false)} style={{padding:'12px 0', fontSize:15, color:'rgba(230,237,243,0.9)', borderBottom:'1px solid rgba(255,255,255,0.06)', textDecoration:'none'}}>
                 {item.label}
               </Link>
             ))}
-            <div className="pt-5 flex flex-col gap-3">
+            <div style={{paddingTop:16, display:'flex', flexDirection:'column', gap:12}}>
               {userEmail ? (
                 <Link href="/account" onClick={() => setOpen(false)} className="btn-outline justify-center">{t("nav.account")}</Link>
               ) : (

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { ArrowRight, ArrowLeft, Leaf, Droplets, Building2, ThermometerSun, Map } from "lucide-react";
 import { categories, getCategory, getPublicationsByCategory } from "@/lib/data/research";
 import type { Metadata } from "next";
+import { getLocale } from "@/lib/i18n/server";
+import { t as translate } from "@/lib/i18n/messages";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string; size?: number; strokeWidth?: number }>> = {
   "forest-change": Leaf,
@@ -73,6 +75,8 @@ export default async function ResearchAreaPage({ params }: { params: Promise<{ s
   const { slug } = await params;
   const cat = getCategory(slug);
   if (!cat) notFound();
+  const locale = await getLocale();
+  const tr = (key: string) => translate(locale, key);
   const content = areaContent[slug];
   const Icon = iconMap[slug] || Leaf;
   const pubs = getPublicationsByCategory(slug);
@@ -83,26 +87,26 @@ export default async function ResearchAreaPage({ params }: { params: Promise<{ s
         <div className="absolute inset-0" style={{backgroundImage:'radial-gradient(1px 1px at 15% 30%, rgba(255,255,255,0.7), transparent), radial-gradient(1px 1px at 45% 65%, rgba(255,255,255,0.4), transparent), radial-gradient(1px 1px at 75% 25%, rgba(255,255,255,0.6), transparent), radial-gradient(1px 1px at 88% 60%, rgba(255,255,255,0.35), transparent), radial-gradient(ellipse 700px 360px at 80% 40%, rgba(46,120,180,0.18), transparent 70%), linear-gradient(180deg, #09182a 0%, #060d18 100%)'}} />
         <div className="container-shell relative">
           <Link href="/research" className="inline-flex items-center gap-2 text-[13px] text-[#b7c9d8] hover:text-[#9fd3e2] mb-8">
-            <ArrowLeft size={14} /> All research areas
+            <ArrowLeft size={14} /> {tr("research.allAreas")}
           </Link>
           <div className="flex items-start gap-5 mb-6">
             <div className="w-14 h-14 border border-white/15 flex items-center justify-center shrink-0">
               <Icon size={28} className="text-[#d7b875]" strokeWidth={1.4} />
             </div>
             <div>
-              <p className="eyebrow mb-4">Research Area</p>
-              <h1 className="font-serif text-[40px] md:text-[60px] leading-[1.1]">{cat.name}</h1>
+              <p className="eyebrow mb-4">{tr("research.area")}</p>
+              <h1 className="font-serif text-[40px] md:text-[60px] leading-[1.1]">{tr(`research.cat.${slug}.name`)}</h1>
             </div>
           </div>
-          <p className="text-[18px] leading-8 text-[#c5d7e8] max-w-3xl mt-6">{cat.description}</p>
+          <p className="text-[18px] leading-8 text-[#c5d7e8] max-w-3xl mt-6">{tr(`research.cat.${slug}.description`)}</p>
         </div>
       </section>
 
       <section className="section-pad bg-[#060d18]">
         <div className="container-shell grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-7">
-            <p className="eyebrow eyebrow-dark mb-5">Research Questions</p>
-            <h2 className="font-serif text-[32px] text-[#eef3f8] mb-8">What this area investigates</h2>
+            <p className="eyebrow eyebrow-dark mb-5">{tr("research.questions")}</p>
+            <h2 className="font-serif text-[32px] text-[#eef3f8] mb-8">{tr("research.whatInvestigates")}</h2>
             <ul className="space-y-5">
               {content.questions.map((q) => (
                 <li key={q} className="flex gap-4 text-[16px] leading-7 text-[#b7c9da]">
@@ -113,20 +117,21 @@ export default async function ResearchAreaPage({ params }: { params: Promise<{ s
             </ul>
 
             <hr className="hairline my-12" />
+            <p className="text-[11px] text-[#8fa4b8] mb-4">{tr("common.originalEnglish")}</p>
 
-            <p className="eyebrow eyebrow-dark mb-5">Current Status</p>
+            <p className="eyebrow eyebrow-dark mb-5">{tr("research.currentStatus")}</p>
             <p className="text-[16px] leading-8 text-[#b7c9da] mb-8">{content.status}</p>
 
             {content.workflowAvailable ? (
-              <Link href="/explore" className="btn-primary">
-                Open NDVI observation workflow <ArrowRight size={16} />
+              <Link href="/" className="btn-primary">
+                {tr("research.openNdvi")} <ArrowRight size={16} />
               </Link>
             ) : (
               <div className="bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)] p-6">
                 <p className="text-[14px] leading-7 text-[#a9bfd2]">
-                  <span className="font-semibold text-[#eef3f8]">Workflow in development.</span> You can still use{" "}
-                  <Link href="/explore" className="text-[#eef3f8] underline decoration-[#7fd4e6] underline-offset-4">Explore Earth</Link>{" "}
-                  for map-based context and available live observations.
+                  <span className="font-semibold text-[#eef3f8]">{tr("research.workflowDevelopment")}</span> {tr("research.workflowDevText")}{" "}
+                  <Link href="/" className="text-[#eef3f8] underline decoration-[#7fd4e6] underline-offset-4">{tr("nav.workspace")}</Link>{" "}
+                  {tr("research.workflowDevText2")}
                 </p>
               </div>
             )}
@@ -134,7 +139,7 @@ export default async function ResearchAreaPage({ params }: { params: Promise<{ s
 
           <div className="lg:col-span-5">
             <div className="bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)] p-8 mb-6">
-              <h3 className="font-serif text-[22px] text-[#eef3f8] mb-5">Indicators</h3>
+              <h3 className="font-serif text-[22px] text-[#eef3f8] mb-5">{tr("research.indicators")}</h3>
               <ul className="space-y-3">
                 {content.indicators.map((ind) => (
                   <li key={ind} className="text-[14px] leading-6 text-[#a9bfd2] flex gap-3">
@@ -144,7 +149,7 @@ export default async function ResearchAreaPage({ params }: { params: Promise<{ s
               </ul>
             </div>
             <div className="bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)] p-8">
-              <h3 className="font-serif text-[22px] text-[#eef3f8] mb-5">Data sources</h3>
+              <h3 className="font-serif text-[22px] text-[#eef3f8] mb-5">{tr("research.dataSources")}</h3>
               <ul className="space-y-3">
                 {content.datasets.map((ds) => (
                   <li key={ds} className="text-[14px] leading-6 text-[#a9bfd2] flex gap-3">
@@ -160,17 +165,17 @@ export default async function ResearchAreaPage({ params }: { params: Promise<{ s
       {pubs.length > 0 && (
         <section className="bg-[rgba(16,30,50,0.72)] backdrop-blur border-t border-[rgba(127,212,230,0.1)] section-pad">
           <div className="container-shell">
-            <p className="eyebrow eyebrow-dark mb-5">Related publications</p>
-            <h2 className="font-serif text-[32px] text-[#eef3f8] mb-10">From the research library</h2>
+            <p className="eyebrow eyebrow-dark mb-5">{tr("research.relatedPublications")}</p>
+            <h2 className="font-serif text-[32px] text-[#eef3f8] mb-10">{tr("research.fromLibrary")}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {pubs.map((pub) => (
                 <Link key={pub.slug} href={`/library/${pub.slug}`} className="group border border-[rgba(127,212,230,0.14)] p-8 hover:border-[#7fd4e6] transition-colors">
                   <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#93a8bc] mb-4">
-                    {pub.is_sample ? "Sample template" : "Publication"}
+                    {pub.is_sample ? tr("home.sampleTemplate") : tr("home.publication")}
                   </p>
                   <h3 className="font-serif text-[24px] text-[#eef3f8] mb-3 group-hover:text-[#c8edf5]">{pub.title}</h3>
                   <p className="text-[15px] leading-7 text-[#a9bfd2] mb-5">{pub.summary}</p>
-                  <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#eef3f8]">Read <ArrowRight size={14} /></span>
+                  <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#eef3f8]">{tr("research.read")} <ArrowRight size={14} /></span>
                 </Link>
               ))}
             </div>
@@ -183,11 +188,11 @@ export default async function ResearchAreaPage({ params }: { params: Promise<{ s
           <div className="flex items-start gap-4">
             <Map className="text-[#eef3f8] mt-1 shrink-0" size={24} strokeWidth={1.5} />
             <div>
-              <h3 className="font-serif text-[24px] text-[#eef3f8] mb-1">See the data on the map</h3>
-              <p className="text-[15px] text-[#a9bfd2]">Open Explore Earth to view satellite layers and run a live NDVI observation.</p>
+              <h3 className="font-serif text-[24px] text-[#eef3f8] mb-1">{tr("research.seeDataTitle")}</h3>
+              <p className="text-[15px] text-[#a9bfd2]">{tr("research.seeDataText")}</p>
             </div>
           </div>
-          <Link href="/explore" className="btn-primary shrink-0">Explore Earth <ArrowRight size={16} /></Link>
+          <Link href="/" className="btn-primary shrink-0">{tr("nav.workspace")} <ArrowRight size={16} /></Link>
         </div>
       </section>
     </>

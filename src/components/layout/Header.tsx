@@ -42,18 +42,16 @@ export function Header({ userEmail }: { userEmail?: string | null }) {
           })}
         </nav>
 
-        <div className="hidden lg:flex" style={{alignItems:'center', gap:12}}>
+        <div style={{display:'flex', alignItems:'center', gap:10}}>
           <LanguageSelector />
-          {userEmail ? (
-            <Link href="/account" style={{fontSize:13, color: isWorkspace?'#1f6a45':'#9fd3e2', padding:'0 8px', textDecoration:'none', fontWeight:600}}>{t("nav.account")}</Link>
-          ) : (
-            <Link href="/auth/sign-in" style={{fontSize:13, color: isWorkspace?'#425466':'rgba(214,228,241,0.78)', padding:'0 8px', textDecoration:'none', fontWeight:600}}>{t("nav.signIn")}</Link>
-          )}
-        </div>
-
-        <div className="lg:hidden" style={{display:'flex', alignItems:'center', gap:8}}>
-          <LanguageSelector />
-          <button style={{color: isWorkspace?'#243b53':'#eef3f8', padding:8, background:'transparent', border:'none'}} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          <div className="hidden lg:flex" style={{alignItems:'center', gap:12}}>
+            {userEmail ? (
+              <Link href="/account" style={{fontSize:13, color: isWorkspace?'#1f6a45':'#9fd3e2', padding:'0 8px', textDecoration:'none', fontWeight:600}}>{t("nav.account")}</Link>
+            ) : (
+              <Link href="/auth/sign-in" style={{fontSize:13, color: isWorkspace?'#425466':'rgba(214,228,241,0.78)', padding:'0 8px', textDecoration:'none', fontWeight:600}}>{t("nav.signIn")}</Link>
+            )}
+          </div>
+          <button className="lg:hidden" style={{color: isWorkspace?'#243b53':'#eef3f8', padding:8, background:'transparent', border:'none'}} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
             {open ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>

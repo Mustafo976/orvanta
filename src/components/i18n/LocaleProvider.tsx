@@ -7,7 +7,7 @@ import { getDir, intlLocale, type Locale } from "@/lib/i18n/config";
 type Ctx = {
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  t: (key: string) => string;
+  t: (key: string, vars?: Record<string, string | number>) => string;
   dir: "ltr" | "rtl";
   formatDate: (value: Date | string, options?: Intl.DateTimeFormatOptions) => string;
   formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string;
@@ -42,7 +42,7 @@ export function LocaleProvider({ locale: initialLocale, children }: { locale: Lo
     locale,
     setLocale: setLocaleState,
     dir,
-    t: (key: string) => translate(locale, key),
+    t: (key: string, vars?: Record<string, string | number>) => translate(locale, key, vars),
     formatDate: (value: Date | string, options?: Intl.DateTimeFormatOptions) => {
       const date = typeof value === "string" ? new Date(value.length === 10 ? `${value}T00:00:00Z` : value) : value;
       return new Intl.DateTimeFormat(intlLocale(locale), options || { dateStyle: "medium" }).format(date);

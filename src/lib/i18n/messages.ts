@@ -13,7 +13,7 @@ const en: Dict = {
   "nav.search": "Search place or coordinates",
   "nav.searchGo": "Go",
   "workspace.eyebrow": "Earth Intelligence Workspace",
-  "workspace.toolbarTagline": "One map. Real data. Connected research tools.",
+  "workspace.toolbarTagline": "Real satellite data, maps and research tools in one workspace.",
   "workspace.presetLocation": "Preset location",
   "workspace.customCoords": "Custom coordinates",
   "workspace.latitude": "Latitude",
@@ -655,11 +655,25 @@ Object.assign(uz, {
   "workspace.toolbarTagline":"Bitta xarita. Haqiqiy ma’lumotlar. Bog‘langan tadqiqot vositalari.","workspace.presetLocation":"Tanlangan joy","workspace.customCoords":"Maxsus koordinatalar","workspace.latitude":"Kenglik","workspace.longitude":"Uzunlik","workspace.applyCoords":"Koordinatalarni qo‘llash","workspace.comparePeriod":"Solishtirish davri (B)","footer.platform":"Platforma","footer.research":"Tadqiqot","footer.account":"Hisob","footer.legal":"Huquqiy ma’lumot","footer.credit":"Sun’iy yo‘ldosh tasvirlari NASA GIBS / NASA Earthdata tomonidan taqdim etilgan. NASA yoki ESA bilan bog‘liq emas.","workspace.ndviHelp":"Quruqlik uchun NDVI taxminan -0,2 dan 1,0 gacha. Yuqori qiymatlar odatda zichroq yashil o‘simlikni bildiradi. O‘zgarish — yer yuzasi signali, sababning o‘zi emas.","workspace.basemapLabel":"Asosiy xarita:","workspace.gibsDateLabel":"GIBS sanasi:","workspace.activeOverlaysLabel":"Faol qatlamlar:","workspace.observationFailed":"Kuzatuv bajarilmadi","workspace.modisNote":"Tanlangan nuqtadagi MODIS 16 kunlik kompozitlari","workspace.observationSaved":"Kuzatuv hisobingizga saqlandi.","workspace.locationSaved":"Joy saqlandi.","workspace.projectCreated":"Loyiha yaratildi.","workspace.noteSaved":"Qayd saqlandi.","workspace.couldNotSaveObservation":"Kuzatuv saqlanmadi.","workspace.couldNotSaveLocation":"Joy saqlanmadi.","workspace.signInToSaveLocations":"Joylarni saqlash uchun kiring.","workspace.signInToCreateProject":"Tadqiqot loyihalarini yaratish uchun kiring.","workspace.signInToSaveNotes":"Qaydlarni saqlash uchun kiring.","workspace.geolocationUnsupported":"Bu brauzer geolokatsiyani qo‘llab-quvvatlamaydi. Qidiruvdan foydalaning yoki xaritaga bosing.","workspace.locationCentered":"Joy aniqlangan. «Joyni saqlash» bosilmaguncha aniq koordinatalar saqlanmaydi.","workspace.locationFailed":"Joylashuv aniqlanmadi. Qo‘lda qidirish yoki xaritadan tanlash mumkin.","legal.privacyIntro":"Yangilangan: 19.12.2026. Siyosat ORVANTA shaxsiy ma’lumotlarni qanday ishlatishini tushuntiradi.","legal.whoWeAre":"Biz kimmiz","legal.dataWeCollect":"To‘plagan ma’lumotlarimiz","legal.howWeUse":"Ma’lumotlardan foydalanishimiz","legal.storageThirdParties":"Saqlash va uchinchi tomonlar","legal.yourChoices":"Tanlovingiz va o‘chirish","legal.importantNotice":"Muhim eslatma","legal.cookiesIntro":"ORVANTA cookie va mahalliy saqlashdan qanday foydalanadi.","legal.essential":"Zarur","legal.functionalPrefs":"Funkcional afzalliklar","legal.analyticsMarketing":"Analitika / marketing","legal.managing":"Sozlamalarni boshqarish","legal.termsIntro":"ORVANTA dan foydalanish qoidalari.","legal.usePlatform":"Platformadan foydalanish","legal.scientificDisclaimer":"Ilmiy ogohlantirish","legal.accountsContent":"Hisoblar va kontent","legal.availability":"Mavjudlik","legal.dataIntro":"ORVANTA ma’lumotlarining manbalari, izohi va cheklovlari.","legal.limitations":"Cheklovlar","legal.contactIntro":"Qo‘llab-quvvatlash, ma’lumot va maxfiylik so‘rovlari uchun.","legal.email":"Elektron pochta","legal.dataPrivacyRequests":"Ma’lumot va maxfiylik so‘rovlari","legal.ownerAction":"Egasi uchun: ommaviy ishga tushirishdan oldin rasmiy ORVANTA yordam/maxfiylik elektron pochtasini ko‘rsating.","auth.account":"Hisob","auth.title":"ORVANTA ga kirish","auth.subtitle":"Kuzatuvlarni saqlang, tadqiqotlarni tanlang va shaxsiy Yer kuzatuvi to‘plamini yarating.","auth.google":"Google bilan davom etish","auth.redirecting":"Yo‘naltirilmoqda…","auth.terms":"Kirish orqali siz ORVANTA dan mas’uliyatli foydalanishga rozilik bildirasiz. Hisob faqat autentifikatsiya va o‘z kuzatuvlaringizni saqlash uchun ishlatiladi.","auth.exploring":"Faqat qidirib ko‘ryapsizmi?","auth.guest":"Mehmon sifatida davom etish","auth.back":"Bosh sahifaga","auth.errorAuth":"Autentifikatsiya tugallanmadi. Qayta urining.","auth.errorLink":"Kirish havlisi to‘liq emas. Qayta urining.","auth.errorFailed":"Kirish amalga oshmadi. Qayta urining.","auth.oauthConfig":"Google orqali kirish uchun Supabase panelida OAuth sozlanishi kerak. docs/PRODUCTION_STATUS.md ga qarang.","account.account":"Hisob","account.yourAccount":"Hisobingiz","account.signingOut":"Chiqilmoqda…","account.signOut":"Chiqish","account.profile":"Profil","account.name":"Ism","account.notProvided":"Ko‘rsatilmagan","account.email":"Elektron pochta","account.accountId":"Hisob ID si","account.profileNote":"Profil ma’lumotlari Supabase Auth orqali Google hisobidan olinadi va Row Level Security bilan himoyalanadi.","account.exploreMore":"Ko‘proq o‘rganish","account.exploreMoreNote":"Yangi kuzatuv bajarib, uni to‘plamingizga saqlang.","account.openWorkspace":"Ish maydonini ochish","account.savedObservations":"Saqlangan kuzatuvlar","account.noSavedObservations":"Hali saqlangan kuzatuv yo‘q.","account.runObservationHint":"Ish maydonida kuzatuv bajarib, uni bu yerga saqlang.","account.goWorkspace":"Ish maydoniga","account.favoriteResearch":"Tanlangan tadqiqotlar","account.noFavorites":"Hali tanlangan tadqiqot yo‘q.","account.browseLibrary":"Kutubxonani ko‘rish","account.to":"dan","account.saved":"Saqlangan","account.openInWorkspace":"Ish maydonida ochish","account.remove":"O‘chirish",
 });
 
+import { WORKSPACE_EXTRA } from "./extra-workspace";
+import { LEGAL_EXTRA } from "./extra-legal";
+import { COMPLETE_EXTRA } from "./extra-complete";
+
 export const MESSAGES: Record<Locale, Dict> = { en, zh, ru, uz, vi, es, ar, fr, pt, hi };
+
+for (const loc of Object.keys(MESSAGES) as Locale[]) {
+  Object.assign(MESSAGES[loc], COMPLETE_EXTRA[loc], WORKSPACE_EXTRA[loc], LEGAL_EXTRA[loc]);
+}
 
 export function getMessages(locale: Locale): Dict {
   return MESSAGES[locale] || en;
 }
-export function t(locale: Locale, key: string): string {
-  return MESSAGES[locale]?.[key] ?? en[key] ?? key;
+export function t(locale: Locale, key: string, vars?: Record<string, string | number>): string {
+  let value = MESSAGES[locale]?.[key] ?? en[key] ?? key;
+  if (vars) {
+    for (const [name, replacement] of Object.entries(vars)) {
+      value = value.replaceAll(`{${name}}`, String(replacement));
+    }
+  }
+  return value;
 }

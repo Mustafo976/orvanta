@@ -28,10 +28,10 @@ export function Footer() {
             <div>
               <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#9fd3e2] mb-5">{t("footer.research")}</h3>
               <ul className="space-y-3">
-                <li><Link href="/research/forest-change" className="text-[14px] text-[#B7C9D9] hover:text-[#eef3f8] transition-colors">Forest Change</Link></li>
-                <li><Link href="/research/water-watch" className="text-[14px] text-[#B7C9D9] hover:text-[#eef3f8] transition-colors">Water Watch</Link></li>
-                <li><Link href="/research/urban-growth" className="text-[14px] text-[#B7C9D9] hover:text-[#eef3f8] transition-colors">Urban Growth</Link></li>
-                <li><Link href="/research/climate-insights" className="text-[14px] text-[#B7C9D9] hover:text-[#eef3f8] transition-colors">Climate Insights</Link></li>
+                <li><Link href="/research/forest-change" className="text-[14px] text-[#B7C9D9] hover:text-[#eef3f8] transition-colors">{t("research.cat.forest-change.name")}</Link></li>
+                <li><Link href="/research/water-watch" className="text-[14px] text-[#B7C9D9] hover:text-[#eef3f8] transition-colors">{t("research.cat.water-watch.name")}</Link></li>
+                <li><Link href="/research/urban-growth" className="text-[14px] text-[#B7C9D9] hover:text-[#eef3f8] transition-colors">{t("research.cat.urban-growth.name")}</Link></li>
+                <li><Link href="/research/climate-insights" className="text-[14px] text-[#B7C9D9] hover:text-[#eef3f8] transition-colors">{t("research.cat.climate-insights.name")}</Link></li>
               </ul>
             </div>
             <div>
@@ -55,7 +55,7 @@ export function Footer() {
         </div>
         <hr className="hairline-light my-2" />
         <div className="flex flex-col md:flex-row justify-between gap-4 text-[12px] text-[#8298ad] tracking-[0.01em] pt-6">
-          <p>© {new Date().getFullYear()} ORVANTA. Built by Mustafo Nigmanjonov.</p>
+          <p>© {new Date().getFullYear()} ORVANTA. {t("footer.builtBy")}</p>
           <p>{t("footer.credit")}</p>
         </div>
       </div>

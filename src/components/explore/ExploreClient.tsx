@@ -1,25 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Map as MapIcon, CloudSun, Flame, History, Menu, Layers, Palette, Search, LocateFixed, X,
-  BarChart3, Calendar, FileText, ScrollText, AlertTriangle, Settings, ChevronLeft, ChevronRight, Cookie,
+  Newspaper, Waves, BookOpen, BarChart3, Calendar, FileText, ScrollText, AlertTriangle, Settings, ChevronLeft, ChevronRight, Cookie,
 } from "lucide-react";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { Modal } from "@/components/ui/Modal";
 import { eventColor, quakeColor } from "@/lib/phenomena";
 import { fetchGrid, fetchPointWeather, formatTemp, sourceFor, tempColor, todayISO, weatherKind, type Grid, type PointWeather } from "@/lib/weather";
+import type { Disaster } from "@/app/api/disasters/route";
 import type { MapEvent, MapOverlay, View } from "./MapView";
 import { EventsPanel, HistoryPanel, LegendPanel, WeatherPanel } from "./panels";
+import { ChroniclePanel, NewsPanel, OceanPanel } from "./more-panels";
 import { ResearchPanel, useResearch, type ResearchPanelId } from "./research";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="ov-map" /> });
 
 const FIRST_YEAR = 1850;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-type PanelId = "weather" | "events" | "history" | "menu" | "layers" | "legend" | ResearchPanelId;
+type PanelId = "weather" | "events" | "history" | "menu" | "layers" | "legend" | "news" | "ocean" | "chronicle" | ResearchPanelId;
 type LayerState = { temp: boolean; events: boolean; quakes: boolean; sat: boolean; ndvi: boolean; labels: boolean };
 type Place = { name: string; lat: number; lon: number };
 
@@ -40,6 +42,8 @@ function kindOf(categoryId: string) {
   if (categoryId === "seaLakeIce" || categoryId === "snow") return "ice";
   return "other";
 }
+
+const DISASTER_CATEGORY: Record<string, string> = { fire: "wildfires", volcano: "volcanoes", storm: "severeStorms", flood: "floods", drought: "drought", tsunami: "tsunami", blast: "blast" };
 
 async function getJSON(url: string, signal: AbortSignal) {
   const res = await fetch(url, { signal });
@@ -84,6 +88,11 @@ async function loadEvents(date: string, signal: AbortSignal) {
       }))));
   }
 
+  const from = live ? shiftDays(date, -14) : monthStart;
+  jobs.push(getJSON(`/api/disasters?start=${from}&end=${live ? date : end}${live ? "&live=1" : ""}`, signal).then((d) => d.events.map((e: Disaster): MapEvent => ({
+    ...e, color: eventColor(DISASTER_CATEGORY[e.kind]), size: e.kind === "blast" ? 18 : 22, pulse: live && e.detail.startsWith("Red"),
+  }))));
+
   const settled = await Promise.allSettled(jobs);
   return {
     events: settled.flatMap((s) => (s.status === "fulfilled" ? s.value : [])),
@@ -91,7 +100,15 @@ async function loadEvents(date: string, signal: AbortSignal) {
   };
 }
 
+const noSubscribe = () => () => {};
+
+/** The workspace depends on the address bar and the visitor's clock, so it is drawn only in the browser. */
 export default function ExploreClient({ userId }: { userId: string | null }) {
+  const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
+  return inBrowser ? <Workspace userId={userId} /> : <div className="ov-workspace" />;
+}
+
+function Workspace({ userId }: { userId: string | null }) {
   const { t, locale, formatDate } = useI18n();
   const [lat, setLat] = useState(() => numberParam("lat", 41.2995));
   const [lon, setLon] = useState(() => numberParam("lon", 69.2401));
@@ -99,6 +116,7 @@ export default function ExploreClient({ userId }: { userId: string | null }) {
   const [draftYear, setDraftYear] = useState<number | null>(null);
   const [flyKey, setFlyKey] = useState(0);
   const [chosenName, setChosenName] = useState<{ key: string; name: string } | null>(null);
+  const [country, setCountry] = useState("");
   const [panel, setPanel] = useState<PanelId | null>(null);
   const [fromMenu, setFromMenu] = useState(false);
   const [basemap, setBasemap] = useState<"sat" | "osm">("sat");
@@ -145,17 +163,39 @@ export default function ExploreClient({ userId }: { userId: string | null }) {
     return () => clearInterval(id);
   }, [live]);
 
+  // The address always describes what is on screen, so it can be shared.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    q.set("lat", lat.toFixed(4));
+    q.set("lon", lon.toFixed(4));
+    if (live) q.delete("date"); else q.set("date", date);
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${q}`);
+  }, [lat, lon, date, live]);
+
   // Name of the selected point, in the interface language.
   useEffect(() => {
-    if (chosenName?.key === pointKey) return;
     const controller = new AbortController();
     const id = setTimeout(() => {
       getJSON(`/api/geocode?lat=${lat}&lon=${lon}&lang=${locale}`, controller.signal)
-        .then((d) => setChosenName({ key: pointKey, name: d.name || "" }))
+        .then((d) => {
+          // A name the visitor searched for wins over the reverse lookup.
+          setChosenName((old) => (old?.key === pointKey ? old : { key: pointKey, name: d.name || "" }));
+        })
         .catch(() => {});
     }, 500);
     return () => { clearTimeout(id); controller.abort(); };
-  }, [pointKey, lat, lon, locale, chosenName]);
+  }, [pointKey, lat, lon, locale]);
+
+  // English country name, used to search world news for the chosen place.
+  useEffect(() => {
+    const controller = new AbortController();
+    const id = setTimeout(() => {
+      getJSON(`/api/geocode?lat=${lat}&lon=${lon}&lang=en`, controller.signal)
+        .then((d) => setCountry((d.name || "").split(",").pop()?.trim() || ""))
+        .catch(() => {});
+    }, 1500);
+    return () => { clearTimeout(id); controller.abort(); };
+  }, [lat, lon]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -305,11 +345,13 @@ export default function ExploreClient({ userId }: { userId: string | null }) {
     { id: null, label: t("app.map"), icon: MapIcon },
     { id: "weather", label: t("app.weather"), icon: CloudSun },
     { id: "events", label: t("app.events"), icon: Flame },
+    { id: "news", label: t("x.news"), icon: Newspaper },
     { id: "history", label: t("app.history"), icon: History },
     { id: "menu", label: t("app.menu"), icon: Menu },
   ];
   const titles: Record<PanelId, string> = {
     weather: t("app.weather"), events: t("app.events"), history: t("app.history"), menu: t("app.menu"), layers: t("app.layers"), legend: t("app.legend"),
+    news: t("x.news"), ocean: t("x.ocean"), chronicle: t("x.chronicle"),
     summary: t("workspace.summary"), monthly: t("workspace.monthlyForestChange"), report: t("workspace.monthlyReport"),
     audit: t("workspace.auditLog"), error: t("workspace.errorReport"), settings: t("workspace.settings"),
   };
@@ -406,10 +448,11 @@ export default function ExploreClient({ userId }: { userId: string | null }) {
           {panel === "menu" && (
             <>
               <div className="ov-grid">
-                {([["weather", t("app.weather"), CloudSun], ["events", t("app.events"), Flame], ["history", t("app.history"), History], ["layers", t("app.layers"), Layers], ["legend", t("app.legend"), Palette]] as const).map(([id, label, Icon]) => (
+                {([["weather", t("app.weather"), CloudSun], ["events", t("app.events"), Flame], ["history", t("app.history"), History], ["news", t("x.news"), Newspaper], ["chronicle", t("x.chronicle"), BookOpen], ["ocean", t("x.ocean"), Waves], ["layers", t("app.layers"), Layers], ["legend", t("app.legend"), Palette]] as const).map(([id, label, Icon]) => (
                   <button key={id} onClick={() => open(id, true)}><Icon size={20} /><span>{label}</span></button>
                 ))}
               </div>
+              <p className="ov-source">⚠️ {t("x.emergency")}</p>
               <h3>{t("app.tools")}</h3>
               <div className="ov-grid">
                 {tools.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => open(id, true)}><Icon size={20} /><span>{label}</span></button>)}
@@ -431,6 +474,9 @@ export default function ExploreClient({ userId }: { userId: string | null }) {
           {panel === "events" && <EventsPanel events={shownEvents} loading={eventsLoading} failed={eventsFailed} live={live} period={periodLabel} onSelect={(e) => { goTo(e.lat, e.lon); close(); }} />}
           {panel === "history" && <HistoryPanel lat={lat} lon={lon} place={placeName || coords} month={Number(date.slice(5, 7))} onYear={(y) => { setDate(withYear(date, y)); close(); }} />}
           {panel === "legend" && <LegendPanel />}
+          {panel === "news" && <NewsPanel country={country} />}
+          {panel === "chronicle" && <ChroniclePanel date={date} />}
+          {panel === "ocean" && <OceanPanel lat={lat} lon={lon} place={placeName || coords} />}
           {panel === "layers" && (
             <>
               <div className="ov-chips">

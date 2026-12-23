@@ -33,6 +33,43 @@ export function AccountClient({ user, profile, initialObservations, initialFavor
     router.refresh();
   };
 
+  // Tables the visitor owns rows in; row-level security limits every query to their own.
+  const OWNED = ["project_observations", "project_notes", "research_projects", "saved_observations", "saved_locations", "favorites"];
+
+  const exportData = async () => {
+    setBusy("export");
+    const supabase = createClient();
+    const out: Record<string, unknown> = { exported: new Date().toISOString(), email: user.email, profile };
+    for (const table of [...OWNED, "user_preferences"]) {
+      const { data, error } = await supabase.from(table).select("*").eq("user_id", user.id);
+      out[table] = error ? { error: error.message } : data;
+    }
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+    link.download = "orvanta-my-data.json";
+    link.click();
+    URL.revokeObjectURL(link.href);
+    setBusy(null);
+  };
+
+  const eraseData = async () => {
+    if (!window.confirm(t("x.eraseConfirm"))) return;
+    setBusy("erase");
+    const supabase = createClient();
+    const failed: string[] = [];
+    for (const table of OWNED) {
+      const { error } = await supabase.from(table).delete().eq("user_id", user.id);
+      if (error) failed.push(error.message);
+    }
+    if (failed.length) setMessage(failed[0]);
+    else {
+      setObservations([]);
+      setFavorites([]);
+      setMessage(t("x.erased"));
+    }
+    setBusy(null);
+  };
+
   const deleteObservation = async (id: string) => {
     setBusy(id);
     const supabase = createClient();
@@ -102,6 +139,12 @@ export function AccountClient({ user, profile, initialObservations, initialFavor
               <p className="mt-6 text-[12px] leading-6 text-[#5f7268]">
                 {t("account.profileNote")}
               </p>
+            </div>
+
+            <div className="bg-white border border-[#dbe5df] p-7 flex flex-col gap-3 text-[14px]">
+              <button onClick={exportData} disabled={busy !== null} className="border border-[#dbe5df] rounded-lg px-4 py-3">{t("x.export")}</button>
+              <button onClick={eraseData} disabled={busy !== null} className="border border-[rgba(220,120,110,0.4)] text-[#a3362a] rounded-lg px-4 py-3">{t("x.erase")}</button>
+              <Link href="/privacy" className="underline text-[13px]">{t("legal.privacy")}</Link>
             </div>
 
             <div className="bg-[#eef5f0] text-[#1c2b24] p-7">

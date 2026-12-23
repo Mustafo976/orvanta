@@ -16,9 +16,35 @@ export function sourceFor(date: string): Source {
   return daysAgo(date) <= 80 ? "live" : "era5";
 }
 
+/** A request that stalls is dropped and tried once more; some connections never answer the first time. */
+export async function fetchRetry(url: string, signal?: AbortSignal, ms = 12000) {
+  const attempt = async () => {
+    const stall = new AbortController();
+    const cancel = () => stall.abort();
+    const timer = setTimeout(cancel, ms);
+    signal?.addEventListener("abort", cancel);
+    if (signal?.aborted) cancel();
+    try {
+      // The body is read here so that the time limit covers it too.
+      const res = await fetch(url, { signal: stall.signal });
+      return { ok: res.ok, status: res.status, text: await res.text() };
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", cancel);
+    }
+  };
+  try {
+    return await attempt();
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    return attempt();
+  }
+}
+
 async function json(url: string, signal?: AbortSignal) {
-  const res = await fetch(url, { signal });
-  const data = await res.json().catch(() => null);
+  const res = await fetchRetry(url, signal, url.startsWith("/") ? 45000 : 12000);
+  let data;
+  try { data = JSON.parse(res.text); } catch { data = null; }
   if (!res.ok || !data) throw new Error(data?.reason || data?.error || `Request failed (${res.status})`);
   return data;
 }

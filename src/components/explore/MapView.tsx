@@ -13,7 +13,7 @@ export type MapEvent = {
 };
 export type View = { lats: number[]; lons: number[] };
 
-const GLYPH: Record<string, string> = { fire: "🔥", volcano: "🌋", storm: "🌀", flood: "🌊", ice: "❄️", quake: "", other: "•" };
+const GLYPH: Record<string, string> = { fire: "🔥", volcano: "🌋", storm: "🌀", flood: "🌊", ice: "❄️", quake: "", other: "•", blast: "💥", drought: "🏜️", tsunami: "🌊" };
 
 function eventIcon(e: MapEvent) {
   return L.divIcon({
@@ -143,7 +143,7 @@ export default function MapView({
     <MapContainer center={[lat, lon]} zoom={5} minZoom={2} worldCopyJump zoomControl={false} className="ov-map">
       <ZoomControl position="bottomright" />
       {basemap === "sat" ? (
-        <TileLayer attribution="Esri, Maxar, Earthstar Geographics" url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" />
+        <TileLayer attribution='<a href="https://cloudless.eox.at">Sentinel-2 cloudless</a> by EOX (modified Copernicus Sentinel data 2016), CC BY 4.0' url="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg" maxNativeZoom={14} />
       ) : (
         <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
       )}
@@ -152,7 +152,7 @@ export default function MapView({
       ))}
       {grid && <TemperatureField grid={grid} />}
       {labels && basemap === "sat" && (
-        <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" zIndex={300} />
+        <TileLayer attribution="&copy; OpenStreetMap contributors, EOX" url="https://tiles.maps.eox.at/wmts/1.0.0/overlay_bright_3857/default/g/{z}/{y}/{x}.png" maxNativeZoom={14} zIndex={300} />
       )}
       {events.map((e) => (
         <Marker key={e.id} position={[e.lat, e.lon]} icon={eventIcon(e)}>

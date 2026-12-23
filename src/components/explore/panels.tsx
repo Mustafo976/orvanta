@@ -56,13 +56,32 @@ export function WeatherPanel({ weather, loading, error, place, date }: { weather
   );
 }
 
+function downloadCSV(events: MapEvent[]) {
+  // A leading quote stops spreadsheet programs from running a title as a formula.
+  const cell = (v: unknown) => `"${String(v ?? "").replace(/^([=+@\t\r])/, "'$1").replace(/"/g, '""')}"`;
+  const rows = [["date", "type", "title", "detail", "lat", "lon", "source"], ...events.map((e) => [e.date, e.kind, e.title, e.detail, e.lat, e.lon, e.url])];
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\n")], { type: "text/csv" }));
+  link.download = `orvanta-events-${todayISO()}.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
 export function EventsPanel({ events, loading, failed, live, period, onSelect }: {
   events: MapEvent[]; loading: boolean; failed: boolean; live: boolean; period: string; onSelect: (e: MapEvent) => void;
 }) {
   const { t } = useI18n();
   const [filter, setFilter] = useState("all");
+  const [copied, setCopied] = useState(false);
   const kinds = Array.from(new Set(events.map((e) => e.kind)));
-  const shown = events.filter((e) => filter === "all" || e.kind === filter);
+  const shown = events.filter((e) => filter === "all" || e.kind === filter).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const share = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: "ORVANTA", url });
+      else { await navigator.clipboard.writeText(url); setCopied(true); }
+    } catch { /* the visitor closed the share sheet */ }
+  };
   return (
     <>
       <p className="ov-muted">{live ? t("app.happeningNow") : t("app.eventsFor", { period })} · {shown.length}</p>
@@ -72,7 +91,7 @@ export function EventsPanel({ events, loading, failed, live, period, onSelect }:
         <div className="ov-chips">
           <button className={filter === "all" ? "is-on" : ""} onClick={() => setFilter("all")}>∑ {events.length}</button>
           {kinds.map((k) => (
-            <button key={k} className={filter === k ? "is-on" : ""} onClick={() => setFilter(k)}>{t(`app.${k}`)} {events.filter((e) => e.kind === k).length}</button>
+            <button key={k} className={filter === k ? "is-on" : ""} onClick={() => setFilter(k)}>{t(["blast", "drought", "tsunami"].includes(k) ? `x.${k}` : `app.${k}`)} {events.filter((e) => e.kind === k).length}</button>
           ))}
         </div>
       )}
@@ -88,7 +107,13 @@ export function EventsPanel({ events, loading, failed, live, period, onSelect }:
         ))}
       </ul>
       {!live && <p className="ov-source">{t("app.coverage")}</p>}
-      <p className="ov-source">NASA EONET · USGS · NOAA NCEI</p>
+      {shown.length > 0 && (
+        <div className="ov-chips">
+          <button onClick={share}>{copied ? t("x.copied") : t("x.share")}</button>
+          <button onClick={() => downloadCSV(shown)}>{t("x.csv")}</button>
+        </div>
+      )}
+      <p className="ov-source">NASA EONET · USGS · NOAA NCEI · GDACS</p>
     </>
   );
 }
@@ -147,6 +172,14 @@ export function HistoryPanel({ lat, lon, place, month, onYear }: { lat: number; 
     return () => { cancelled = true; };
   }, [lat, lon, month, t]);
 
+  const mean = (from: number, to: number) => {
+    const v = rows.filter((r) => r.old != null && r.year >= from && r.year <= to).map((r) => r.old as number);
+    return v.length >= 20 ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  };
+  const early = mean(1850, 1900);
+  const late = mean(1986, 2015);
+  const diff = early !== null && late !== null ? late - early : null;
+
   const pick = (state: unknown) => {
     const year = Number((state as { activeLabel?: string | number } | null)?.activeLabel);
     if (year) onYear(year);
@@ -171,6 +204,11 @@ export function HistoryPanel({ lat, lon, place, month, onYear }: { lat: number; 
             </LineChart>
           </ResponsiveContainer>
         </div>
+      )}
+      {diff !== null && (
+        <p className="ov-change" style={{ borderColor: diff >= 0 ? "#d94f2a" : "#2c8fd6" }}>
+          {t(diff >= 0 ? "x.warmer" : "x.colder", { diff: Math.abs(diff).toFixed(1) })}
+        </p>
       )}
       <p className="ov-source">{t("app.historyNote")}</p>
       {global.length > 0 && (
@@ -199,7 +237,7 @@ export function LegendPanel() {
   const { t } = useI18n();
   const rows: [string, string][] = [
     [eventColor("wildfires"), t("app.fire")], [eventColor("volcanoes"), t("app.volcano")], [eventColor("severeStorms"), t("app.storm")],
-    [eventColor("floods"), t("app.flood")], [eventColor("seaLakeIce"), t("app.ice")],
+    [eventColor("floods"), t("app.flood")], [eventColor("tsunami"), t("x.tsunami")], [eventColor("drought"), t("x.drought")], [eventColor("blast"), t("x.blast")], [eventColor("seaLakeIce"), t("app.ice")],
     [quakeColor(4), `${t("app.quake")} M < 5`], [quakeColor(5), "M 5–6"], [quakeColor(6), "M 6–7"], [quakeColor(7), "M 7+"],
   ];
   return (

@@ -22,6 +22,8 @@ export default async function PrivacyPage() {
           <div className="space-panel p-7"><h2 className="font-serif text-[26px] text-[#1c2b24] mb-3">{tr("legal.dataWeCollect")}</h2><ul className="list-disc ps-5 space-y-2"><li><strong className="text-[#1c2b24]">{tr("legal.accountDataLabel")}</strong> {tr("legal.accountDataBody")}</li><li><strong className="text-[#1c2b24]">{tr("legal.researchDataLabel")}</strong> {tr("legal.researchDataBody")}</li><li><strong className="text-[#1c2b24]">{tr("legal.technicalDataLabel")}</strong> {tr("legal.technicalDataBody")}</li><li><strong className="text-[#1c2b24]">{tr("legal.locationDataLabel")}</strong> {tr("legal.locationDataBody")}</li></ul></div>
           <div className="space-panel p-7"><h2 className="font-serif text-[26px] text-[#1c2b24] mb-3">{tr("legal.howWeUse")}</h2><p>{tr("legal.howWeUseBody")}</p></div>
           <div className="space-panel p-7"><h2 className="font-serif text-[26px] text-[#1c2b24] mb-3">{tr("legal.storageThirdParties")}</h2><p>{tr("legal.storageThirdPartiesBody")}</p></div>
+          <div className="space-panel p-7"><h2 className="font-serif text-[26px] text-[#1c2b24] mb-3">{tr("x.rightsT")}</h2><p>{tr("x.rights")}</p></div>
+          <div className="space-panel p-7"><h2 className="font-serif text-[26px] text-[#1c2b24] mb-3">{tr("x.ageT")}</h2><p>{tr("x.age")}</p></div>
           <div className="space-panel p-7"><h2 className="font-serif text-[26px] text-[#1c2b24] mb-3">{tr("legal.yourChoices")}</h2><p>{tr("legal.yourChoicesBody")}</p></div>
           <div className="space-panel p-7"><h2 className="font-serif text-[26px] text-[#1c2b24] mb-3">{tr("legal.importantNotice")}</h2><p>{tr("legal.importantNoticeBody")}</p></div>
         </div>

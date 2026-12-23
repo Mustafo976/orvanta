@@ -13,6 +13,9 @@ export default async function TermsPage() {
         <div className="space-panel p-7"><h2 className="font-serif text-[26px] text-[#1c2b24] mb-3">{tr("legal.scientificDisclaimer")}</h2><p>{tr("legal.scientificDisclaimerBody")}</p></div>
         <div className="space-panel p-7"><h2 className="font-serif text-[26px] text-[#1c2b24] mb-3">{tr("legal.accountsContent")}</h2><p>{tr("legal.accountsContentBody")}</p></div>
         <div className="space-panel p-7"><h2 className="font-serif text-[26px] text-[#1c2b24] mb-3">{tr("legal.availability")}</h2><p>{tr("legal.availabilityBody")}</p></div>
+        <div className="space-panel p-7"><h2 className="font-serif text-[26px] text-[#1c2b24] mb-3">{tr("x.rulesT")}</h2><p>{tr("x.rules")}</p></div>
+        <div className="space-panel p-7"><h2 className="font-serif text-[26px] text-[#1c2b24] mb-3">{tr("x.mapsT")}</h2><p>{tr("x.maps")}</p></div>
+        <div className="space-panel p-7"><p>{tr("x.emergency")}</p></div>
       </div></section>
     </div>
   );

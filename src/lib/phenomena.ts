@@ -4,6 +4,9 @@
 
 export const EVENT_COLORS: Record<string, string> = {
   wildfires: "#d94f2a",
+  drought: "#b8862b",
+  tsunami: "#0f8f9c",
+  blast: "#222b35",
   volcanoes: "#b83124",
   temperatureExtremes: "#e07b26",
   severeStorms: "#7d55c4",

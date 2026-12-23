@@ -14,7 +14,6 @@ export default async function DataAttributionPage() {
           [tr("legal.sourceOrnl"), tr("legal.sourceOrnlDesc")],
           [tr("legal.sourcePower"), tr("legal.sourcePowerDesc")],
           [tr("legal.sourceOsm"), tr("legal.sourceOsmDesc")],
-          [tr("legal.sourceEsri"), tr("legal.sourceEsriDesc")],
         ].map(([name,desc])=> (
           <div key={name} className="space-panel p-7"><h2 className="font-serif text-[24px] text-[#1c2b24] mb-2">{name}</h2><p>{desc}</p></div>
         ))}
@@ -27,6 +26,13 @@ export default async function DataAttributionPage() {
               ["NOAA NCEI Climate at a Glance / NASA GISTEMP", "https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/"],
               ["USGS Earthquake Catalog", "https://earthquake.usgs.gov/"],
               ["NASA EONET", "https://eonet.gsfc.nasa.gov/"],
+              ["GDACS (UN OCHA, UNOSAT, European Commission): disaster alerts", "https://www.gdacs.org/About/termofuse.aspx"],
+              ["GDELT Project: news headlines and links", "https://www.gdeltproject.org/"],
+              ["Wikipedia, Portal: Current events (CC BY-SA 4.0)", "https://en.wikipedia.org/wiki/Portal:Current_events"],
+              ["Open-Meteo Marine: waves, sea level, water temperature", "https://open-meteo.com/en/docs/marine-weather-api"],
+              ["NOAA Space Weather Prediction Center: planetary K-index", "https://www.swpc.noaa.gov/"],
+              ["Sentinel-2 cloudless by EOX (modified Copernicus Sentinel data 2016), CC BY 4.0", "https://cloudless.eox.at/"],
+              ["Map labels © OpenStreetMap contributors (ODbL), rendering © EOX", "https://www.openstreetmap.org/copyright"],
             ].map(([name, url]) => <li key={url}><a className="underline" href={url} target="_blank" rel="noreferrer">{name} ↗</a></li>)}
           </ul>
         </div>

@@ -26,6 +26,23 @@ export function newsUrl(topic: NewsTopic, place: string, locale = "en") {
   return `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(query)}&mode=artlist&format=json&maxrecords=30&timespan=1w&sort=datedesc`;
 }
 
+// Used to pick matching entries from Wikipedia when GDELT does not answer.
+const WORDS: Record<NewsTopic, RegExp> = {
+  explosion: /\bexplo(sion|sions|des|ded)\b|\bblasts?\b/i,
+  power: /power (outage|cut|grid|failure)|blackout|electricity/i,
+  gas: /natural gas|\bgas (shortage|supply|supplies|leak|pipeline|outage|explosion)/i,
+  water: /water (shortage|supply|supplies|outage|crisis)|drinking water|drought/i,
+  heat: /heat ?waves?\b|extreme heat|record (high )?temperature/i,
+  cold: /snow ?storm|blizzard|cold (wave|snap)|winter storm|freezing/i,
+  flood: /\bflood|tsunami/i,
+  quake: /earthquake|volcan|\berupt/i,
+  fire: /wild ?fires?|bush ?fires?|forest fires?/i,
+};
+
+export function matchesNews(topic: NewsTopic, place: string, text: string) {
+  return WORDS[topic].test(text) && (!place || text.toLowerCase().includes(place.toLowerCase()));
+}
+
 /** GDELT answers errors as plain text, so anything that is not JSON is a failure. */
 export function parseNews(text: string): Article[] {
   const data = JSON.parse(text || "{}") as { articles?: { title: string; url: string; domain: string; seendate: string; language: string }[] };

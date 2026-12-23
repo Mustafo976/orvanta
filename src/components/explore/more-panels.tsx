@@ -37,21 +37,50 @@ function languageName(english: string, locale: string) {
   try { return new Intl.DisplayNames([locale], { type: "language" }).of(code) ?? english; } catch { return english; }
 }
 
+type News = { articles: Article[]; source: "gdelt" | "wikipedia"; saved?: string };
+
+/** Fresh headlines if anyone can get them, else the last ones this browser saw, else Wikipedia. */
+async function loadNews(topic: NewsTopic, place: string, locale: string, signal: AbortSignal): Promise<News> {
+  const key = `orvanta:news:${topic}|${place}|${locale}`;
+  const keep = (articles: Article[]): News => {
+    try { localStorage.setItem(key, JSON.stringify({ at: new Date().toISOString(), articles })); } catch { /* storage full or blocked */ }
+    return { articles, source: "gdelt" };
+  };
+  let backup: News | null = null;
+  try {
+    const answer: News = await read(`/api/news?topic=${topic}&place=${encodeURIComponent(place)}&lang=${locale}`, signal);
+    if (answer.source !== "wikipedia") return keep(answer.articles);
+    backup = answer;
+  } catch { /* try from the browser */ }
+  // The shared server address is often rate limited; the visitor's own connection may not be.
+  const direct = new AbortController();
+  const stop = () => direct.abort();
+  signal.addEventListener("abort", stop);
+  const timer = setTimeout(stop, 6000);
+  try {
+    const res = await fetch(newsUrl(topic, place, locale), { signal: direct.signal });
+    return keep(parseNews(await res.text()));
+  } catch {
+    try {
+      const old = JSON.parse(localStorage.getItem(key) || "null");
+      if (old?.articles?.length && Date.now() - Date.parse(old.at) < 7 * 86400000) return { articles: old.articles, source: "gdelt", saved: old.at };
+    } catch { /* nothing usable stored */ }
+    if (backup) return backup;
+    throw new Error("News source is busy.");
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", stop);
+  }
+}
+
 export function NewsPanel({ country }: { country: string }) {
   const { t, locale, formatDate } = useI18n();
   const [attempt, setAttempt] = useState(0);
   const [topic, setTopic] = useState<NewsTopic>("power");
   const [local, setLocal] = useState(Boolean(country));
   const place = local ? country : "";
-  const { data, error, loading } = useLoad<Article[]>(`${topic}|${place}|${locale}|${attempt}`, async (signal) => {
-    try {
-      return (await read(`/api/news?topic=${topic}&place=${encodeURIComponent(place)}&lang=${locale}`, signal)).articles;
-    } catch {
-      // The shared server address is often rate limited; the visitor's own connection usually is not.
-      const res = await fetch(newsUrl(topic, place, locale), { signal });
-      return parseNews(await res.text());
-    }
-  });
+  const { data: news, error, loading } = useLoad<News>(`${topic}|${place}|${locale}|${attempt}`, (signal) => loadNews(topic, place, locale, signal));
+  const data = news?.articles;
   return (
     <>
       <div className="ov-chips">
@@ -73,10 +102,12 @@ export function NewsPanel({ country }: { country: string }) {
           <div className="ov-chips"><button onClick={() => setAttempt((v) => v + 1)}>↻</button></div>
         </>
       )}
+      {news?.source === "wikipedia" && <p className="ov-source">{t("y.newsFallback")}</p>}
+      {news?.saved && <p className="ov-source">{t("y.newsSaved", { date: formatDate(news.saved, { dateStyle: "medium", timeStyle: "short" }) })}</p>}
       {data && !data.length && <p className="ov-muted">{t("workspace.noResults")}</p>}
       <ul className="ov-news">
         {data?.map((a) => (
-          <li key={a.url}>
+          <li key={a.url + a.title}>
             <a href={a.url} target="_blank" rel="noreferrer nofollow">
               <b dir="auto">{a.title}</b>
               <small>{a.domain} · {formatDate(a.date, { day: "numeric", month: "short", timeZone: "UTC" })} · {languageName(a.language, locale)}</small>
@@ -86,7 +117,9 @@ export function NewsPanel({ country }: { country: string }) {
         ))}
       </ul>
       <p className="ov-source">
-        <a href="https://www.gdeltproject.org/" target="_blank" rel="noreferrer">GDELT Project ↗</a>
+        {news?.source === "wikipedia"
+          ? <a href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noreferrer">Wikipedia, CC BY-SA 4.0 ↗</a>
+          : <a href="https://www.gdeltproject.org/" target="_blank" rel="noreferrer">GDELT Project ↗</a>}
         {" · "}
         <a href="https://ioda.inetintel.cc.gatech.edu/" target="_blank" rel="noreferrer">{t("x.outagesLink")} ↗</a>
       </p>

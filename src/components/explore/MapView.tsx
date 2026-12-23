@@ -21,9 +21,22 @@ export type MapOverlay = {
   url: string;
   attribution: string;
   opacity: number;
+  maxNativeZoom?: number;
 };
 
 export type MapMarker = { id: string; lat: number; lon: number; label: string; kind?: string };
+
+export type PhenomenonMarker = {
+  id: string;
+  lat: number;
+  lon: number;
+  label: string;
+  detail?: string;
+  date?: string | null;
+  url?: string | null;
+  color: string;
+  radius: number;
+};
 
 const savedIcon = new L.DivIcon({
   className: "",
@@ -33,7 +46,7 @@ const savedIcon = new L.DivIcon({
 });
 
 export default function MapView({
-  lat, lon, onMapClick, overlays, markers, basemap,
+  lat, lon, onMapClick, overlays, markers, basemap, phenomena = [], sourceLabel = "Source",
 }: {
   lat: number;
   lon: number;
@@ -41,6 +54,8 @@ export default function MapView({
   overlays: MapOverlay[];
   markers: MapMarker[];
   basemap: "osm" | "sat";
+  phenomena?: PhenomenonMarker[];
+  sourceLabel?: string;
 }) {
   return (
     <MapContainer center={[lat, lon]} zoom={5} scrollWheelZoom={true} className="w-full h-full" style={{ background: "#dfe8e3", height: "100%", minHeight: 420 }}>
@@ -50,7 +65,25 @@ export default function MapView({
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
       )}
       {overlays.map((o) => (
-        <TileLayer key={o.id} url={o.url} attribution={o.attribution} opacity={o.opacity} />
+        <TileLayer key={o.id} url={o.url} attribution={o.attribution} opacity={o.opacity} maxNativeZoom={o.maxNativeZoom} />
+      ))}
+      {phenomena.map((p) => (
+        <CircleMarker
+          key={p.id}
+          center={[p.lat, p.lon]}
+          radius={p.radius}
+          pathOptions={{ color: "#ffffff", fillColor: p.color, fillOpacity: 0.88, weight: 1.5 }}
+        >
+          <Popup>
+            <div style={{fontSize:12, maxWidth:240}}>
+              <strong>{p.label}</strong>
+              {p.detail ? <><br />{p.detail}</> : null}
+              {p.date ? <><br />{p.date.slice(0, 10)}</> : null}
+              <br /><span style={{color:"#6f8379"}}>{p.lat.toFixed(3)}, {p.lon.toFixed(3)}</span>
+              {p.url ? <><br /><a href={p.url} target="_blank" rel="noreferrer" style={{color:"#2f7a57"}}>{sourceLabel} ↗</a></> : null}
+            </div>
+          </Popup>
+        </CircleMarker>
       ))}
       {markers.map((m) => (
         <Marker key={m.id} position={[m.lat, m.lon]} icon={savedIcon}>

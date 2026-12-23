@@ -34,6 +34,7 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
+  margin: 0;
   background: var(--navy-deep);
   color: var(--ink);
   font-family: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
@@ -173,4 +174,14 @@ select.field-input option { background: #0f1e32; color: #eef3f8; }
 }
 @media (max-width: 640px){
   .workspace-grid{grid-template-rows:auto minmax(52vh,1fr);}
+}
+
+/* phenomenon legend/selected card avoid overlap on small screens */
+@media (max-width: 900px) {
+  .workspace-legend { max-width: 180px !important; padding: 8px 10px !important; font-size: 10px; }
+  .workspace-selected-card { left: 10px !important; bottom: 10px !important; width: min(240px, calc(100vw - 20px)) !important; }
+}
+@media (max-width: 520px) {
+  .workspace-legend { right: 10px !important; bottom: 10px !important; width: min(180px, calc(50vw - 16px)) !important; }
+  .workspace-selected-card { width: min(180px, calc(50vw - 16px)) !important; }
 }

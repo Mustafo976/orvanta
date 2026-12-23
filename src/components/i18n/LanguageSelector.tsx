@@ -13,7 +13,7 @@ export function LanguageSelector() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
-  const light = pathname === "/";
+  const light = pathname === "/" || pathname === "/auth/sign-in";
   const current = LOCALES.find((l) => l.code === locale) || LOCALES[0];
 
   useEffect(() => {

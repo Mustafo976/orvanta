@@ -5,13 +5,16 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { 
   Map as MapIcon, BarChart3, FileText, ScrollText, AlertTriangle, Settings,
-  Layers, Leaf, Calendar, Search, LocateFixed, X, Download, Plus, Save, Trash2, LogIn, Share2, Copy, ExternalLink, Flame
+  Layers, Leaf, Calendar, Search, LocateFixed, X, Download, Plus, Save, Trash2, LogIn, Share2, Copy, ExternalLink, Flame, Activity, Thermometer
 } from "lucide-react";
+import { BarChart, Bar, Cell, XAxis as BarXAxis, YAxis as BarYAxis, Tooltip as BarTooltip, ResponsiveContainer as BarResponsive } from "recharts";
+import type { PhenomenonMarker } from "./MapView";
+import { eventColor, quakeColor, quakeRadius } from "@/lib/phenomena";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from "recharts";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 
-const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="w-full h-full bg-[#e8efe9] flex items-center justify-center text-[#5b6b63] text-sm">{'Loading map…'}</div> });
+const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="w-full h-full bg-[#e8efe9]" /> });
 
 type NdviPoint = { date: string; ndvi: number; raw: number; qaModland: number | null };
 type NdviResult = {
@@ -38,6 +41,10 @@ const LAYERS: LayerDef[] = [
   { id: "truecolor", name: "Yearly satellite image (True Color)", url: (d) => `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/${d}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`, attribution: "NASA GIBS / MODIS Terra", opacity: 0.95 },
   { id: "ndvi", name: "NDVI", url: (d) => `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_NDVI_8Day/default/${d}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.png`, attribution: "NASA GIBS / MODIS Terra NDVI", opacity: 0.75 },
 ];
+const TEMP_LAYER = { id: "temperature", name: "MERRA-2 2m air temperature", attribution: "NASA GIBS / MERRA-2 2m Air Temperature (monthly)", opacity: 0.65, maxNativeZoom: 6 };
+const TEMP_URL = (d: string) => `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MERRA2_2m_Air_Temperature_Assimilated_Monthly/default/${d}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`;
+const CURRENT_YEAR = new Date().getFullYear();
+function todayRealISO() { return new Date().toISOString().slice(0, 10); }
 
 function presetLabel(name: string, tr: (k:string, vars?: Record<string,string|number>)=>string) {
   const map: Record<string,string> = {
@@ -52,11 +59,13 @@ function presetLabel(name: string, tr: (k:string, vars?: Record<string,string|nu
 function fmt(v: number | null) { if (v === null || Number.isNaN(v)) return "—"; return v.toFixed(3); }
 function todayISO() { const d=new Date(); d.setDate(d.getDate()-3); return d.toISOString().slice(0,10); }
 
-type WindowId = "summary" | "monthly" | "report" | "audit" | "error" | "settings" | "events";
-type EonetEvent = { id:string; title:string; link:string; category:string; date:string|null; lat:number; lon:number; sourceUrl:string };
+type WindowId = "summary" | "monthly" | "report" | "audit" | "error" | "settings" | "events" | "phenomena";
+type EonetEvent = { id:string; title:string; link:string; category:string; categoryId?:string; date:string|null; lat:number; lon:number; sourceUrl:string };
+type QuakeEvent = { id:string; mag:number|null; place:string; time:string|null; lat:number; lon:number; depth:number|null; url:string; tsunami:boolean };
+type TempRecord = { year:number; anomaly:number|null };
 
 export default function ExploreClient({ userId, initialResult }: { userId: string | null; initialResult: NdviResult | null }) {
-  const { t } = useI18n();
+  const { t, formatDate } = useI18n();
   const tr = (key: string, vars?: Record<string, string | number>) => t(key, vars);
   const [lat, setLat] = useState(() => { if (typeof window==='undefined') return 41.2995; const v=parseFloat(new URLSearchParams(window.location.search).get('lat')||''); return Number.isFinite(v)?v:41.2995; });
   const [lon, setLon] = useState(() => { if (typeof window==='undefined') return 69.2401; const v=parseFloat(new URLSearchParams(window.location.search).get('lon')||''); return Number.isFinite(v)?v:69.2401; });
@@ -93,7 +102,49 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
   const [eventsLoading, setEventsLoading] = useState(false);
   const [eventsError, setEventsError] = useState<string | null>(null);
 
-  const overlays = useMemo(() => LAYERS.filter(l => activeLayers.includes(l.id)).map(l => ({ id:l.id, url:l.url(imageryDate), attribution:l.attribution, opacity: opacity[l.id] ?? l.opacity })), [activeLayers, imageryDate, opacity]);
+  // Real phenomenon layers (NASA EONET, USGS ComCat, NASA GISTEMP, NASA GIBS MERRA-2)
+  const [phenomenaYear, setPhenomenaYear] = useState(CURRENT_YEAR);
+  const [minMag, setMinMag] = useState("5");
+  const [quakes, setQuakes] = useState<QuakeEvent[]>([]);
+  const [quakesYear, setQuakesYear] = useState<number | null>(null);
+  const [quakesLoading, setQuakesLoading] = useState(false);
+  const [quakesError, setQuakesError] = useState<string | null>(null);
+  const [tempRecords, setTempRecords] = useState<TempRecord[]>([]);
+  const [tempMeta, setTempMeta] = useState<{ source: string; sourceUrl: string; baseline: string } | null>(null);
+  const [tempLoading, setTempLoading] = useState(false);
+  const [tempError, setTempError] = useState<string | null>(null);
+  const [showEventsLayer, setShowEventsLayer] = useState(true);
+  const [showQuakesLayer, setShowQuakesLayer] = useState(true);
+  const [showTempLayer, setShowTempLayer] = useState(true);
+  const [tempLayerDate, setTempLayerDate] = useState("2025-07-01");
+
+  const overlays = useMemo(() => {
+    const base = LAYERS.filter(l => activeLayers.includes(l.id)).map(l => ({ id:l.id, url:l.url(imageryDate), attribution:l.attribution, opacity: opacity[l.id] ?? l.opacity, maxNativeZoom: undefined as number | undefined }));
+    if (showTempLayer) base.push({ id: TEMP_LAYER.id, url: TEMP_URL(tempLayerDate), attribution: TEMP_LAYER.attribution, opacity: TEMP_LAYER.opacity, maxNativeZoom: TEMP_LAYER.maxNativeZoom });
+    return base;
+  }, [activeLayers, imageryDate, opacity, showTempLayer, tempLayerDate]);
+  const phenomenonMarkers = useMemo<PhenomenonMarker[]>(() => {
+    const out: PhenomenonMarker[] = [];
+    if (showEventsLayer) {
+      for (const ev of events) out.push({
+        id: `ev-${ev.id}`, lat: ev.lat, lon: ev.lon, label: ev.title,
+        detail: ev.category, date: ev.date ? formatDate(ev.date, { year: "numeric", month: "short", day: "numeric" }) : undefined,
+        url: ev.sourceUrl, color: eventColor(ev.categoryId, ev.category), radius: 7,
+      });
+    }
+    if (showQuakesLayer) {
+      for (const q of quakes) out.push({
+        id: `q-${q.id}`, lat: q.lat, lon: q.lon,
+        label: q.place || `M ${q.mag ?? "—"}`,
+        detail: `M ${q.mag ?? "—"}${q.depth !== null ? ` · ${q.depth.toFixed(0)} km` : ""}`,
+        date: q.time ? formatDate(q.time, { year: "numeric", month: "short", day: "numeric" }) : undefined,
+        url: q.url, color: quakeColor(q.mag), radius: quakeRadius(q.mag),
+      });
+    }
+    return out;
+  }, [events, quakes, showEventsLayer, showQuakesLayer, formatDate]);
+  const selectedAnomaly = useMemo(() => tempRecords.find(r => r.year === phenomenaYear)?.anomaly ?? null, [tempRecords, phenomenaYear]);
+  const tempChartData = useMemo(() => tempRecords.filter(r => r.anomaly !== null).map(r => ({ year: r.year, anomaly: r.anomaly as number })), [tempRecords]);
   const markers = useMemo(() => savedLocations.map(l => ({ id:l.id, lat:l.lat, lon:l.lon, label:l.name, kind:t("workspace.saveLocation") })), [savedLocations, t]);
   const selectedLabel = useMemo(() => {
     const preset = PRESETS.find(p => Math.abs(p.lat-lat)<0.0001 && Math.abs(p.lon-lon)<0.0001);
@@ -132,11 +183,11 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
       const params = new URLSearchParams({ lat: String(lat), lon: String(lon), startDate, endDate });
       const res = await fetch(`/api/ndvi?${params.toString()}`);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Request failed");
+      if (!res.ok) throw new Error(data.error || tr("workspace.requestFailed"));
       setResult(data);
       setOpenWindows(w => w.includes("summary") ? w : [...w, "summary"]);
       setActiveMenu("summary");
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not load observation."); }
+    } catch (e) { setError(e instanceof Error ? e.message : tr("workspace.observationFailed")); }
     finally { setLoading(false); }
   };
 
@@ -146,9 +197,9 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
       const params = new URLSearchParams({ lat:String(lat), lon:String(lon), startDate, endDate });
       const res = await fetch(`/api/power?${params.toString()}`);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Request failed");
+      if (!res.ok) throw new Error(data.error || tr("workspace.requestFailed"));
       setClimate((data.points || []).slice(-120));
-    } catch (e) { setClimateError(e instanceof Error ? e.message : "Could not load climate data."); }
+    } catch (e) { setClimateError(e instanceof Error ? e.message : tr("workspace.climateFailed")); }
     finally { setClimateLoading(false); }
   };
 
@@ -165,21 +216,62 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
     finally { setSearching(false); }
   };
 
-  const loadEvents = async () => {
+  const loadEvents = async (showPanel = true) => {
     setEventsLoading(true); setEventsError(null);
     try {
       const res = await fetch('/api/events?limit=12&days=120');
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to load events');
+      if (!res.ok) throw new Error(data.error || tr('workspace.eventsFailed'));
       setEvents(data.events || []);
-      setOpenWindows(w => w.includes('events') ? w : [...w, 'events']);
-      setActiveMenu('events');
+      if (showPanel) { setOpenWindows(w => w.includes('events') ? w : [...w, 'events']); setActiveMenu('events'); }
     } catch (e) {
-      setEventsError(e instanceof Error && e.message ? e.message : tr('workspace.eventsFailed'));
-      setOpenWindows(w => w.includes('events') ? w : [...w, 'events']);
-      setActiveMenu('events');
+      setEventsError(e instanceof Error && e.message ? e.message : tr('workspace.dataUnavailable'));
+      if (showPanel) { setOpenWindows(w => w.includes('events') ? w : [...w, 'events']); setActiveMenu('events'); }
     } finally { setEventsLoading(false); }
   };
+
+  const loadQuakes = async (y: number) => {
+    setQuakesLoading(true); setQuakesError(null);
+    try {
+      const start = `${y}-01-01`;
+      const end = y >= CURRENT_YEAR ? todayRealISO() : `${y}-12-31`;
+      const params = new URLSearchParams({ start, end, minmag: minMag, limit: "150" });
+      const res = await fetch(`/api/earthquakes?${params.toString()}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || tr("workspace.dataUnavailable"));
+      setQuakes(data.events || []);
+      setQuakesYear(y);
+      setPhenomenaYear(y);
+      setShowQuakesLayer(true);
+    } catch (e) {
+      setQuakesError(e instanceof Error ? e.message : tr("workspace.dataUnavailable"));
+      setQuakes([]);
+    } finally { setQuakesLoading(false); }
+  };
+
+  const loadTemperature = async () => {
+    setTempLoading(true); setTempError(null);
+    try {
+      const res = await fetch("/api/temperature");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || tr("workspace.dataUnavailable"));
+      setTempRecords(data.records || []);
+      setTempMeta({ source: data.source, sourceUrl: data.sourceUrl, baseline: data.baseline });
+    } catch (e) {
+      setTempError(e instanceof Error ? e.message : tr("workspace.dataUnavailable"));
+    } finally { setTempLoading(false); }
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+      await Promise.all([loadEvents(false), loadQuakes(CURRENT_YEAR), loadTemperature()]);
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- initial real-data load
+  }, []);
 
   const useMyLocation = () => {
     if (!("geolocation" in navigator)) { setWorkspaceMsg(tr("workspace.geoUnsupported")); return; }
@@ -244,6 +336,7 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
     { id: "summary" as WindowId, label: tr("workspace.summary"), icon: BarChart3 },
     { id: "monthly" as WindowId, label: tr("workspace.monthlyForestChange"), icon: Calendar },
     { id: "events" as WindowId, label: tr("workspace.realEvents"), icon: Flame },
+    { id: "phenomena" as WindowId, label: tr("workspace.phenomena"), icon: Activity },
     { id: "report" as WindowId, label: tr("workspace.monthlyReport"), icon: FileText },
     { id: "audit" as WindowId, label: tr("workspace.auditLog"), icon: ScrollText },
     { id: "error" as WindowId, label: tr("workspace.errorReport"), icon: AlertTriangle },
@@ -336,7 +429,7 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
               <span style={{fontSize:12, color:'#5f7268', background:'#f6faf8', border:'1px solid #d7e5dd', borderRadius:8, padding:'8px 10px'}}>{lat.toFixed(4)}, {lon.toFixed(4)}</span>
               <button onClick={useMyLocation} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'8px 10px',borderRadius:8,border:'1px solid #d7e5dd',background:'#fff',color:'#355246',fontSize:12,cursor:'pointer'}}><LocateFixed size={14}/> {tr("workspace.myLocation")}</button>
               <button onClick={runObservation} disabled={loading} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'8px 14px',borderRadius:8,border:'1px solid #2f7a57',background:'#2f7a57',color:'#fff',fontSize:12,fontWeight:700,cursor:'pointer', opacity:loading?0.7:1}}>{loading?tr('common.loading'):tr('workspace.runNdvi')}</button>
-              <button onClick={loadEvents} disabled={eventsLoading} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'8px 10px',borderRadius:8,border:'1px solid #d7e5dd',background:'#fff',color:'#355246',fontSize:12,cursor:'pointer'}}><Flame size={14}/> {eventsLoading ? tr('common.loading') : tr('workspace.findEvents')}</button>
+              <button onClick={()=>loadEvents(true)} disabled={eventsLoading} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'8px 10px',borderRadius:8,border:'1px solid #d7e5dd',background:'#fff',color:'#355246',fontSize:12,cursor:'pointer'}}><Flame size={14}/> {eventsLoading ? tr('common.loading') : tr('workspace.findEvents')}</button>
               <button onClick={saveObservation} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'8px 10px',borderRadius:8,border:'1px solid #d7e5dd',background:'#fff',color:'#355246',fontSize:12,cursor:'pointer'}}><Save size={14}/> {tr("workspace.save")}</button>
             </div>
           </div>
@@ -356,7 +449,7 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
                 </div>
               </div>
               <div style={{position:'absolute', top:42, left:0, right:0, bottom:0}}>
-                <MapView lat={lat} lon={lon} onMapClick={onMapClick} overlays={overlays} basemap={basemap} markers={markers} />
+                <MapView lat={lat} lon={lon} onMapClick={onMapClick} overlays={overlays} basemap={basemap} markers={markers} phenomena={phenomenonMarkers} sourceLabel={tr("common.source")} />
               </div>
 
               {/* floating map layers card (like reference) */}
@@ -375,8 +468,32 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
                       </div>
                     );
                   })}
+                  <label style={{display:'flex', gap:8, alignItems:'center', fontSize:12, color:'#344a40', cursor:'pointer', marginTop:8, borderTop:'1px solid #e6eeea', paddingTop:8}}>
+                    <input type="checkbox" checked={showTempLayer} onChange={e=>setShowTempLayer(e.target.checked)} />
+                    <span><Thermometer size={12} style={{verticalAlign:-2, color:'#d94f2a'}}/> {tr('workspace.showTempLayer')}</span>
+                  </label>
+                  {showTempLayer && (
+                    <input type="month" min="1980-01" max="2026-10" value={tempLayerDate.slice(0,7)} onChange={e=>setTempLayerDate(`${e.target.value}-01`)} style={{...inputStyle, marginTop:6, padding:'6px 8px', fontSize:11}} />
+                  )}
                   <div style={{fontSize:10, color:'#6f8379', marginTop:6}}>{tr("workspace.date")}: {imageryDate}</div>
                 </div>
+              </div>
+
+              {/* phenomenon color legend */}
+              <div className="workspace-panel workspace-legend" style={{position:'absolute', right:14, bottom:14, width:'min(226px, calc(100vw - 28px))', background:'rgba(255,255,255,0.96)', border:'1px solid #d3e1da', borderRadius:12, padding:'10px 12px', zIndex:500, boxShadow:'0 8px 24px rgba(20,40,30,0.08)'}}>
+                <div style={{fontSize:10, fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase', color:'#6f8379', marginBottom:8}}>{tr('workspace.legendTitle')}</div>
+                <div style={{display:'grid', gap:5, fontSize:11, color:'#344a40'}}>
+                  <LegendRow color="#d94f2a" label={tr('workspace.legendWarm')} />
+                  <LegendRow color="#2c8fd6" label={tr('workspace.legendCold')} />
+                  <LegendRow color="#7d55c4" label={tr('workspace.legendStorm')} />
+                  <LegendRow color="#1d6fb8" label={tr('workspace.legendFlood')} />
+                  <div style={{height:1, background:'#e6eeea', margin:'3px 0'}} />
+                  <LegendRow color="#d8a657" label={tr('workspace.legendQuakeLow')} />
+                  <LegendRow color="#e07b26" label={tr('workspace.legendQuakeMid')} />
+                  <LegendRow color="#d94f2a" label={tr('workspace.legendQuakeHigh')} />
+                  <LegendRow color="#9b1c1c" label={tr('workspace.legendQuakeExtreme')} />
+                </div>
+                {showTempLayer && <div style={{marginTop:8, fontSize:10, color:'#6f8379'}}>MERRA-2 · {tempLayerDate.slice(0,7)}</div>}
               </div>
 
               {/* selected point card */}
@@ -389,7 +506,7 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
 
             {/* FLOATING WINDOWS */}
             {openWindows.includes('summary') && (
-              <Window title={tr("workspace.summary")} onClose={()=>toggleWindow('summary')} style={{top:28,left:28,width:420}}>
+              <Window title={tr("workspace.summary")} onClose={()=>toggleWindow('summary')} closeLabel={tr('workspace.close')} style={{top:12,left:12,width:'min(420px, calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)'}}>
                 <div style={{display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:8, marginBottom:12}}>
                   <Metric label={tr("workspace.ndviA")} value={result?fmt(result.periodA.mean):'—'} />
                   <Metric label={tr("workspace.ndviB")} value={result?fmt(result.periodB.mean):'—'} />
@@ -417,7 +534,7 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
             )}
 
             {openWindows.includes('monthly') && (
-              <Window title={tr("workspace.monthlyForestChange")} onClose={()=>toggleWindow('monthly')} style={{top:28,right:280,width:380}}>
+              <Window title={tr("workspace.monthlyForestChange")} onClose={()=>toggleWindow('monthly')} closeLabel={tr('workspace.close')} style={{top:12,right:12,width:'min(380px, calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)'}}>
                 <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:8, marginBottom:10}}>
                   <Field label={tr("workspace.startDate")}><input type="date" value={startDate} onChange={e=>setStartDate(e.target.value)} style={inputStyle}/></Field>
                   <Field label={tr("workspace.endDate")}><input type="date" value={endDate} onChange={e=>setEndDate(e.target.value)} style={inputStyle}/></Field>
@@ -439,7 +556,7 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
             )}
 
             {openWindows.includes('report') && (
-              <Window title={tr("workspace.monthlyReport")} onClose={()=>toggleWindow('report')} style={{bottom:28,left:28,width:420}} closeLabel={tr('workspace.close')}>
+              <Window title={tr("workspace.monthlyReport")} onClose={()=>toggleWindow('report')} style={{bottom:12,left:12,width:'min(420px, calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)'}} closeLabel={tr('workspace.close')}>
                 <div style={{fontSize:12, color:'#556b61', lineHeight:1.6}}>
                   <p style={{marginBottom:8}}><b>{tr('workspace.location')}:</b> {selectedLabel}</p>
                   <p style={{marginBottom:8}}><b>{tr('workspace.coordinates')}:</b> {lat.toFixed(5)}, {lon.toFixed(5)}</p>
@@ -455,7 +572,7 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
                   <button onClick={copyLink} style={secondaryBtn}><Copy size={13}/> {tr("workspace.copyLink")}</button>
                   <a href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`} target="_blank" rel="noreferrer" style={{...secondaryBtn, textDecoration:'none'}}><Share2 size={13}/> {tr('workspace.telegram')}</a>
                   <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noreferrer" style={{...secondaryBtn, textDecoration:'none'}}><ExternalLink size={13}/> {tr('workspace.linkedin')}</a>
-                  <button onClick={copyLink} style={secondaryBtn}><Share2 size={13}/> Instagram</button>
+                  <button onClick={copyLink} style={secondaryBtn}><Share2 size={13}/> {tr('workspace.copyForInstagram')}</button>
                 </div>
                 <p style={{fontSize:11, color:'#6f8379', marginTop:8}}>{tr('workspace.shareNote')}</p>
                 {!userId && <p style={{fontSize:11, color:'#8a6a3a', marginTop:8}}>{tr("workspace.signInToSaveReports")}</p>}
@@ -463,7 +580,7 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
             )}
 
             {openWindows.includes('audit') && (
-              <Window title={tr("workspace.auditLog")} onClose={()=>toggleWindow('audit')} style={{bottom:28,right:28,width:420}} closeLabel={tr('workspace.close')}>
+              <Window title={tr("workspace.auditLog")} onClose={()=>toggleWindow('audit')} style={{bottom:12,right:12,width:'min(420px, calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)'}} closeLabel={tr('workspace.close')}>
                 {!userId ? (
                   <div style={{fontSize:12, color:'#556b61'}}>{tr('workspace.signInToViewAudit')} <Link href="/auth/sign-in?next=/" style={{color:'#2f7a57', fontWeight:600}}>{tr('common.signIn')}</Link></div>
                 ) : (
@@ -488,8 +605,88 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
               </Window>
             )}
 
+            {openWindows.includes('phenomena') && (
+              <Window title={tr("workspace.phenomenaTitle")} onClose={()=>toggleWindow('phenomena')} style={{top:12,left:12,width:'min(460px, calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)',maxHeight:'calc(100% - 24px)',overflow:'auto'}} closeLabel={tr('workspace.close')}>
+                <div style={{fontSize:12, color:'#556b61', lineHeight:1.6}}>
+                  <p style={{marginTop:0, marginBottom:10}}>{tr('workspace.phenomenaIntro')}</p>
+
+                  {/* 1850–2026 timeline */}
+                  <div style={{background:'#f6faf8', border:'1px solid #dbe8e1', borderRadius:10, padding:10, marginBottom:10}}>
+                    <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', gap:8, marginBottom:6}}>
+                      <span style={{fontSize:10, fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase', color:'#6f8379'}}>{tr('workspace.timelineYear')}</span>
+                      <strong style={{fontSize:16, color:'#8E6417', fontFamily:'ui-monospace, monospace'}}>{phenomenaYear}</strong>
+                    </div>
+                    <input type="range" min={1850} max={CURRENT_YEAR} value={phenomenaYear} onChange={e=>{ const y=Number(e.target.value); setPhenomenaYear(y); if (y>=1980) setTempLayerDate(`${y}-07-01`); }} style={{width:'100%'}} aria-label={tr('workspace.timelineYear')} />
+                    <div style={{display:'flex', justifyContent:'space-between', fontSize:10, color:'#7a8a82'}}><span>1850</span><span>{CURRENT_YEAR}</span></div>
+                    <div style={{display:'flex', gap:8, flexWrap:'wrap', alignItems:'center', marginTop:8}}>
+                      <label style={{fontSize:11, color:'#556b61'}}>{tr('workspace.minMagnitude')}
+                        <select value={minMag} onChange={e=>setMinMag(e.target.value)} style={{...inputStyle, width:70, display:'inline-block', marginLeft:6, padding:'5px 6px'}}>
+                          {['0','3','4','5','6','7'].map(v=><option key={v} value={v}>{v}</option>)}
+                        </select>
+                      </label>
+                      <button onClick={()=>loadQuakes(phenomenaYear)} disabled={quakesLoading} style={primaryBtn}>{quakesLoading?tr('common.loading'):tr('workspace.loadYear')}</button>
+                      <button onClick={()=>loadEvents(true)} disabled={eventsLoading} style={secondaryBtn}>{eventsLoading?tr('common.loading'):tr('workspace.loadEvents')}</button>
+                      <button onClick={loadTemperature} disabled={tempLoading} style={secondaryBtn}>{tempLoading?tr('common.loading'):tr('workspace.loadTemp')}</button>
+                    </div>
+                  </div>
+
+                  {/* layer toggles */}
+                  <div style={{display:'grid', gap:5, fontSize:11, color:'#344a40', marginBottom:10}}>
+                    <label style={{display:'flex', gap:8, alignItems:'center', cursor:'pointer'}}><input type="checkbox" checked={showEventsLayer} onChange={e=>setShowEventsLayer(e.target.checked)} /> {tr('workspace.showEventsLayer')} ({events.length})</label>
+                    <label style={{display:'flex', gap:8, alignItems:'center', cursor:'pointer'}}><input type="checkbox" checked={showQuakesLayer} onChange={e=>setShowQuakesLayer(e.target.checked)} /> {tr('workspace.showQuakesLayer')} ({quakes.length})</label>
+                    <label style={{display:'flex', gap:8, alignItems:'center', cursor:'pointer'}}><input type="checkbox" checked={showTempLayer} onChange={e=>setShowTempLayer(e.target.checked)} /> {tr('workspace.showTempLayer')}</label>
+                  </div>
+
+                  {quakesError && <div style={{padding:8, background:'#fff5f5', border:'1px solid #f2d6d6', borderRadius:8, color:'#a33', marginBottom:8}}>{quakesError}</div>}
+                  {tempError && <div style={{padding:8, background:'#fff5f5', border:'1px solid #f2d6d6', borderRadius:8, color:'#a33', marginBottom:8}}>{tempError}</div>}
+                  {eventsError && <div style={{padding:8, background:'#fff5f5', border:'1px solid #f2d6d6', borderRadius:8, color:'#a33', marginBottom:8}}>{eventsError}</div>}
+
+                  <div style={{fontSize:12, fontWeight:700, color:'#244235', marginBottom:4}}>
+                    {tr('workspace.earthquakesYear', { year: quakesYear ?? phenomenaYear, count: quakes.length })}
+                  </div>
+                  {quakes.length === 0 && !quakesLoading && <p style={{fontSize:11, color:'#6f8379', marginTop:0}}>{tr('workspace.noQuakesYear')}</p>}
+                  <div style={{maxHeight:150, overflow:'auto', display:'grid', gap:4, marginBottom:10}}>
+                    {quakes.slice(0, 20).map(q => (
+                      <div key={q.id} style={{display:'flex', gap:8, alignItems:'center', fontSize:11, padding:'5px 6px', borderBottom:'1px solid #edf2ef'}}>
+                        <span style={{width:9, height:9, borderRadius:99, flexShrink:0, background:quakeColor(q.mag)}} />
+                        <span style={{fontWeight:700, color:'#243b53', whiteSpace:'nowrap'}}>M {q.mag ?? '—'}</span>
+                        <span style={{flex:1, minWidth:0, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', color:'#556b61'}}>{q.place}</span>
+                        {q.time && <span style={{color:'#7a8a82', whiteSpace:'nowrap'}}>{q.time.slice(0,10)}</span>}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div style={{fontSize:12, fontWeight:700, color:'#244235', marginBottom:4}}>{tr('workspace.tempChart')}</div>
+                  <div style={{fontSize:11, color: selectedAnomaly !== null ? (selectedAnomaly >= 0 ? '#c0392b' : '#1d6fb8') : '#6f8379', marginBottom:8}}>
+                    {selectedAnomaly !== null
+                      ? tr('workspace.tempAnomaly', { year: phenomenaYear, value: `${selectedAnomaly > 0 ? '+' : ''}${selectedAnomaly.toFixed(2)}` })
+                      : tr('workspace.noTempYear')}
+                    {tempMeta?.baseline ? ` · °C vs ${tempMeta.baseline}` : ` · ${tr('workspace.tempBaseline')}`}
+                  </div>
+                  {tempChartData.length > 0 && (
+                    <div style={{height:120, border:'1px solid #e3ece7', borderRadius:10, padding:6, background:'#fbfdfc', marginBottom:8}}>
+                      <BarResponsive width="100%" height="100%">
+                        <BarChart data={tempChartData} margin={{top:4,right:6,left:-24,bottom:0}}>
+                          <BarXAxis dataKey="year" tick={{fontSize:9, fill:'#6f8379'}} interval="preserveStartEnd" />
+                          <BarYAxis tick={{fontSize:9, fill:'#6f8379'}} />
+                          <BarTooltip contentStyle={{fontSize:11, border:'1px solid #d7e5dd', borderRadius:8}} formatter={(v)=>[`${Number(v)>0?'+':''}${Number(v).toFixed(2)} °C`, tempMeta?.baseline ? `°C vs ${tempMeta.baseline}` : tr('workspace.tempBaseline')]} />
+                          <Bar dataKey="anomaly" isAnimationActive={false}>
+                            {tempChartData.map(d => <Cell key={d.year} fill={d.anomaly >= 0 ? '#d94f2a' : '#2c8fd6'} />)}
+                          </Bar>
+                        </BarChart>
+                      </BarResponsive>
+                    </div>
+                  )}
+
+                  <p style={{fontSize:10, color:'#7a8a82', lineHeight:1.6, marginBottom:6}}>{tr('workspace.timelineNote')}</p>
+                  <div style={{fontSize:10, color:'#7a8a82'}}>{tr('workspace.eventsSourceShort')}</div>
+                  {tempMeta && <div style={{fontSize:10, color:'#7a8a82', marginTop:4}}>{tr('common.source')}: <a href={tempMeta.sourceUrl} target="_blank" rel="noreferrer" style={{color:'#2f7a57'}}>{tempMeta.source.startsWith('NOAA') ? 'NOAA NCEI' : 'NASA GISTEMP v4'} ↗</a></div>}
+                </div>
+              </Window>
+            )}
+
             {openWindows.includes('events') && (
-              <Window title={tr("workspace.eventsTitle")} onClose={()=>toggleWindow('events')} style={{top:78,left:460,width:420}}>
+              <Window title={tr("workspace.eventsTitle")} onClose={()=>toggleWindow('events')} closeLabel={tr('workspace.close')} style={{top:12,left:12,width:'min(420px, calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)'}}>
                 <div style={{fontSize:12, color:'#556b61', lineHeight:1.6}}>
                   <p style={{marginTop:0, marginBottom:10}}>{tr('workspace.eventsIntro')}</p>
                   {eventsError && <div style={{padding:8, background:'#fff5f5', border:'1px solid #f2d6d6', borderRadius:8, color:'#a33', marginBottom:8}}>{eventsError}</div>}
@@ -498,19 +695,22 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
                   <div style={{maxHeight:260, overflow:'auto', display:'grid', gap:8}}>
                     {events.map(ev => (
                       <button key={ev.id} onClick={()=>{ setLat(ev.lat); setLon(ev.lon); }} style={{textAlign:'left', padding:10, border:'1px solid #dbe8e1', background:'#f8fbf9', borderRadius:10, cursor:'pointer'}}>
-                        <div style={{fontSize:12, fontWeight:700, color:'#244235'}}>{ev.title}</div>
-                        <div style={{fontSize:11, color:'#6f8379', marginTop:2}}>{ev.category}{ev.date ? ` · ${new Date(ev.date).toLocaleDateString()}` : ''}</div>
+                        <div style={{display:'flex', gap:8, alignItems:'center'}}>
+                          <span style={{width:9, height:9, borderRadius:99, flexShrink:0, background:eventColor(ev.categoryId, ev.category)}} />
+                          <div style={{fontSize:12, fontWeight:700, color:'#244235'}}>{ev.title}</div>
+                        </div>
+                        <div style={{fontSize:11, color:'#6f8379', marginTop:2}}>{ev.category}{ev.date ? ` · ${formatDate(ev.date, { year: 'numeric', month: 'short', day: 'numeric' })}` : ''}</div>
                         <div style={{fontSize:11, color:'#2f7a57', marginTop:4, fontFamily:'ui-monospace, SFMono-Regular, monospace'}}>{ev.lat.toFixed(3)}, {ev.lon.toFixed(3)}</div>
                       </button>
                     ))}
                   </div>
-                  <div style={{marginTop:10, fontSize:10, color:'#7a8a82'}}>{tr('workspace.eventsSource')}</div>
+                  <div style={{marginTop:10, fontSize:10, color:'#7a8a82'}}>{tr('workspace.eventsLimitNote', { count: 12 })} {tr('workspace.eventsSource')}</div>
                 </div>
               </Window>
             )}
 
             {openWindows.includes('error') && (
-              <Window title={tr("workspace.errorReport")} onClose={()=>toggleWindow('error')} style={{top:120,left:460,width:340}}>
+              <Window title={tr("workspace.errorReport")} onClose={()=>toggleWindow('error')} closeLabel={tr('workspace.close')} style={{top:12,right:12,width:'min(340px, calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)'}}>
                 <div style={{fontSize:12, color:'#556b61', lineHeight:1.6}}>
                   {error || climateError || workspaceMsg ? (
                     <div style={{display:'grid', gap:8}}>
@@ -526,7 +726,7 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
             )}
 
             {openWindows.includes('settings') && (
-              <Window title={tr("workspace.settings")} onClose={()=>toggleWindow('settings')} style={{top:80,left:300,width:420}}>
+              <Window title={tr("workspace.settings")} onClose={()=>toggleWindow('settings')} closeLabel={tr('workspace.close')} style={{top:80,left:300,width:420}}>
                 <div style={{display:'grid', gap:10}}>
                   <Field label={tr("workspace.projectSaveTo")}>
                     <select value={selectedProjectId} onChange={e=>setSelectedProjectId(e.target.value)} style={inputStyle}>
@@ -561,16 +761,20 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
   );
 }
 
-function Window({ title, onClose, children, style, closeLabel }: { title: string; onClose: () => void; children: React.ReactNode; style: React.CSSProperties; closeLabel?: string }) {
+function Window({ title, onClose, children, style, closeLabel }: { title: string; onClose: () => void; children: React.ReactNode; style: React.CSSProperties; closeLabel: string }) {
   return (
     <div className="workspace-panel" style={{position:'absolute', zIndex:700, background:'rgba(255,255,255,0.98)', border:'1px solid #d3e1da', borderRadius:14, boxShadow:'0 14px 36px rgba(20,40,30,0.14)', minWidth:280, maxWidth:'calc(100% - 24px)', ...style}}>
       <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', gap:10, padding:'10px 12px', borderBottom:'1px solid #e6eeea', cursor:'default'}}>
         <div style={{display:'flex', alignItems:'center', gap:8, fontSize:13, fontWeight:700, color:'#244235'}}><span style={{width:8,height:8,borderRadius:99,background:'#6fb08f'}} />{title}</div>
-        <button onClick={onClose} style={{border:'none', background:'transparent', color:'#6f8379', cursor:'pointer', padding:4}} aria-label={closeLabel || "Close"}><X size={15}/></button>
+        <button onClick={onClose} style={{border:'none', background:'transparent', color:'#6f8379', cursor:'pointer', padding:4}} aria-label={closeLabel}><X size={15}/></button>
       </div>
       <div style={{padding:12}}>{children}</div>
     </div>
   );
+}
+
+function LegendRow({ color, label }: { color: string; label: string }) {
+  return <div style={{display:'flex', gap:7, alignItems:'center'}}><span style={{width:10, height:10, borderRadius:99, background:color, flexShrink:0, boxShadow:'0 0 0 2px rgba(255,255,255,0.9), 0 0 0 3px rgba(31,58,46,0.08)'}} /><span style={{overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>{label}</span></div>;
 }
 
 function Metric({ label, value, tone }: { label: string; value: string; tone?: string }) {

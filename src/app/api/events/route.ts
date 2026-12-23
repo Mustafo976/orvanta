@@ -25,8 +25,8 @@ function pickPoint(coords: unknown): { lat: number; lon: number } | null {
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const limit = Math.min(Math.max(Number(searchParams.get("limit") || "12"), 1), 30);
-  const days = Math.min(Math.max(Number(searchParams.get("days") || "120"), 1), 365);
+  const limit = Math.min(Math.max(Number(searchParams.get("limit") || "12"), 1), 50);
+  const days = Math.min(Math.max(Number(searchParams.get("days") || "120"), 1), 730);
   try {
     const url = `https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=${limit}&days=${days}`;
     const res = await fetch(url, { headers: { Accept: "application/json" }, next: { revalidate: 600 } });
@@ -42,6 +42,7 @@ export async function GET(req: NextRequest) {
         title: e.title,
         link: e.link,
         category: e.categories?.[0]?.title || "Event",
+        categoryId: e.categories?.[0]?.id || "event",
         date: geom?.date || null,
         lat: pt?.lat ?? null,
         lon: pt?.lon ?? null,

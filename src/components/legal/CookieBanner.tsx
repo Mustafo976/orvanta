@@ -9,7 +9,7 @@ import { DEFAULT_COOKIE_PREFS, readCookiePrefs, writeCookiePrefs, type CookiePre
 export function CookieBanner() {
   const { t } = useI18n();
   const pathname = usePathname();
-  const light = pathname === "/";
+  const light = pathname === "/" || pathname === "/auth/sign-in";
   const [prefs, setPrefs] = useState<CookiePrefs>(DEFAULT_COOKIE_PREFS);
   const [show, setShow] = useState(false);
   const [customize, setCustomize] = useState(false);

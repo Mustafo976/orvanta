@@ -51,7 +51,7 @@ export function WeatherPanel({ weather, loading, error, place, date }: { weather
               </ul>
             </>
           )}
-          <p className="ov-source">{t(weather.source === "20cr" ? "app.src20cr" : weather.source === "era5" ? "app.srcEra5" : "app.srcLive")}</p>
+          <p className="ov-source">{weather.provider ? `${t("common.source")}: ${weather.provider}` : t(weather.source === "20cr" ? "app.src20cr" : weather.source === "era5" ? "app.srcEra5" : "app.srcLive")}</p>
         </>
       )}
     </>

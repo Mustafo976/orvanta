@@ -3,6 +3,7 @@ import { MORE_EXTRA } from "./more";
 import { LAB_EXTRA } from "./lab";
 import { DETAIL_EXTRA } from "./detail";
 import { CENTER_EXTRA } from "./center";
+import { HELP_EXTRA } from "./help";
 import type { Locale } from "./config";
 
 type Dict = Record<string, string>;
@@ -668,7 +669,7 @@ import { PHENOMENA_EXTRA } from "./extra-phenomena";
 export const MESSAGES: Record<Locale, Dict> = { en, zh, ru, uz, vi, es, ar, fr, pt, hi };
 
 for (const loc of Object.keys(MESSAGES) as Locale[]) {
-  Object.assign(MESSAGES[loc], COMPLETE_EXTRA[loc], WORKSPACE_EXTRA[loc], LEGAL_EXTRA[loc], PHENOMENA_EXTRA[loc], APP_EXTRA[loc], MORE_EXTRA[loc], LAB_EXTRA[loc], DETAIL_EXTRA[loc], CENTER_EXTRA[loc]);
+  Object.assign(MESSAGES[loc], COMPLETE_EXTRA[loc], WORKSPACE_EXTRA[loc], LEGAL_EXTRA[loc], PHENOMENA_EXTRA[loc], APP_EXTRA[loc], MORE_EXTRA[loc], LAB_EXTRA[loc], DETAIL_EXTRA[loc], CENTER_EXTRA[loc], HELP_EXTRA[loc]);
 }
 
 export function getMessages(locale: Locale): Dict {

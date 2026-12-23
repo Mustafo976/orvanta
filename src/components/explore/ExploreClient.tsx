@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Map as MapIcon, CloudSun, Flame, History, Menu, Layers, Palette, Search, LocateFixed, X,
-  Newspaper, Waves, BookOpen, Compass, Ruler, IdCard, Microscope, FlaskConical, Star, BarChart3, Calendar, FileText, ScrollText, AlertTriangle, Settings, ChevronLeft, ChevronRight, Cookie,
+  Newspaper, Waves, BookOpen, Compass, Ruler, IdCard, Siren, Sunrise, Scale, Microscope, FlaskConical, Star, BarChart3, Calendar, FileText, ScrollText, AlertTriangle, Settings, ChevronLeft, ChevronRight, Cookie,
 } from "lucide-react";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { Modal } from "@/components/ui/Modal";
@@ -21,6 +21,8 @@ import { DetailPanel } from "./detail";
 import { CenterPanel, type Tool } from "./center";
 import { PassportPanel } from "./passport";
 import { DocumentPanel } from "./document";
+import { SafetyPanel } from "./safety";
+import { ComparePanel, TodayPanel } from "./today";
 import { areaKm2 } from "@/lib/astro";
 import { distanceKm } from "@/lib/journal";
 import type { Aurora } from "@/app/api/aurora/route";
@@ -38,7 +40,7 @@ const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => 
 
 const FIRST_YEAR = 1850;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-type PanelId = "weather" | "events" | "history" | "menu" | "layers" | "legend" | "news" | "ocean" | "chronicle" | "station" | "lab" | "journal" | "share" | "detail" | "center" | "passport" | "document" | ResearchPanelId;
+type PanelId = "weather" | "events" | "history" | "menu" | "layers" | "legend" | "news" | "ocean" | "chronicle" | "station" | "lab" | "journal" | "share" | "detail" | "center" | "passport" | "document" | "safety" | "today" | "compare" | ResearchPanelId;
 type LayerState = { events: boolean; quakes: boolean; sat: boolean; ndvi: boolean; labels: boolean };
 type Place = { name: string; lat: number; lon: number };
 const COLLECTIONS = [["volcanoes", "#b83124"], ["nuclear", "#6b2fb3"], ["observatories", "#1d6fb8"], ["dams", "#0f8f7a"], ["glaciers", "#3fa7d6"]] as const;
@@ -148,6 +150,7 @@ function Workspace({ userId }: { userId: string | null }) {
   const [flyKey, setFlyKey] = useState(0);
   const [chosenName, setChosenName] = useState<{ key: string; name: string } | null>(null);
   const [country, setCountry] = useState("");
+  const [countryCode, setCountryCode] = useState<string | null>(null);
   const [panel, setPanel] = useState<PanelId | null>(null);
   const [fromMenu, setFromMenu] = useState(false);
   const [basemap, setBasemap] = useState<"sat" | "osm">("sat");
@@ -254,7 +257,7 @@ function Workspace({ userId }: { userId: string | null }) {
     const controller = new AbortController();
     const id = setTimeout(() => {
       getJSON(`/api/geocode?lat=${lat}&lon=${lon}&lang=en`, controller.signal)
-        .then((d) => setCountry((d.name || "").split(",").pop()?.trim() || ""))
+        .then((d) => { setCountry((d.name || "").split(",").pop()?.trim() || ""); setCountryCode(d.country ?? null); })
         .catch(() => {});
     }, 1500);
     return () => { clearTimeout(id); controller.abort(); };
@@ -470,7 +473,7 @@ function Workspace({ userId }: { userId: string | null }) {
     weather: t("app.weather"), events: t("app.events"), history: t("app.history"), menu: t("app.menu"), layers: t("app.layers"), legend: t("app.legend"),
     news: t("x.news"), ocean: t("x.ocean"), chronicle: t("x.chronicle"), station: t("y.station"), lab: t("y.lab"), journal: t("y.journal"), share: t("x.share"),
     summary: t("workspace.summary"), monthly: t("workspace.monthlyForestChange"), report: t("workspace.monthlyReport"),
-    audit: t("workspace.auditLog"), error: t("workspace.errorReport"), settings: t("workspace.settings"), detail: t("d.more"), center: t("r.center"), passport: t("r.passport"), document: t("r.document"),
+    audit: t("workspace.auditLog"), error: t("workspace.errorReport"), settings: t("workspace.settings"), detail: t("d.more"), center: t("r.center"), passport: t("r.passport"), document: t("r.document"), safety: t("h.safety"), today: t("h.myDay"), compare: t("h.compare"),
   };
 
   const toggle = (key: keyof LayerState, label: string, disabled = false) => (
@@ -522,6 +525,7 @@ function Workspace({ userId }: { userId: string | null }) {
       </div>
 
       <div className="ov-side">
+        <button className="ov-side-sos" onClick={() => open("safety")} aria-label={t("h.safety")} title={t("h.safety")}><Siren size={20} /></button>
         <button className="ov-side-main" onClick={() => open("center")} aria-label={t("r.center")} title={t("r.center")}><Compass size={20} /></button>
         <button onClick={() => open("layers")} aria-label={t("app.layers")} title={t("app.layers")}><Layers size={19} /></button>
         <button onClick={() => open("legend")} aria-label={t("app.legend")} title={t("app.legend")}><Palette size={19} /></button>
@@ -586,7 +590,7 @@ function Workspace({ userId }: { userId: string | null }) {
           {panel === "menu" && (
             <>
               <div className="ov-grid">
-                {([["center", t("r.center"), Compass], ["passport", t("r.passport"), IdCard], ["document", t("r.document"), FileText], ["station", t("y.station"), Microscope], ["lab", t("y.lab"), FlaskConical], ["journal", t("y.journal"), Star], ["weather", t("app.weather"), CloudSun], ["events", t("app.events"), Flame], ["history", t("app.history"), History], ["news", t("x.news"), Newspaper], ["chronicle", t("x.chronicle"), BookOpen], ["ocean", t("x.ocean"), Waves], ["layers", t("app.layers"), Layers], ["legend", t("app.legend"), Palette]] as const).map(([id, label, Icon]) => (
+                {([["safety", t("h.safety"), Siren], ["today", t("h.myDay"), Sunrise], ["center", t("r.center"), Compass], ["compare", t("h.compare"), Scale], ["passport", t("r.passport"), IdCard], ["document", t("r.document"), FileText], ["station", t("y.station"), Microscope], ["lab", t("y.lab"), FlaskConical], ["journal", t("y.journal"), Star], ["weather", t("app.weather"), CloudSun], ["events", t("app.events"), Flame], ["history", t("app.history"), History], ["news", t("x.news"), Newspaper], ["chronicle", t("x.chronicle"), BookOpen], ["ocean", t("x.ocean"), Waves], ["layers", t("app.layers"), Layers], ["legend", t("app.legend"), Palette]] as const).map(([id, label, Icon]) => (
                   <button key={id} onClick={() => open(id, true)}><Icon size={20} /><span>{label}</span></button>
                 ))}
               </div>
@@ -618,6 +622,9 @@ function Workspace({ userId }: { userId: string | null }) {
           {panel === "center" && <CenterPanel events={shownEvents} loading={eventsLoading} onTool={openTool} onEvent={showDetail} onEvents={() => open("events")} />}
           {panel === "passport" && <PassportPanel lat={lat} lon={lon} place={placeName || coords} />}
           {panel === "document" && <DocumentPanel lat={lat} lon={lon} date={date} place={placeName || coords} weather={weather} events={shownEvents} />}
+          {panel === "safety" && <SafetyPanel lat={lat} lon={lon} place={placeName || coords} country={countryCode} events={shownEvents} onEvent={showDetail} />}
+          {panel === "today" && <TodayPanel lat={lat} lon={lon} place={placeName || coords} country={countryCode} />}
+          {panel === "compare" && <ComparePanel lat={lat} lon={lon} place={placeName || coords} />}
           {panel === "history" && <HistoryPanel lat={lat} lon={lon} place={placeName || coords} month={Number(date.slice(5, 7))} onYear={(y) => { setDate(withYear(date, y)); close(); }} />}
           {panel === "legend" && <LegendPanel layer={layer ?? "temp"} />}
           {panel === "station" && <StationPanel lat={lat} lon={lon} place={placeName || coords} events={shownEvents} onSelect={showDetail} onSave={() => open("journal")} onShare={sharePoint} />}

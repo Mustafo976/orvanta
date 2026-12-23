@@ -36,12 +36,12 @@ export function DocumentPanel({ lat, lon, date, place, weather, events }: { lat:
     }
     if (parts.climate) {
       try {
-        const [then, now] = await climate(lat, lon);
-        sections.push({ type: "table", title: t("r.sClimate"), head: ["", period(0), period(1), "Δ"], rows: climateRows(t, then, now) });
+        const { then, now, spans } = await climate(lat, lon);
+        sections.push({ type: "table", title: t("r.sClimate"), head: ["", period(spans[0]), period(spans[1]), "Δ"], rows: climateRows(t, then, now) });
         sections.push({
           type: "chart", title: t("r.monthly"), unit: "°C",
           labels: then.months.map((_, i) => formatDate(new Date(Date.UTC(2001, i, 15)), { month: "short", timeZone: "UTC" })),
-          series: [{ name: period(0), color: "#5b8fd6", values: then.months }, { name: period(1), color: "#e0662b", values: now.months }],
+          series: [{ name: period(spans[0]), color: "#5b8fd6", values: then.months }, { name: period(spans[1]), color: "#e0662b", values: now.months }],
         });
         setMissing(false);
       } catch { setMissing(true); }

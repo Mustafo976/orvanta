@@ -1,7 +1,7 @@
 "use client";
 
 import { LineChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, BarChart, Bar } from "recharts";
-import { BookOpen, Compass, FileText, FlaskConical, IdCard, Layers, Microscope, Ruler, Star } from "lucide-react";
+import { BookOpen, Compass, FileText, FlaskConical, IdCard, Layers, Microscope, Ruler, Scale, Siren, Star, Sunrise } from "lucide-react";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { moon } from "@/lib/astro";
 import { fetchRetry } from "@/lib/weather";
@@ -18,9 +18,12 @@ async function read(url: string, signal: AbortSignal) {
   return data;
 }
 
-export type Tool = "passport" | "document" | "ruler" | "station" | "lab" | "journal" | "layers" | "chronicle";
+export type Tool = "safety" | "today" | "compare" | "passport" | "document" | "ruler" | "station" | "lab" | "journal" | "layers" | "chronicle";
 
 const TOOLS: { id: Tool; key: string; icon: typeof Compass; tone: string }[] = [
+  { id: "safety", key: "h.safety", icon: Siren, tone: "#c62828" },
+  { id: "today", key: "h.myDay", icon: Sunrise, tone: "#f08a24" },
+  { id: "compare", key: "h.compare", icon: Scale, tone: "#0f766e" },
   { id: "passport", key: "r.passport", icon: IdCard, tone: "#e0662b" },
   { id: "document", key: "r.document", icon: FileText, tone: "#7d55c4" },
   { id: "station", key: "y.station", icon: Microscope, tone: "#1f7a55" },
@@ -87,6 +90,8 @@ export function CenterPanel({ events, loading, onTool, onEvent, onEvents }: {
           </button>
         ))}
       </div>
+
+      <p className="ov-free">💚 {t("h.free")}</p>
 
       <h3>{t("r.now")}</h3>
       {loading && <p className="ov-muted">{t("common.loading")}</p>}

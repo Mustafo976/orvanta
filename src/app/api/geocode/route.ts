@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
       const name = [a.city || a.town || a.village || a.county || a.state_district || data.name, a.state, a.country]
         .filter((v: string, i: number, all: string[]) => v && all.indexOf(v) === i)
         .join(", ");
-      return NextResponse.json({ name }, { headers: CACHE });
+      return NextResponse.json({ name, country: typeof a.country_code === "string" ? a.country_code.toUpperCase() : null }, { headers: CACHE });
     }
     if (q.length < 2) return NextResponse.json({ results: [] });
     const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&accept-language=${lang}&q=${encodeURIComponent(q)}`, { headers: HEADERS, next: { revalidate: 86400 } });

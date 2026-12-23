@@ -316,3 +316,27 @@
   [dir="rtl"] .ov-ruler { left: 64px; right: 10px; }
 }
 @media (min-width: 900px) { .ov-ruler { left: 104px; right: auto; width: 420px; top: 150px; } }
+
+/* safety helper and daily tools */
+.ov-side button.ov-side-sos { background: #c62828; border-color: transparent; color: #fff; }
+.ov-free { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: #eaf7ee; color: #14532d; font-size: 12px; font-weight: 600; }
+.ov-select { width: 100%; margin: 10px 0; padding: 10px; border: 1px solid var(--ov-line); border-radius: 10px; background: #fff; color: var(--ov-ink); font-size: 15px; }
+.ov-calls { display: grid; gap: 8px; }
+.ov-calls a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #fdecec; border: 1px solid #f3c4c4; color: #7f1d1d; text-decoration: none; }
+.ov-calls b { font-size: 20px; white-space: nowrap; }
+.ov-hazards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.ov-hazards button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 2px; border: 1px solid var(--ov-line); border-radius: 12px; background: #fff; color: var(--ov-ink); font-size: 10px; line-height: 1.2; cursor: pointer; overflow-wrap: anywhere; }
+.ov-hazards i { font-size: 20px; font-style: normal; }
+.ov-hazards button.is-on { background: #123a2b; border-color: #123a2b; color: #fff; }
+.ov-advice { margin-top: 10px; padding: 10px 12px; border-radius: 12px; border-inline-start: 5px solid; background: #f4f8f5; }
+.ov-advice h4 { margin: 0 0 4px; font-family: inherit; font-size: 12px; text-transform: uppercase; }
+.ov-advice p { margin: 0; font-size: 14px; line-height: 1.5; }
+.ov-advice.is-before { border-color: #1d6fb8; }
+.ov-advice.is-during { border-color: #c62828; background: #fdf1f1; }
+.ov-advice.is-after { border-color: #1f7a55; }
+.ov-progress { width: 100%; height: 10px; accent-color: #1f7a55; }
+.ov-tips { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }
+.ov-tips li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border-radius: 12px; background: #fff8e1; color: #3b2f00; font-size: 13px; }
+.ov-tips i { font-style: normal; font-size: 18px; }
+.ov-hit { width: 100%; padding: 8px 0; border: 0; background: none; color: var(--ov-ink); font-size: 13px; text-align: start; cursor: pointer; }
+@media (max-height: 740px) { .ov-side button { width: 34px !important; height: 34px !important; margin-bottom: 3px !important; } }

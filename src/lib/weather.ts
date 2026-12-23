@@ -46,20 +46,43 @@ export async function fetchRetry(url: string, signal?: AbortSignal, ms = 12000) 
 /** Thrown as the message when a free data service asks us to slow down. */
 export const RATE_LIMITED = "rate-limited";
 
-// Recent answers are reused, so that moving back and forth does not spend the free request limit.
-const answers = new Map<string, { at: number; data: unknown }>();
+// Recent answers are reused, also after the page is closed, so that the free limit lasts.
+const STORE = "orvanta-weather-v1";
+type Answer = { at: number; data: unknown };
+const answers = new Map<string, Answer>();
+let loaded = false;
+function load() {
+  if (loaded || typeof localStorage === "undefined") return;
+  loaded = true;
+  try { for (const [k, v] of JSON.parse(localStorage.getItem(STORE) ?? "[]")) answers.set(k, v); } catch { /* start empty */ }
+}
+function remember(url: string, data: unknown) {
+  answers.delete(url);
+  answers.set(url, { at: Date.now(), data });
+  if (answers.size > 40) answers.delete(answers.keys().next().value!);
+  try { localStorage.setItem(STORE, JSON.stringify([...answers].filter(([, v]) => JSON.stringify(v).length < 20000))); } catch { /* storage full or closed */ }
+}
+
+// After a refusal Open-Meteo is left alone for a while and the spare sources answer instead.
+let blockedUntil = 0;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function json(url: string, signal?: AbortSignal): Promise<any> {
+  load();
   const known = answers.get(url);
-  if (known && Date.now() - known.at < 600000) return known.data;
+  const fresh = url.includes("current=") ? 30 * 60000 : 7 * 86400000;
+  if (known && Date.now() - known.at < fresh) return known.data;
+  const meteo = url.includes("open-meteo.com");
+  if (meteo && Date.now() < blockedUntil) throw new Error(RATE_LIMITED);
   const res = await fetchRetry(url, signal, url.startsWith("/") ? 45000 : 12000);
-  if (res.status === 429) throw new Error(RATE_LIMITED);
+  if (res.status === 429) {
+    if (meteo) blockedUntil = Date.now() + 10 * 60000;
+    throw new Error(RATE_LIMITED);
+  }
   let data;
   try { data = JSON.parse(res.text); } catch { data = null; }
   if (!res.ok || !data) throw new Error(data?.reason || data?.error || `Request failed (${res.status})`);
-  answers.set(url, { at: Date.now(), data });
-  if (answers.size > 60) answers.delete(answers.keys().next().value!);
+  remember(url, data);
   return data;
 }
 
@@ -80,14 +103,46 @@ export type PointWeather = {
   aqi?: number | null;
   time?: string;
   days?: Day[];
+  uv?: number | null;
+  /** Seconds east of UTC at the place, when the source tells it. */
+  offset?: number;
+  /** Set when a spare source answered instead of the usual one. */
+  provider?: "MET Norway" | "NASA POWER";
 };
 
+/** The same answer from a spare source, or nothing if it cannot cover that day. */
+async function spareWeather(lat: number, lon: number, date: string, signal?: AbortSignal): Promise<PointWeather | null> {
+  if (date === todayISO()) {
+    const w = await json(`/api/met?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}&d=${date}-${new Date().getHours()}`, signal);
+    const c = w.current;
+    return {
+      source: "live", provider: "MET Norway", temp: c.temperature_2m, feels: c.apparent_temperature, humidity: c.relative_humidity_2m,
+      precip: c.precipitation, wind: c.wind_speed_10m, code: c.weather_code, aqi: null, days: w.days, max: w.days[0]?.max, min: w.days[0]?.min, uv: w.days[0]?.uv ?? null,
+    };
+  }
+  if (date < "1981-01-01" || daysAgo(date) < 7) return null;
+  const day = date.replaceAll("-", "");
+  const w = await json(`/api/daily?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}&from=${day}&to=${day}`, signal);
+  return w.mean[0] === null ? null : { source: "era5", provider: "NASA POWER", temp: w.mean[0], max: w.max[0], min: w.min[0], precip: w.rain[0], code: null };
+}
+
 export async function fetchPointWeather(lat: number, lon: number, date: string, signal?: AbortSignal): Promise<PointWeather> {
+  try {
+    return await usualWeather(lat, lon, date, signal);
+  } catch (e) {
+    if (signal?.aborted || sourceFor(date) === "20cr") throw e;
+    const spare = await spareWeather(lat, lon, date, signal).catch(() => null);
+    if (spare) return spare;
+    throw e;
+  }
+}
+
+async function usualWeather(lat: number, lon: number, date: string, signal?: AbortSignal): Promise<PointWeather> {
   const at = `latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&timezone=auto`;
   const source = sourceFor(date);
   if (date === todayISO()) {
     const [w, air] = await Promise.all([
-      json(`${FORECAST}?${at}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=7`, signal),
+      json(`${FORECAST}?${at}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,uv_index_max&forecast_days=7`, signal),
       json(`https://air-quality-api.open-meteo.com/v1/air-quality?${at}&current=us_aqi`, signal).catch(() => null),
     ]);
     const c = w.current;
@@ -96,7 +151,7 @@ export async function fetchPointWeather(lat: number, lon: number, date: string, 
     }));
     return {
       source, temp: c.temperature_2m, feels: c.apparent_temperature, humidity: c.relative_humidity_2m, precip: c.precipitation,
-      wind: c.wind_speed_10m, code: c.weather_code, time: c.time, aqi: air?.current?.us_aqi ?? null, days, max: days[0]?.max, min: days[0]?.min,
+      wind: c.wind_speed_10m, code: c.weather_code, time: c.time, aqi: air?.current?.us_aqi ?? null, days, uv: w.daily.uv_index_max?.[0] ?? null, offset: w.utc_offset_seconds, max: days[0]?.max, min: days[0]?.min,
     };
   }
   if (source === "20cr") {
@@ -127,6 +182,12 @@ export function layerAvailable(layer: LayerId, date: string) {
   return def.api !== "marine" || daysAgo(date) <= 80;
 }
 
+async function spareGrid(la: string[], lo: string[], signal?: AbortSignal): Promise<(Record<string, number | null> | null)[]> {
+  // One decimal place is enough for a colour wash and lets nearby visitors share answers.
+  const points = la.map((a, i) => `${Number(a).toFixed(1)},${Number(lo[i]).toFixed(1)}`).join(";");
+  return (await json(`/api/met?points=${points}&d=${todayISO()}-${new Date().getHours()}`, signal)).values;
+}
+
 export async function fetchGrid(lats: number[], lons: number[], date: string, layer: LayerId, signal?: AbortSignal): Promise<Grid> {
   const source = sourceFor(date);
   const def = field(layer);
@@ -144,7 +205,16 @@ export async function fetchGrid(lats: number[], lons: number[], date: string, la
     : def.api === "marine" ? "https://marine-api.open-meteo.com/v1/marine"
     : live || source === "live" ? FORECAST : ARCHIVE;
   const url = live ? `${host}?${at}&current=${def.now}` : `${host}?${at}&start_date=${date}&end_date=${date}&daily=${def.day}&timezone=auto`;
-  const data = await json(url, signal);
+  let data;
+  try {
+    data = await json(url, signal);
+  } catch (e) {
+    // Today's colours can also come from the spare source.
+    const spare = live && def.api === "weather" && def.id !== "snow" ? await spareGrid(la, lo, signal).catch(() => null) : null;
+    if (!spare || spare.every((p) => !p)) throw e;
+    const values = spare.map((p) => p?.[def.now] ?? null);
+    return { lats, lons, values: lats.map((_, r) => values.slice(r * lons.length, (r + 1) * lons.length)), source, layer };
+  }
   const list = Array.isArray(data) ? data : [data];
   const flat: (number | null)[] = list.map((p) => (live ? p.current?.[def.now] : p.daily?.[def.day!]?.[0]) ?? null);
   return { lats, lons, values: lats.map((_, r) => flat.slice(r * lons.length, (r + 1) * lons.length)), source, layer };

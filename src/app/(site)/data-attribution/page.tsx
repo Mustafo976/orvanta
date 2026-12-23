@@ -18,6 +18,7 @@ export default async function DataAttributionPage() {
           <div key={name} className="space-panel p-7"><h2 className="font-serif text-[24px] text-[#1c2b24] mb-2">{name}</h2><p>{desc}</p></div>
         ))}
         <div className="space-panel p-7">
+          <p className="mb-4">{tr("d.noncommercial")}</p>
           <ul className="space-y-2">
             {[
               ["Open-Meteo (CC BY 4.0): forecast, ERA5, air quality", "https://open-meteo.com/"],
@@ -26,6 +27,7 @@ export default async function DataAttributionPage() {
               ["NOAA NCEI Climate at a Glance / NASA GISTEMP", "https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/"],
               ["USGS Earthquake Catalog", "https://earthquake.usgs.gov/"],
               ["NASA EONET", "https://eonet.gsfc.nasa.gov/"],
+              ["NASA/JPL CNEOS Fireball Data: bright meteors", "https://cneos.jpl.nasa.gov/fireballs/"],
               ["Wikidata (CC0): country and city names on the map", "https://www.wikidata.org/"],
               ["Wikipedia (CC BY-SA 4.0): places near a point", "https://www.wikipedia.org/"],
               ["GDACS (UN OCHA, UNOSAT, European Commission): disaster alerts", "https://www.gdacs.org/About/termofuse.aspx"],

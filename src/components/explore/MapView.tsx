@@ -12,10 +12,12 @@ export type MapOverlay = { id: string; url: string; attribution: string; opacity
 export type MapEvent = {
   id: string; kind: string; lat: number; lon: number; title: string;
   detail?: string; date?: string; url?: string; color: string; size: number; pulse?: boolean;
+  /** Set when the list source already gave everything there is to know. */
+  facts?: [string, string][];
 };
 export type View = { lats: number[]; lons: number[] };
 
-const GLYPH: Record<string, string> = { fire: "🔥", volcano: "🌋", storm: "🌀", flood: "🌊", ice: "❄️", quake: "", other: "•", blast: "💥", drought: "🏜️", tsunami: "🌊", dust: "🌫️", landslide: "⛰️", water: "🧪", manmade: "🏭" };
+const GLYPH: Record<string, string> = { fire: "🔥", volcano: "🌋", storm: "🌀", flood: "🌊", ice: "❄️", quake: "", other: "•", blast: "💥", drought: "🏜️", tsunami: "🌊", dust: "🌫️", landslide: "⛰️", water: "🧪", manmade: "🏭", meteor: "☄️" };
 
 function eventIcon(e: MapEvent) {
   return L.divIcon({
@@ -209,15 +211,15 @@ function Watcher({ lat, lon, flyKey, onPick, onView, onMove }: { lat: number; lo
 export type Shown = MapEvent & { heading: string; info: string };
 
 export default function MapView({
-  lat, lon, flyKey, pointLabel, onPick, onView, overlays, basemap, labels, grid, events, words, onSave, onShare,
+  lat, lon, flyKey, pointLabel, onPick, onView, overlays, basemap, labels, grid, events, words, onSave, onShare, onMore,
 }: {
   lat: number; lon: number; flyKey: number; pointLabel: string;
   onPick: (lat: number, lon: number) => void;
   onView: (v: View) => void;
   overlays: MapOverlay[]; basemap: "osm" | "sat"; labels: Label[] | null;
   grid: Grid | null; events: Shown[];
-  words: { source: string; save: string; share: string };
-  onSave: (e: Shown) => void; onShare: (e: Shown) => void;
+  words: { source: string; save: string; share: string; more: string };
+  onSave: (e: Shown) => void; onShare: (e: Shown) => void; onMore: (e: Shown) => void;
 }) {
   const view = useCallback((v: View) => onView(v), [onView]);
   const [moved, setMoved] = useState(0);
@@ -254,6 +256,7 @@ export default function MapView({
               {e.date ? <><br />{e.date}</> : null}
               {e.url ? <><br /><a href={e.url} target="_blank" rel="noreferrer">{words.source} ↗</a></> : null}
               <div className="ov-pop">
+                <button className="is-main" onClick={() => onMore(e)}>{words.more}</button>
                 <button onClick={() => onSave(e)}>⭐ {words.save}</button>
                 <button onClick={() => onShare(e)}>↗ {words.share}</button>
               </div>

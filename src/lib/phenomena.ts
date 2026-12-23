@@ -8,6 +8,7 @@ export const EVENT_COLORS: Record<string, string> = {
   tsunami: "#0f8f9c",
   blast: "#222b35",
   manmade: "#5b5f66",
+  meteor: "#c2410c",
   volcanoes: "#b83124",
   temperatureExtremes: "#e07b26",
   severeStorms: "#7d55c4",

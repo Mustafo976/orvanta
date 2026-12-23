@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
-const HEADERS = { "User-Agent": "ORVANTA/1.0 (earth-observation research platform)" };
+const HEADERS = { "User-Agent": "ORVANTA/1.0 (https://orvanta-blush.vercel.app)" };
 const CACHE = { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=86400" };
 
 export async function GET(req: NextRequest) {

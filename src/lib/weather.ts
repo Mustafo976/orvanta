@@ -43,11 +43,23 @@ export async function fetchRetry(url: string, signal?: AbortSignal, ms = 12000) 
   }
 }
 
-async function json(url: string, signal?: AbortSignal) {
+/** Thrown as the message when a free data service asks us to slow down. */
+export const RATE_LIMITED = "rate-limited";
+
+// Recent answers are reused, so that moving back and forth does not spend the free request limit.
+const answers = new Map<string, { at: number; data: unknown }>();
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function json(url: string, signal?: AbortSignal): Promise<any> {
+  const known = answers.get(url);
+  if (known && Date.now() - known.at < 600000) return known.data;
   const res = await fetchRetry(url, signal, url.startsWith("/") ? 45000 : 12000);
+  if (res.status === 429) throw new Error(RATE_LIMITED);
   let data;
   try { data = JSON.parse(res.text); } catch { data = null; }
   if (!res.ok || !data) throw new Error(data?.reason || data?.error || `Request failed (${res.status})`);
+  answers.set(url, { at: Date.now(), data });
+  if (answers.size > 60) answers.delete(answers.keys().next().value!);
   return data;
 }
 

@@ -24,7 +24,7 @@ type Wiki = { query?: { pages?: Record<string, { pageid: number; title: string; 
 
 export function StationPanel({ lat, lon, place, events, onSelect, onSave, onShare }: {
   lat: number; lon: number; place: string; events: Shown[];
-  onSelect: (lat: number, lon: number) => void; onSave: () => void; onShare: () => void;
+  onSelect: (e: Shown) => void; onSave: () => void; onShare: () => void;
 }) {
   const { t, locale, formatDate, formatNumber } = useI18n();
   const [radius, setRadius] = useState(500);
@@ -97,7 +97,7 @@ export function StationPanel({ lat, lon, place, events, onSelect, onSave, onShar
       <ul className="ov-list">
         {close.slice(0, 25).map(({ e, km }) => (
           <li key={e.id}>
-            <button onClick={() => onSelect(e.lat, e.lon)}>
+            <button onClick={() => onSelect(e)}>
               <i style={{ background: e.color }} />
               <span><b dir="auto">{e.heading}</b><small>{[`${formatNumber(Math.round(km))} km`, e.info, e.date && formatDate(e.date.length === 10 ? e.date : `${e.date.slice(0, 4)}-01-01`, DAY)].filter(Boolean).join(" · ")}</small></span>
             </button>

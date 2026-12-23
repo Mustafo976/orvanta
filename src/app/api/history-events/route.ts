@@ -23,21 +23,21 @@ export async function GET(req: NextRequest) {
   const year = Math.round(Number(new URL(req.url).searchParams.get("year")));
   if (!(year >= 1850 && year <= new Date().getUTCFullYear())) return NextResponse.json({ error: "Invalid year." }, { status: 400 });
   try {
-    const [quakes, volcanoes] = await Promise.all([load("earthquakes", year), load("volcanoes", year)]);
+    const [quakes, volcanoes, waves] = await Promise.all([load("earthquakes", year), load("volcanoes", year), load("tsunamis/events", year).catch(() => [] as Item[])]);
     const date = (i: Item) => [i.year, i.month && String(i.month).padStart(2, "0"), i.month && i.day && String(i.day).padStart(2, "0")].filter(Boolean).join("-");
-    const map = (i: Item, kind: "quake" | "volcano") => ({
+    const map = (i: Item, kind: "quake" | "volcano" | "tsunami") => ({
       id: `ncei-${kind}-${i.id}`,
       kind,
-      title: (kind === "volcano" ? [i.name, i.country].filter(Boolean).join(", ") : i.locationName) || "—",
+      title: (kind === "volcano" ? [i.name, i.country].filter(Boolean).join(", ") : i.locationName || i.country) || "—",
       date: date(i),
       lat: i.latitude,
       lon: i.longitude,
-      mag: kind === "quake" ? (i.eqMagnitude ?? null) : null,
+      mag: kind === "volcano" ? null : (i.eqMagnitude ?? null),
       vei: kind === "volcano" ? (i.vei ?? null) : null,
       deaths: i.deathsTotal ?? i.deaths ?? null,
-      url: `https://www.ngdc.noaa.gov/hazel/view/hazards/${kind === "quake" ? "earthquake" : "volcano"}/event-more-info/${i.id}`,
+      url: `https://www.ngdc.noaa.gov/hazel/view/hazards/${kind === "quake" ? "earthquake" : kind}/event-more-info/${i.id}`,
     });
-    const events = [...quakes.map((i) => map(i, "quake")), ...volcanoes.map((i) => map(i, "volcano"))]
+    const events = [...quakes.map((i) => map(i, "quake")), ...volcanoes.map((i) => map(i, "volcano")), ...waves.map((i) => map(i, "tsunami"))]
       .filter((e) => typeof e.lat === "number" && typeof e.lon === "number");
     return NextResponse.json({ events, source: "NOAA NCEI Hazard Event Database" }, { headers: { "Cache-Control": "public, s-maxage=86400" } });
   } catch (e) {

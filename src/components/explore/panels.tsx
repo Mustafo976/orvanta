@@ -7,7 +7,7 @@ import { eventColor, quakeColor } from "@/lib/phenomena";
 import { formatTemp, tempColor, todayISO, weatherKind, type PointWeather } from "@/lib/weather";
 import type { Shown } from "./MapView";
 import { colorAt, field, type LayerId } from "@/lib/layers";
-import { toCSV, downloadFile } from "@/lib/journal";
+import { toCSV, downloadFile, distanceKm } from "@/lib/journal";
 
 export function WeatherPanel({ weather, loading, error, place, date }: { weather: PointWeather | null; loading: boolean; error: string | null; place: string; date: string }) {
   const { t, formatDate } = useI18n();
@@ -18,7 +18,7 @@ export function WeatherPanel({ weather, loading, error, place, date }: { weather
     <>
       <p className="ov-muted">{place} · {live ? t("app.now") : formatDate(date, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</p>
       {loading && <p className="ov-muted">{t("common.loading")}</p>}
-      {error && <p className="ov-error">{error}</p>}
+      {error && <p className="ov-error">{t(error)}</p>}
       {weather && !loading && (
         <>
           <div className="ov-bigtemp" style={{ borderColor: weather.temp === null ? "#dbe5df" : tempColor(weather.temp) }}>
@@ -58,7 +58,8 @@ export function WeatherPanel({ weather, loading, error, place, date }: { weather
   );
 }
 
-const KIND_KEY: Record<string, string> = { blast: "x.blast", drought: "x.drought", tsunami: "x.tsunami", dust: "y.dust", landslide: "y.landslide", water: "y.water", manmade: "y.manmade" };
+const KIND_KEY: Record<string, string> = {
+  meteor: "d.meteors", blast: "x.blast", drought: "x.drought", tsunami: "x.tsunami", dust: "y.dust", landslide: "y.landslide", water: "y.water", manmade: "y.manmade" };
 const kindKey = (kind: string) => KIND_KEY[kind] ?? `app.${kind}`;
 
 function downloadCSV(events: Shown[]) {
@@ -66,15 +67,19 @@ function downloadCSV(events: Shown[]) {
   downloadFile(`orvanta-events-${todayISO()}.csv`, toCSV(rows), "text/csv");
 }
 
-export function EventsPanel({ events, loading, failed, live, period, onSelect, onShare }: {
-  events: Shown[]; loading: boolean; failed: boolean; live: boolean; period: string; onSelect: (e: Shown) => void; onShare: () => void;
+export function EventsPanel({ events, loading, failed, live, period, from, onSelect, onShare }: {
+  events: Shown[]; loading: boolean; failed: boolean; live: boolean; period: string; from: { lat: number; lon: number }; onSelect: (e: Shown) => void; onShare: () => void;
 }) {
+  const [order, setOrder] = useState<"new" | "near" | "big">("new");
   const { t } = useI18n();
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const kinds = Array.from(new Set(events.map((e) => e.kind)));
   const needle = search.trim().toLowerCase();
-  const shown = events.filter((e) => (filter === "all" || e.kind === filter) && (!needle || `${e.heading} ${e.title}`.toLowerCase().includes(needle))).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const shown = events.filter((e) => (filter === "all" || e.kind === filter) && (!needle || `${e.heading} ${e.title}`.toLowerCase().includes(needle))).sort((a, b) =>
+    order === "near" ? distanceKm(from.lat, from.lon, a.lat, a.lon) - distanceKm(from.lat, from.lon, b.lat, b.lon)
+    : order === "big" ? b.size - a.size || (b.date || "").localeCompare(a.date || "")
+    : (b.date || "").localeCompare(a.date || ""));
   return (
     <>
       <p className="ov-muted">{live ? t("app.happeningNow") : t("app.eventsFor", { period })} · {shown.length}</p>
@@ -89,13 +94,19 @@ export function EventsPanel({ events, loading, failed, live, period, onSelect, o
         </div>
       )}
       <input className="ov-date" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("y.filter")} aria-label={t("y.filter")} />
+      <div className="ov-chips">
+        {([["new", "d.sortNew"], ["near", "d.sortNear"], ["big", "d.sortBig"]] as const).map(([id, key]) => (
+          <button key={id} className={order === id ? "is-on" : ""} onClick={() => setOrder(id)}>{t(key)}</button>
+        ))}
+      </div>
       {!loading && !shown.length && <p className="ov-muted">{t("app.noEvents")}</p>}
       <ul className="ov-list">
         {shown.slice(0, 80).map((e) => (
           <li key={e.id}>
             <button onClick={() => onSelect(e)}>
               <i style={{ background: e.color }} />
-              <span><b dir="auto">{e.heading}</b><small>{[e.info, e.date].filter(Boolean).join(" · ")}</small></span>
+              <span><b dir="auto">{e.heading}</b><small>{[order === "near" ? `${Math.round(distanceKm(from.lat, from.lon, e.lat, e.lon))} km` : "", e.info, e.date].filter(Boolean).join(" · ")}</small></span>
+              <em className="ov-more">›</em>
             </button>
           </li>
         ))}
@@ -107,7 +118,7 @@ export function EventsPanel({ events, loading, failed, live, period, onSelect, o
           <button onClick={() => downloadCSV(shown)}>{t("x.csv")}</button>
         </div>
       )}
-      <p className="ov-source">NASA EONET · USGS · NOAA NCEI · GDACS</p>
+      <p className="ov-source">NASA EONET · USGS · NOAA NCEI · GDACS · NASA/JPL</p>
     </>
   );
 }
@@ -130,7 +141,7 @@ export function HistoryPanel({ lat, lon, place, month, onYear }: { lat: number; 
     const read = async (url: string) => {
       const res = await fetch(url);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.reason || data.error || String(res.status));
+      if (!res.ok) throw new Error(String(res.status));
       return data;
     };
     void (async () => {

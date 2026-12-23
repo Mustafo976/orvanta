@@ -265,3 +265,17 @@
 
 /* numbers with a sign keep their order in right-to-left languages */
 .ov-temp, .ov-pin span, .ov-now strong, .ov-bigtemp strong, .ov-days b, .ov-days .ov-muted { direction: ltr; unicode-bidi: isolate; }
+
+.ov-pop { flex-wrap: wrap; }
+.ov-pop button.is-main { flex-basis: 100%; border-color: var(--ov-green); background: var(--ov-green); color: #fff; font-weight: 700; }
+.ov-detail p { font-size: 13px; line-height: 1.55; margin: 4px 0 8px; }
+.ov-detail-title { display: flex; gap: 8px; align-items: baseline; font-size: 16px; }
+.ov-detail-title i { flex: 0 0 10px; height: 10px; border-radius: 50%; }
+.ov-facts { margin: 6px 0; }
+.ov-facts div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #eef3f0; font-size: 13px; }
+.ov-facts dt { color: var(--ov-mute); }
+.ov-facts dd { margin: 0; font-weight: 600; text-align: end; }
+.ov-track { width: 100%; border-collapse: collapse; font-size: 11px; }
+.ov-track td { padding: 4px 6px 4px 0; border-bottom: 1px solid #eef3f0; }
+.ov-more { margin-inline-start: auto; font-style: normal; font-size: 18px; color: var(--ov-mute); }
+[dir="rtl"] .ov-more { transform: scaleX(-1); }

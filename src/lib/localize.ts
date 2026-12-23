@@ -59,7 +59,7 @@ const KIND_WORDS: [RegExp, string][] = [
 
 export function localizeTitle(e: { kind: string; title: string }, locale: string, t: T): string {
   if (locale === "en") return e.title;
-  if (e.kind === "quake") {
+  if (e.kind === "quake" || e.kind === "tsunami") {
     const m = /^([A-Z][A-Z .'\-]+):\s+(.+)$/.exec(e.title); // NOAA NCEI: "IRAN:  HENGAM ISLAND"
     if (m) return `${country(titleCase(m[1]), locale)}: ${titleCase(m[2]).replace(/,(?=\S)/g, ", ")}`;
     return localizePlace(e.title, locale, t);

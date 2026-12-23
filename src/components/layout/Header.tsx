@@ -29,7 +29,7 @@ export function Header({ userEmail }: { userEmail?: string | null }) {
           <Link href="/" style={{display:'inline-flex', alignItems:'center', gap:8, flexShrink:1, minWidth:0}} aria-label="ORVANTA home">
             <Image src={isLight ? "/logo-orvanta.svg" : "/logo-orvanta-light.svg"} alt="ORVANTA" width={190} height={44} priority style={{height:30, width:'auto', maxWidth:'min(140px, 38vw)', objectFit:'contain'}} />
           </Link>
-          {isWorkspace && <div style={{paddingLeft:10, borderLeft:'1px solid #d7e3ee', minWidth:0}} className="hidden md:block"><p style={{fontSize:11, letterSpacing:'0.08em', textTransform:'uppercase', color:'#4b6b57', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', fontWeight:700}}>{t("workspace.headerTitle")}</p></div>}
+          {isWorkspace && <div className="workspace-header-subtitle" style={{paddingLeft:10, borderLeft:'1px solid #d7e3ee', minWidth:0}}><p style={{fontSize:11, letterSpacing:'0.08em', textTransform:'uppercase', color:'#4b6b57', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', fontWeight:700}}>{t("workspace.headerTitle")}</p></div>}
         </div>
 
         <nav className="hidden lg:flex" style={{alignItems:'center', gap:24}} aria-label="Primary">

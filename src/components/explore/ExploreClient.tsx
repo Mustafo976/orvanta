@@ -776,12 +776,15 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
 
 function Window({ title, onClose, children, style, closeLabel }: { title: string; onClose: () => void; children: React.ReactNode; style: React.CSSProperties; closeLabel: string }) {
   return (
-    <div className="workspace-panel" style={{position:'absolute', zIndex:700, background:'rgba(255,255,255,0.98)', border:'1px solid #d3e1da', borderRadius:14, boxShadow:'0 14px 36px rgba(20,40,30,0.14)', minWidth:280, maxWidth:'calc(100% - 24px)', ...style}}>
-      <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', gap:10, padding:'10px 12px', borderBottom:'1px solid #e6eeea', cursor:'default'}}>
-        <div style={{display:'flex', alignItems:'center', gap:8, fontSize:13, fontWeight:700, color:'#244235'}}><span style={{width:8,height:8,borderRadius:99,background:'#6fb08f'}} />{title}</div>
-        <button onClick={onClose} style={{border:'none', background:'transparent', color:'#6f8379', cursor:'pointer', padding:4}} aria-label={closeLabel}><X size={15}/></button>
+    <div className="workspace-window-shell">
+      <button className="workspace-window-backdrop" onClick={onClose} aria-label={closeLabel} tabIndex={-1} />
+      <div className="workspace-panel workspace-window" style={{position:'absolute', zIndex:700, background:'rgba(255,255,255,0.98)', border:'1px solid #d3e1da', borderRadius:14, boxShadow:'0 14px 36px rgba(20,40,30,0.14)', minWidth:0, maxWidth:'calc(100% - 24px)', overflow:'auto', ...style}}>
+        <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', gap:10, padding:'10px 12px', borderBottom:'1px solid #e6eeea', background:'#f7faf8', position:'sticky', top:0, zIndex:2, borderRadius:'14px 14px 0 0'}}>
+          <div style={{display:'flex', alignItems:'center', gap:8, fontSize:13, fontWeight:700, color:'#244235', minWidth:0}}><span style={{width:8,height:8,borderRadius:99,background:'#6fb08f', flexShrink:0}} />{title}</div>
+          <button onClick={onClose} style={{border:'none', background:'transparent', color:'#6f8379', cursor:'pointer', padding:4, flexShrink:0}} aria-label={closeLabel}><X size={16}/></button>
+        </div>
+        <div style={{padding:12}}>{children}</div>
       </div>
-      <div style={{padding:12}}>{children}</div>
     </div>
   );
 }

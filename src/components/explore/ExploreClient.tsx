@@ -115,9 +115,15 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
   const [showEventsLayer, setShowEventsLayer] = useState(true);
   const [showQuakesLayer, setShowQuakesLayer] = useState(true);
   const [showTempLayer, setShowTempLayer] = useState(false);
-  const [showLegend, setShowLegend] = useState(() => typeof window !== 'undefined' ? window.innerWidth > 900 : true);
-  const [showLayerCard, setShowLayerCard] = useState(() => typeof window !== 'undefined' ? window.innerWidth > 900 : false);
-  const [showSidebar, setShowSidebar] = useState(() => typeof window !== 'undefined' ? window.innerWidth > 900 : false);
+  const [showLegend, setShowLegend] = useState(false);
+  const [showLayerCard, setShowLayerCard] = useState(false);
+  const [showSidebar, setShowSidebar] = useState(false);
+  useEffect(() => {
+    if (window.innerWidth > 900) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only responsive default, avoids SSR mismatch
+      setShowLegend(true);
+    }
+  }, []);
   const [tempLayerDate, setTempLayerDate] = useState("2025-07-01");
 
   const overlays = useMemo(() => {

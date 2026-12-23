@@ -57,7 +57,6 @@ function presetLabel(name: string, tr: (k:string, vars?: Record<string,string|nu
   return map[name] || name;
 }
 function fmt(v: number | null) { if (v === null || Number.isNaN(v)) return "—"; return v.toFixed(3); }
-function todayISO() { const d=new Date(); d.setDate(d.getDate()-3); return d.toISOString().slice(0,10); }
 
 type WindowId = "summary" | "monthly" | "report" | "audit" | "error" | "settings" | "events" | "phenomena";
 type EonetEvent = { id:string; title:string; link:string; category:string; categoryId?:string; date:string|null; lat:number; lon:number; sourceUrl:string };
@@ -116,7 +115,9 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
   const [showEventsLayer, setShowEventsLayer] = useState(true);
   const [showQuakesLayer, setShowQuakesLayer] = useState(true);
   const [showTempLayer, setShowTempLayer] = useState(false);
-  const [showLegend, setShowLegend] = useState(true);
+  const [showLegend, setShowLegend] = useState(() => typeof window !== 'undefined' ? window.innerWidth > 900 : true);
+  const [showLayerCard, setShowLayerCard] = useState(() => typeof window !== 'undefined' ? window.innerWidth > 900 : false);
+  const [showSidebar, setShowSidebar] = useState(() => typeof window !== 'undefined' ? window.innerWidth > 900 : false);
   const [tempLayerDate, setTempLayerDate] = useState("2025-07-01");
 
   const overlays = useMemo(() => {
@@ -329,6 +330,7 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
 
   const toggleWindow = (id: WindowId) => {
     setActiveMenu(id);
+    if (typeof window !== 'undefined' && window.innerWidth < 900) setShowSidebar(false);
     setOpenWindows(prev => {
       if (prev.includes(id)) return prev.filter(x=>x!==id);
       const isSmall = typeof window !== 'undefined' && window.innerWidth < 900;
@@ -354,16 +356,16 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
   ];
 
   return (
-    <div style={{height:'calc(100vh - 64px)', background:'#f4f7f5', color:'#1f2d3d', overflow:'hidden', fontFamily:'Inter, ui-sans-serif, system-ui, sans-serif'}}>
+    <div className="workspace-root" style={{background:'#f4f7f5', color:'#1f2d3d', overflow:'hidden', fontFamily:'Inter, ui-sans-serif, system-ui, sans-serif'}}>
       <div className="workspace-grid">
         {/* LEFT SIDEBAR */}
-        <aside className="workspace-sidebar" style={{background:'#fbfdfb', borderRight:'1px solid #dbe5df', display:'flex', flexDirection:'column', minHeight:0, overflow:'auto'}}>
-          <div style={{padding:'18px 16px 14px', borderBottom:'1px solid #e3ece7'}}>
+        <aside className={`workspace-sidebar ${showSidebar ? 'is-open' : ''}`} style={{background:'#fbfdfb', borderRight:'1px solid #dbe5df', display:'flex', flexDirection:'column', minHeight:0, overflow:'auto'}}>
+          <div className="workspace-sidebar-brand" style={{padding:'14px 14px 10px', borderBottom:'1px solid #e3ece7'}}>
             <div style={{display:'flex', alignItems:'center', gap:10}}>
-              <div style={{width:34,height:34,borderRadius:10, background:'#e8f3ec', display:'flex',alignItems:'center',justifyContent:'center', color:'#2f7a57'}}><Leaf size={18}/></div>
+              <div style={{width:30,height:30,borderRadius:9, background:'#e8f3ec', display:'flex',alignItems:'center',justifyContent:'center', color:'#2f7a57'}}><Leaf size={16}/></div>
               <div>
-                <div style={{fontSize:14, fontWeight:700, color:'#1f3a2e', lineHeight:1.2}}>{tr('workspace.brandLine1')}</div>
-                <div style={{fontSize:12, color:'#5f7268', lineHeight:1.2}}>{tr('workspace.brandLine2')}</div>
+                <div style={{fontSize:13, fontWeight:700, color:'#1f3a2e', lineHeight:1.2}}>{tr('workspace.brandLine1')}</div>
+                <div style={{fontSize:11, color:'#5f7268', lineHeight:1.2}}>{tr('workspace.brandLine2')}</div>
               </div>
             </div>
           </div>
@@ -401,9 +403,9 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
                 <label style={{display:'block', fontSize:10, color:'#6f8379', marginBottom:4, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.06em'}}>{tr("workspace.yearImageryDate")}</label>
                 <div style={{display:'flex', gap:6}}>
                   <select value={year} onChange={e=>{ const y=e.target.value; setYear(y); setImageryDate(`${y}-06-01`); }} style={{flex:1, padding:'8px 8px', border:'1px solid #cfddd5', borderRadius:8, fontSize:12, background:'#fff', color:'#243b53'}}>
-                    {['2024','2023','2022','2021','2020','2019','2018'].map(y=><option key={y} value={y}>{y}</option>)}
+                    {['2026','2025','2024','2023','2022','2021','2020','2019','2018','2015','2010','2005','2000'].map(y=><option key={y} value={y}>{y}</option>)}
                   </select>
-                  <input type="date" value={imageryDate} max={todayISO()} onChange={e=>setImageryDate(e.target.value)} style={{flex:1, minWidth:0, padding:'8px 6px', border:'1px solid #cfddd5', borderRadius:8, fontSize:11, background:'#fff', color:'#243b53'}} />
+                  <input type="date" value={imageryDate} max={todayRealISO()} onChange={e=>setImageryDate(e.target.value)} style={{flex:1, minWidth:0, padding:'8px 6px', border:'1px solid #cfddd5', borderRadius:8, fontSize:11, background:'#fff', color:'#243b53'}} />
                 </div>
               </div>
               <div style={{marginTop:10}}>
@@ -418,14 +420,18 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
         </aside>
 
         {/* MAIN WORK AREA */}
+        {showSidebar && <button className="workspace-sidebar-backdrop" aria-label={tr('common.close')} onClick={()=>setShowSidebar(false)} style={{display:'none'}} />}
         <main style={{minWidth:0, minHeight:0, display:'flex', flexDirection:'column', background:'#eef3f0'}}>
           {/* top toolbar */}
-          <div style={{padding:'10px 14px', background:'#ffffff', borderBottom:'1px solid #dbe5df', display:'flex', gap:10, alignItems:'center', flexWrap:'wrap', position:'relative', zIndex:20}}>
-            <div style={{position:'relative', minWidth:260, flex:'1 1 260px', maxWidth:520}}>
-              <div style={{display:'flex', alignItems:'center', gap:8, background:'#f6faf8', border:'1px solid #d7e5dd', borderRadius:10, padding:'8px 10px'}}>
-                <Search size={15} color="#6b7f75" />
-                <input value={searchQ} onChange={e=>setSearchQ(e.target.value)} onKeyDown={e=>{if(e.key==='Enter') doSearch();}} placeholder={tr("workspace.searchPlaceholder")} style={{border:'none', outline:'none', background:'transparent', fontSize:13, color:'#243b53', width:'100%'}} />
-                <button onClick={doSearch} style={{border:'none', background:'transparent', color:'#2f7a57', fontSize:12, fontWeight:700, cursor:'pointer'}}>{searching?'…':tr('workspace.go')}</button>
+          <div className="workspace-toolbar" style={{padding:'8px 10px', background:'#ffffff', borderBottom:'1px solid #dbe5df', display:'flex', gap:8, alignItems:'center', flexWrap:'wrap', position:'relative', zIndex:20}}>
+            <button className="workspace-mobile-only" onClick={()=>setShowSidebar(v=>!v)} style={{alignItems:'center', gap:6, padding:'8px 10px', borderRadius:8, border:'1px solid #d7e5dd', background:showSidebar?'#eaf4ee':'#fff', color:'#355246', fontSize:12, fontWeight:600, cursor:'pointer'}}>
+              <Layers size={14}/> {tr('workspace.menu')}
+            </button>
+            <div style={{position:'relative', minWidth:0, flex:'1 1 180px', maxWidth:520}}>
+              <div style={{display:'flex', alignItems:'center', gap:8, background:'#f6faf8', border:'1px solid #d7e5dd', borderRadius:10, padding:'7px 10px'}}>
+                <Search size={14} color="#6b7f75" />
+                <input value={searchQ} onChange={e=>setSearchQ(e.target.value)} onKeyDown={e=>{if(e.key==='Enter') doSearch();}} placeholder={tr("workspace.searchPlaceholder")} style={{border:'none', outline:'none', background:'transparent', fontSize:12, color:'#243b53', width:'100%', minWidth:0}} />
+                <button onClick={doSearch} style={{border:'none', background:'transparent', color:'#2f7a57', fontSize:12, fontWeight:700, cursor:'pointer', flexShrink:0}}>{searching?'…':tr('workspace.go')}</button>
               </div>
               {searchResults.length>0 && (
                 <div style={{position:'absolute', top:'calc(100% + 6px)', left:0, right:0, background:'#fff', border:'1px solid #dbe5df', borderRadius:10, boxShadow:'0 10px 24px rgba(20,40,30,0.12)', zIndex:1200, maxHeight:240, overflow:'auto'}}>
@@ -435,36 +441,37 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
                 </div>
               )}
             </div>
-            <div style={{display:'flex', gap:8, alignItems:'center', flexWrap:'wrap'}}>
-              <span style={{fontSize:12, color:'#5f7268', background:'#f6faf8', border:'1px solid #d7e5dd', borderRadius:8, padding:'8px 10px'}}>{lat.toFixed(4)}, {lon.toFixed(4)}</span>
-              <button onClick={useMyLocation} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'8px 10px',borderRadius:8,border:'1px solid #d7e5dd',background:'#fff',color:'#355246',fontSize:12,cursor:'pointer'}}><LocateFixed size={14}/> {tr("workspace.myLocation")}</button>
-              <button onClick={runObservation} disabled={loading} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'8px 14px',borderRadius:8,border:'1px solid #2f7a57',background:'#2f7a57',color:'#fff',fontSize:12,fontWeight:700,cursor:'pointer', opacity:loading?0.7:1}}>{loading?tr('common.loading'):tr('workspace.runNdvi')}</button>
-              <button onClick={()=>loadEvents(true)} disabled={eventsLoading} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'8px 10px',borderRadius:8,border:'1px solid #d7e5dd',background:'#fff',color:'#355246',fontSize:12,cursor:'pointer'}}><Flame size={14}/> {eventsLoading ? tr('common.loading') : tr('workspace.findEvents')}</button>
-              <button onClick={saveObservation} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'8px 10px',borderRadius:8,border:'1px solid #d7e5dd',background:'#fff',color:'#355246',fontSize:12,cursor:'pointer'}}><Save size={14}/> {tr("workspace.save")}</button>
+            <div className="workspace-toolbar-actions" style={{display:'flex', gap:6, alignItems:'center', flexWrap:'wrap'}}>
+              <span className="workspace-coords" style={{fontSize:11, color:'#5f7268', background:'#f6faf8', border:'1px solid #d7e5dd', borderRadius:8, padding:'7px 8px', whiteSpace:'nowrap'}}>{lat.toFixed(3)}, {lon.toFixed(3)}</span>
+              <button onClick={useMyLocation} style={{display:'inline-flex',alignItems:'center',gap:5,padding:'7px 9px',borderRadius:8,border:'1px solid #d7e5dd',background:'#fff',color:'#355246',fontSize:11,cursor:'pointer',whiteSpace:'nowrap'}}><LocateFixed size={13}/> <span className="workspace-btn-label">{tr("workspace.myLocation")}</span></button>
+              <button onClick={runObservation} disabled={loading} style={{display:'inline-flex',alignItems:'center',gap:5,padding:'7px 10px',borderRadius:8,border:'1px solid #2f7a57',background:'#2f7a57',color:'#fff',fontSize:11,fontWeight:700,cursor:'pointer', opacity:loading?0.7:1,whiteSpace:'nowrap'}}>{loading?tr('common.loading'):tr('workspace.runNdvi')}</button>
+              <button onClick={()=>loadEvents(true)} disabled={eventsLoading} style={{display:'inline-flex',alignItems:'center',gap:5,padding:'7px 9px',borderRadius:8,border:'1px solid #d7e5dd',background:'#fff',color:'#355246',fontSize:11,cursor:'pointer',whiteSpace:'nowrap'}}><Flame size={13}/> <span className="workspace-btn-label">{eventsLoading ? tr('common.loading') : tr('workspace.findEvents')}</span></button>
+              <button onClick={saveObservation} style={{display:'inline-flex',alignItems:'center',gap:5,padding:'7px 9px',borderRadius:8,border:'1px solid #d7e5dd',background:'#fff',color:'#355246',fontSize:11,cursor:'pointer',whiteSpace:'nowrap'}}><Save size={13}/> <span className="workspace-btn-label">{tr("workspace.save")}</span></button>
             </div>
           </div>
 
 
-          <div style={{flex:1, minHeight:0, position:'relative', padding:14}}>
+          <div className="workspace-map-shell" style={{flex:1, minHeight:0, position:'relative', padding:10}}>
             {/* MAP WINDOW */}
-            <div style={{position:'absolute', inset:14, background:'#fff', border:'1px solid #d3e1da', borderRadius:14, overflow:'hidden', boxShadow:'0 1px 2px rgba(0,0,0,0.04)'}}>
-              <div style={{height:42, borderBottom:'1px solid #dbe5df', display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 12px', background:'#fbfdfc'}}>
-                <div style={{display:'flex', alignItems:'center', gap:8, minWidth:0, flex:1}}>
-                  <MapIcon size={15} color="#2f7a57" />
-                  <span style={{fontSize:13, fontWeight:700, color:'#244235', whiteSpace:'nowrap'}}>{tr("workspace.mapView")}</span>
-                  <span style={{fontSize:11, color:'#6f8379', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>· {selectedLabel}</span>
+            <div className="workspace-map-frame" style={{position:'absolute', inset:10, background:'#fff', border:'1px solid #d3e1da', borderRadius:12, overflow:'hidden', boxShadow:'0 1px 2px rgba(0,0,0,0.04)'}}>
+              <div style={{height:38, borderBottom:'1px solid #dbe5df', display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 10px', background:'#fbfdfc'}}>
+                <div style={{display:'flex', alignItems:'center', gap:6, minWidth:0, flex:1}}>
+                  <MapIcon size={14} color="#2f7a57" />
+                  <span style={{fontSize:12, fontWeight:700, color:'#244235', whiteSpace:'nowrap'}}>{tr("workspace.mapView")}</span>
+                  <span style={{fontSize:10, color:'#6f8379', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>· {selectedLabel}</span>
                 </div>
-                <div className="hidden md:flex" style={{alignItems:'center', gap:8}}>
-                  <span style={{fontSize:11, color:'#6f8379', whiteSpace:'nowrap'}}>{tr('workspace.dataProviders')}</span>
+                <div className="workspace-hide-mobile" style={{alignItems:'center', gap:8, display:'flex'}}>
+                  <span style={{fontSize:10, color:'#6f8379', whiteSpace:'nowrap'}}>{tr('workspace.dataProviders')}</span>
                 </div>
               </div>
-              <div style={{position:'absolute', top:42, left:0, right:0, bottom:0}}>
+              <div style={{position:'absolute', top:38, left:0, right:0, bottom:0}}>
                 <MapView lat={lat} lon={lon} onMapClick={onMapClick} overlays={overlays} basemap={basemap} markers={markers} phenomena={phenomenonMarkers} sourceLabel={tr("common.source")} />
               </div>
 
               {/* floating map layers card (like reference) */}
-              <div style={{position:'absolute', top:56, right:14, width:240, background:'rgba(255,255,255,0.96)', border:'1px solid #d3e1da', borderRadius:12, boxShadow:'0 8px 24px rgba(20,40,30,0.08)', zIndex:500}}>
-                <div style={{padding:'10px 12px', borderBottom:'1px solid #e6eeea', fontSize:12, fontWeight:700, color:'#244235', display:'flex', alignItems:'center', gap:8}}><Layers size={14} color="#2f7a57"/> {tr('workspace.mapLayers')}</div>
+              {showLayerCard ? (
+              <div className="workspace-maplayers" style={{position:'absolute', top:56, right:10, width:'min(240px, calc(100vw - 20px))', background:'rgba(255,255,255,0.96)', border:'1px solid #d3e1da', borderRadius:12, boxShadow:'0 8px 24px rgba(20,40,30,0.08)', zIndex:500}}>
+                <div style={{padding:'10px 12px', borderBottom:'1px solid #e6eeea', fontSize:12, fontWeight:700, color:'#244235', display:'flex', alignItems:'center', justifyContent:'space-between', gap:8}}><span style={{display:'flex',alignItems:'center',gap:8}}><Layers size={14} color="#2f7a57"/> {tr('workspace.mapLayers')}</span><button onClick={()=>setShowLayerCard(false)} style={{border:'none',background:'transparent',color:'#6f8379',cursor:'pointer',padding:2}} aria-label={tr('common.close')}><X size={14}/></button></div>
                 <div style={{padding:10}}>
                   {LAYERS.map(l => {
                     const on = activeLayers.includes(l.id);
@@ -489,9 +496,12 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
                   <div style={{fontSize:10, color:'#6f8379', marginTop:6}}>{tr("workspace.date")}: {imageryDate}</div>
                 </div>
               </div>
+              ) : (
+                <button onClick={()=>setShowLayerCard(true)} className="workspace-panel" style={{position:'absolute', top:56, right:10, zIndex:500, background:'rgba(255,255,255,0.96)', border:'1px solid #d3e1da', borderRadius:10, padding:'8px 10px', fontSize:11, color:'#355246', cursor:'pointer', display:'inline-flex', alignItems:'center', gap:6}}><Layers size={14} color="#2f7a57"/>{tr('workspace.mapLayers')}</button>
+              )}
 
               {/* phenomenon color legend */}
-              {showLegend && <div className="workspace-panel workspace-legend" style={{position:'absolute', right:14, bottom:14, width:'min(226px, calc(100vw - 28px))', background:'rgba(255,255,255,0.96)', border:'1px solid #d3e1da', borderRadius:12, padding:'10px 12px', zIndex:500, boxShadow:'0 8px 24px rgba(20,40,30,0.08)'}}>
+              {showLegend && <div className="workspace-panel workspace-legend" style={{position:'absolute', right:10, bottom:10, width:'min(210px, calc(100vw - 20px))', background:'rgba(255,255,255,0.96)', border:'1px solid #d3e1da', borderRadius:10, padding:'8px 10px', zIndex:500, boxShadow:'0 8px 24px rgba(20,40,30,0.08)', maxHeight:'38vh', overflow:'auto'}}>
                 <div style={{fontSize:10, fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase', color:'#6f8379', marginBottom:8}}>{tr('workspace.legendTitle')}</div>
                 <div style={{display:'grid', gap:5, fontSize:11, color:'#344a40'}}>
                   <LegendRow color="#d94f2a" label={tr('workspace.legendWarm')} />
@@ -507,13 +517,13 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
                 {showTempLayer && <div style={{marginTop:8, fontSize:10, color:'#6f8379', lineHeight:1.5}}>MERRA-2 · {tempLayerDate.slice(0,7)}<br/>{tr('workspace.tempLayerDisclaimer')}</div>}
                 <button onClick={()=>setShowLegend(false)} style={{marginTop:8, fontSize:10, color:'#6f8379', background:'none', border:'none', padding:0, cursor:'pointer', textDecoration:'underline'}}>{tr('common.hide')}</button>
               </div>}
-              {!showLegend && <button onClick={()=>setShowLegend(true)} className="workspace-panel" style={{position:'absolute', right:14, bottom:14, zIndex:500, background:'rgba(255,255,255,0.96)', border:'1px solid #d3e1da', borderRadius:10, padding:'8px 10px', fontSize:11, color:'#355246', cursor:'pointer'}}>{tr('workspace.legendTitle')}</button>}
+              {!showLegend && <button onClick={()=>setShowLegend(true)} className="workspace-panel workspace-legend-toggle" style={{position:'absolute', right:10, bottom:10, zIndex:500, background:'rgba(255,255,255,0.96)', border:'1px solid #d3e1da', borderRadius:10, padding:'7px 9px', fontSize:10, color:'#355246', cursor:'pointer'}}>{tr('workspace.legendTitle')}</button>}
 
               {/* selected point card */}
-              <div style={{position:'absolute', left:14, bottom:14, background:'rgba(255,255,255,0.96)', border:'1px solid #d3e1da', borderRadius:12, padding:'10px 12px', zIndex:500, minWidth:260, boxShadow:'0 8px 24px rgba(20,40,30,0.08)'}}>
-                <div style={{fontSize:10, fontWeight:700, letterSpacing:'0.1em', color:'#6f8379', textTransform:'uppercase', marginBottom:4}}>{tr("workspace.selectedPoint")}</div>
-                <div style={{fontSize:12, color:'#243b53', fontWeight:600}}>{selectedLabel}</div>
-                <div style={{fontSize:11, color:'#2f7a57', marginTop:4, fontFamily:'ui-monospace, SFMono-Regular, monospace'}}>{lat.toFixed(5)}, {lon.toFixed(5)}</div>
+              <div className={`workspace-selected-point ${openWindows.length>0 ? 'has-window' : ''}`} style={{position:'absolute', left:10, bottom:10, background:'rgba(255,255,255,0.96)', border:'1px solid #d3e1da', borderRadius:10, padding:'8px 10px', zIndex:500, maxWidth:'min(260px, calc(100vw - 20px))', boxShadow:'0 8px 24px rgba(20,40,30,0.08)'}}>
+                <div style={{fontSize:9, fontWeight:700, letterSpacing:'0.08em', color:'#6f8379', textTransform:'uppercase', marginBottom:2}}>{tr("workspace.selectedPoint")}</div>
+                <div style={{fontSize:11, color:'#243b53', fontWeight:600, lineHeight:1.35}}>{selectedLabel}</div>
+                <div style={{fontSize:10, color:'#2f7a57', marginTop:2, fontFamily:'ui-monospace, SFMono-Regular, monospace'}}>{lat.toFixed(5)}, {lon.toFixed(5)}</div>
               </div>
             </div>
 

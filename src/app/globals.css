@@ -168,12 +168,11 @@ select.field-input option { background: #0f1e32; color: #eef3f8; }
 /* Workspace responsive layout */
 .workspace-grid{display:grid;grid-template-columns:minmax(220px,250px) minmax(0,1fr);height:100%;min-height:0}
 @media (max-width: 900px){
-  .workspace-grid{grid-template-columns:1fr;grid-template-rows:auto minmax(58vh,1fr);}
-  .workspace-sidebar{max-height:34vh;border-right:none !important;border-bottom:1px solid #dbe5df;}
+  .workspace-grid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr); height:calc(100dvh - 64px);}
   .workspace-panel{max-width:calc(100vw - 20px) !important;}
 }
 @media (max-width: 640px){
-  .workspace-grid{grid-template-rows:auto minmax(52vh,1fr);}
+  .workspace-grid{grid-template-rows:auto minmax(0,1fr); height:calc(100dvh - 64px);}
 }
 
 /* phenomenon legend/selected card avoid overlap on small screens */
@@ -188,8 +187,24 @@ select.field-input option { background: #0f1e32; color: #eef3f8; }
 
 /* mobile menu horizontal */
 @media (max-width: 900px) {
-  .workspace-menu-list{display:flex; gap:6px; overflow-x:auto; padding-bottom:4px;}
-  .workspace-menu-list button{white-space:nowrap; flex:0 0 auto;}
+  .workspace-menu-list{display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch;}
+  .workspace-menu-list button{white-space:nowrap; flex:0 0 auto; padding:8px 10px !important; font-size:12px !important;}
+  .workspace-toolbar-actions{width:100%; overflow-x:auto; flex-wrap:nowrap !important; -webkit-overflow-scrolling:touch; padding-bottom:2px;}
+  .workspace-toolbar-actions button, .workspace-toolbar-actions span{flex:0 0 auto;}
+  .workspace-btn-label{display:none;}
+  .workspace-coords{display:none !important;}
+  .workspace-sidebar-brand{display:none !important;}
+  .workspace-map-shell{padding:6px !important;}
+  .workspace-map-frame{inset:6px !important; border-radius:10px !important;}
+  .workspace-selected-point{max-width:calc(100vw - 92px) !important;}
+  .workspace-maplayers{top:48px !important; right:8px !important; width:min(220px, calc(100vw - 16px)) !important; max-height:52vh; overflow:auto;}
+  .workspace-hide-mobile{display:none !important;}
+  .workspace-mobile-only{display:inline-flex !important;}
+  .workspace-sidebar{display:none !important; position:absolute; left:8px; top:58px; bottom:8px; width:min(300px, calc(100vw - 16px)); z-index:750; border:1px solid #dbe5df !important; border-radius:14px; box-shadow:0 18px 40px rgba(20,40,30,0.16); max-height:none !important; overflow:auto;}
+  .workspace-sidebar.is-open{display:flex !important;}
+}
+@media (min-width: 901px) {
+  .workspace-mobile-only{display:none !important;}
 }
 .workspace-header-subtitle{display:block;}
 @media (max-width: 768px){ .workspace-header-subtitle{display:none !important;} }
@@ -201,4 +216,19 @@ select.field-input option { background: #0f1e32; color: #eef3f8; }
   .workspace-window-shell{display:block; position:absolute; inset:0; z-index:700; pointer-events:none;}
   .workspace-window-backdrop{display:block; position:absolute; inset:0; background:rgba(36,59,83,0.12); border:none; padding:0; margin:0; pointer-events:auto;}
   .workspace-window{position:absolute !important; left:10px !important; right:10px !important; top:auto !important; bottom:10px !important; width:auto !important; max-width:none !important; max-height:min(62vh, 560px) !important; overflow:auto !important; pointer-events:auto;}
+}
+/* mobile workspace adjustments */
+.workspace-sidebar-backdrop{display:none;}
+@media (max-width: 900px) {
+  .workspace-sidebar-backdrop{display:block !important; position:absolute; inset:0; background:rgba(36,59,83,0.10); border:none; z-index:740;}
+  .workspace-selected-point.has-window{display:none !important;}
+  .workspace-legend{display:none !important;}
+  .workspace-legend-toggle{display:none !important;}
+  .workspace-map-frame .leaflet-control-zoom{margin-top:8px !important; margin-right:8px !important;}
+}
+.workspace-root{height:calc(100vh - 64px);}
+@media (max-width: 900px){ .workspace-root{height:calc(100dvh - 64px);} }
+@media (max-width: 900px) {
+  .leaflet-control-attribution{font-size:9px !important; max-width:70vw;}
+  .leaflet-control-zoom a{width:30px !important;height:30px !important;line-height:30px !important;}
 }

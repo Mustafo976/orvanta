@@ -2,7 +2,7 @@
 
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { distanceKm, downloadFile } from "@/lib/journal";
-import { fetchPointWeather, fetchRetry, formatTemp, todayISO } from "@/lib/weather";
+import { fetchPointWeather, fetchRetry, formatDegrees, todayISO } from "@/lib/weather";
 import type { EventDetail } from "@/app/api/event/route";
 import { useLoad } from "./more-panels";
 import { Translate } from "./translate";
@@ -111,9 +111,9 @@ export function DetailPanel({ event, from, nearby, onShowMap, onSave, onShare, o
         <>
           <h3>{t("d.weather")}</h3>
           <div className="ov-stats" dir="ltr">
-            <div className="ov-stat"><span>{t("app.temperature")}</span><b>{formatTemp(weather.data.temp)}C</b></div>
-            {weather.data.max != null && <div className="ov-stat"><span>{t("app.max")}</span><b>{formatTemp(weather.data.max)}C</b></div>}
-            {weather.data.min != null && <div className="ov-stat"><span>{t("app.min")}</span><b>{formatTemp(weather.data.min)}C</b></div>}
+            <div className="ov-stat"><span>{t("app.temperature")}</span><b>{formatDegrees(weather.data.temp)}</b></div>
+            {weather.data.max != null && <div className="ov-stat"><span>{t("app.max")}</span><b>{formatDegrees(weather.data.max)}</b></div>}
+            {weather.data.min != null && <div className="ov-stat"><span>{t("app.min")}</span><b>{formatDegrees(weather.data.min)}</b></div>}
             {weather.data.wind != null && <div className="ov-stat"><span>{t("app.wind")}</span><b>{Math.round(weather.data.wind)} km/h</b></div>}
             {weather.data.precip != null && <div className="ov-stat"><span>{t("app.precip")}</span><b>{weather.data.precip} mm</b></div>}
           </div>

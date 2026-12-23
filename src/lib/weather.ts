@@ -169,6 +169,8 @@ export function tempRGB(t: number): [number, number, number] {
 }
 export const tempColor = (t: number) => `rgb(${tempRGB(t).join(",")})`;
 export const formatTemp = (t: number | null | undefined) => (t === null || t === undefined ? "—" : `${t > 0 ? "+" : ""}${Math.round(t)}°`);
+/** With the unit, but no stray letter when there is no number. */
+export const formatDegrees = (t: number | null | undefined) => (t === null || t === undefined ? "—" : `${formatTemp(t)}C`);
 
 export function weatherKind(code: number | null | undefined): { key: string; icon: string } | null {
   if (code === null || code === undefined) return null;

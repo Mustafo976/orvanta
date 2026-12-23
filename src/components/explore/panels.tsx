@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { BarChart, Bar, Cell, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { eventColor, quakeColor } from "@/lib/phenomena";
-import { formatTemp, tempColor, todayISO, weatherKind, type PointWeather } from "@/lib/weather";
+import { formatTemp, formatDegrees, tempColor, todayISO, weatherKind, type PointWeather } from "@/lib/weather";
 import type { Shown } from "./MapView";
 import { colorAt, field, type LayerId } from "@/lib/layers";
 import { toCSV, downloadFile, distanceKm } from "@/lib/journal";
@@ -23,14 +23,14 @@ export function WeatherPanel({ weather, loading, error, place, date }: { weather
         <>
           <div className="ov-bigtemp" style={{ borderColor: weather.temp === null ? "#dbe5df" : tempColor(weather.temp) }}>
             <span className="ov-bigtemp-icon">{kind?.icon ?? "🌡️"}</span>
-            <strong>{formatTemp(weather.temp)}C</strong>
+            <strong>{formatDegrees(weather.temp)}</strong>
             <span>{weather.temp === null ? t("app.noData") : kind ? t(`app.${kind.key}`) : ""}</span>
             {!live && weather.temp !== null && <small>{t(weather.source === "20cr" ? "app.monthAvg" : "app.dayAvg")}</small>}
           </div>
           <div className="ov-stats">
-            {weather.feels != null && stat(t("app.feels"), `${formatTemp(weather.feels)}C`)}
-            {weather.max != null && stat(t("app.max"), `${formatTemp(weather.max)}C`)}
-            {weather.min != null && stat(t("app.min"), `${formatTemp(weather.min)}C`)}
+            {weather.feels != null && stat(t("app.feels"), formatDegrees(weather.feels))}
+            {weather.max != null && stat(t("app.max"), formatDegrees(weather.max))}
+            {weather.min != null && stat(t("app.min"), formatDegrees(weather.min))}
             {weather.humidity != null && stat(t("app.humidity"), `${weather.humidity}%`)}
             {weather.wind != null && stat(t("app.wind"), `${weather.wind} km/h`)}
             {weather.precip != null && stat(t("app.precip"), `${weather.precip} mm`)}
@@ -60,7 +60,7 @@ export function WeatherPanel({ weather, loading, error, place, date }: { weather
 
 const KIND_KEY: Record<string, string> = {
   meteor: "d.meteors", blast: "x.blast", drought: "x.drought", tsunami: "x.tsunami", dust: "y.dust", landslide: "y.landslide", water: "y.water", manmade: "y.manmade" };
-const kindKey = (kind: string) => KIND_KEY[kind] ?? `app.${kind}`;
+export const kindKey = (kind: string) => KIND_KEY[kind] ?? `app.${kind}`;
 
 function downloadCSV(events: Shown[]) {
   const rows = [["date", "type", "title", "detail", "lat", "lon", "source"], ...events.map((e) => [e.date, e.kind, e.heading, e.info, e.lat, e.lon, e.url])];

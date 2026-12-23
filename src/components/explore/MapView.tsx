@@ -7,6 +7,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { colorAt, field, formatValue } from "@/lib/layers";
 import type { Grid } from "@/lib/weather";
 import type { Label } from "@/app/api/places/route";
+import { AuroraLayer, Night, Plates, Ruler, Sites } from "./map-extras";
+import type { Aurora } from "@/app/api/aurora/route";
+import type { Site } from "@/app/api/sites/route";
 
 export type MapOverlay = { id: string; url: string; attribution: string; opacity: number; maxNativeZoom?: number };
 export type MapEvent = {
@@ -187,10 +190,10 @@ function Names({ labels, moved }: { labels: Label[]; moved: number }) {
   );
 }
 
-function Watcher({ lat, lon, flyKey, onPick, onView, onMove }: { lat: number; lon: number; flyKey: number; onPick: (lat: number, lon: number) => void; onView: (v: View) => void; onMove: () => void }) {
+function Watcher({ lat, lon, flyKey, onPick, onView, onMove }: { lat: number; lon: number; flyKey: number; onPick: (lat: number, lon: number, shownLon: number) => void; onView: (v: View) => void; onMove: () => void }) {
   const map = useMap();
   useMapEvents({
-    click(e) { const p = e.latlng.wrap(); onPick(p.lat, p.lng); },
+    click(e) { const p = e.latlng.wrap(); onPick(p.lat, p.lng, e.latlng.lng); },
     moveend() { onView(viewOf(map)); onMove(); },
   });
   const seen = useRef(0);
@@ -211,15 +214,17 @@ function Watcher({ lat, lon, flyKey, onPick, onView, onMove }: { lat: number; lo
 export type Shown = MapEvent & { heading: string; info: string };
 
 export default function MapView({
-  lat, lon, flyKey, pointLabel, onPick, onView, overlays, basemap, labels, grid, events, words, onSave, onShare, onMore,
+  lat, lon, flyKey, pointLabel, onPick, onView, overlays, basemap, labels, grid, events, words, onSave, onShare, onMore, night, aurora, plates, sites, ruler, onSite,
 }: {
   lat: number; lon: number; flyKey: number; pointLabel: string;
-  onPick: (lat: number, lon: number) => void;
+  onPick: (lat: number, lon: number, shownLon: number) => void;
   onView: (v: View) => void;
   overlays: MapOverlay[]; basemap: "osm" | "sat"; labels: Label[] | null;
   grid: Grid | null; events: Shown[];
   words: { source: string; save: string; share: string; more: string };
   onSave: (e: Shown) => void; onShare: (e: Shown) => void; onMore: (e: Shown) => void;
+  /** Day of the night shadow, or null to hide it. */
+  night: string | null; aurora: Aurora | null; plates: boolean; sites: { list: Site[]; color: string }[]; ruler: [number, number][]; onSite: (s: Site) => void;
 }) {
   const view = useCallback((v: View) => onView(v), [onView]);
   const [moved, setMoved] = useState(0);
@@ -247,6 +252,11 @@ export default function MapView({
       {grid && <ValueField grid={grid} />}
       {basemap === "sat" && <Borders />}
       {labels && basemap === "sat" && <Names labels={labels} moved={moved} />}
+      {night && <Night date={night} />}
+      {aurora && <AuroraLayer data={aurora} />}
+      {plates && <Plates center={center} />}
+      {sites.map((group) => <Sites key={group.color} sites={group.list} color={group.color} center={center} moreLabel={words.more} onPick={onSite} />)}
+      <Ruler points={ruler} />
       {events.map((e) => (
         <Marker key={e.id} position={[e.lat, nearLon(e.lon, center)]} icon={eventIcon(e)}>
           <Popup>

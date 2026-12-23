@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Map as MapIcon, CloudSun, Flame, History, Menu, Layers, Palette, Search, LocateFixed, X,
-  Newspaper, Waves, BookOpen, Microscope, FlaskConical, Star, BarChart3, Calendar, FileText, ScrollText, AlertTriangle, Settings, ChevronLeft, ChevronRight, Cookie,
+  Newspaper, Waves, BookOpen, Compass, Ruler, IdCard, Microscope, FlaskConical, Star, BarChart3, Calendar, FileText, ScrollText, AlertTriangle, Settings, ChevronLeft, ChevronRight, Cookie,
 } from "lucide-react";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { Modal } from "@/components/ui/Modal";
@@ -14,10 +14,17 @@ import { FIELDS, field, type LayerId } from "@/lib/layers";
 import { localizeDetail, localizeTitle } from "@/lib/localize";
 import type { Finding } from "@/lib/journal";
 import type { Label } from "@/app/api/places/route";
-import { fetchGrid, fetchPointWeather, formatTemp, RATE_LIMITED, layerAvailable, sourceFor, tempColor, todayISO, weatherKind, type Grid, type PointWeather } from "@/lib/weather";
+import { fetchGrid, fetchPointWeather, formatDegrees, RATE_LIMITED, layerAvailable, sourceFor, tempColor, todayISO, weatherKind, type Grid, type PointWeather } from "@/lib/weather";
 import type { Disaster } from "@/app/api/disasters/route";
 import type { Fireball } from "@/app/api/fireballs/route";
 import { DetailPanel } from "./detail";
+import { CenterPanel, type Tool } from "./center";
+import { PassportPanel } from "./passport";
+import { DocumentPanel } from "./document";
+import { areaKm2 } from "@/lib/astro";
+import { distanceKm } from "@/lib/journal";
+import type { Aurora } from "@/app/api/aurora/route";
+import type { Site } from "@/app/api/sites/route";
 import type { EventDetail } from "@/app/api/event/route";
 import { version } from "../../../package.json";
 import type { MapEvent, MapOverlay, Shown, View } from "./MapView";
@@ -31,9 +38,11 @@ const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => 
 
 const FIRST_YEAR = 1850;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-type PanelId = "weather" | "events" | "history" | "menu" | "layers" | "legend" | "news" | "ocean" | "chronicle" | "station" | "lab" | "journal" | "share" | "detail" | ResearchPanelId;
+type PanelId = "weather" | "events" | "history" | "menu" | "layers" | "legend" | "news" | "ocean" | "chronicle" | "station" | "lab" | "journal" | "share" | "detail" | "center" | "passport" | "document" | ResearchPanelId;
 type LayerState = { events: boolean; quakes: boolean; sat: boolean; ndvi: boolean; labels: boolean };
 type Place = { name: string; lat: number; lon: number };
+const COLLECTIONS = [["volcanoes", "#b83124"], ["nuclear", "#6b2fb3"], ["observatories", "#1d6fb8"], ["dams", "#0f8f7a"], ["glaciers", "#3fa7d6"]] as const;
+type Collection = (typeof COLLECTIONS)[number][0];
 
 const param = (name: string) => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get(name));
 const numberParam = (name: string, fallback: number) => { const v = parseFloat(param(name) || ""); return Number.isFinite(v) ? v : fallback; };
@@ -131,7 +140,7 @@ export default function ExploreClient({ userId }: { userId: string | null }) {
 }
 
 function Workspace({ userId }: { userId: string | null }) {
-  const { t, locale, formatDate } = useI18n();
+  const { t, locale, formatDate, formatNumber } = useI18n();
   const [lat, setLat] = useState(() => numberParam("lat", 41.2995));
   const [lon, setLon] = useState(() => numberParam("lon", 69.2401));
   const [date, setDate] = useState(() => { const d = param("date"); return d && DATE_RE.test(d) ? clampDate(d) : todayISO(); });
@@ -177,6 +186,33 @@ function Workspace({ userId }: { userId: string | null }) {
     const id = setTimeout(() => setToast(null), 6000);
     return () => clearTimeout(id);
   }, [toast]);
+
+  // Research overlays chosen by the visitor.
+  const [night, setNight] = useState(false);
+  const [plates, setPlates] = useState(false);
+  const [auroraOn, setAuroraOn] = useState(false);
+  const [aurora, setAurora] = useState<Aurora | null>(null);
+  const [chosen, setChosen] = useState<Collection[]>([]);
+  const [sites, setSites] = useState<Record<string, Site[]>>({});
+  const [ruler, setRuler] = useState<[number, number][] | null>(null);
+
+  useEffect(() => {
+    if (!auroraOn) return;
+    const controller = new AbortController();
+    getJSON("/api/aurora", controller.signal).then(setAurora).catch(() => { if (!controller.signal.aborted) notify(t("y.layerFailed")); });
+    return () => controller.abort();
+  }, [auroraOn, tick, notify, t]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    for (const type of chosen) {
+      getJSON(`/api/sites?type=${type}&lang=${locale}`, controller.signal)
+        .then((d) => setSites((old) => ({ ...old, [`${type}|${locale}`]: d.sites })))
+        .catch(() => { if (!controller.signal.aborted) notify(t("y.layerFailed")); });
+    }
+    return () => controller.abort();
+  }, [chosen, locale, notify, t]);
+  const siteGroups = useMemo(() => COLLECTIONS.filter(([id]) => chosen.includes(id)).map(([id, color]) => ({ color, list: sites[`${id}|${locale}`] ?? [] })), [chosen, sites, locale]);
 
   const activeLayers = useMemo(() => [layers.sat && "truecolor", layers.ndvi && "ndvi"].filter(Boolean) as string[], [layers.sat, layers.ndvi]);
   const research = useResearch({ userId, lat, lon, placeName, imageryDate: date, activeLayers, notify });
@@ -250,8 +286,8 @@ function Workspace({ userId }: { userId: string | null }) {
       try {
         const next = await fetchGrid(view.lats, view.lons, date, layer, controller.signal);
         if (!controller.signal.aborted) setGrid(next);
-      } catch {
-        if (!controller.signal.aborted) { setGrid(null); notify(t("y.layerFailed")); }
+      } catch (e) {
+        if (!controller.signal.aborted) { setGrid(null); notify(t(e instanceof Error && e.message === RATE_LIMITED ? "d.limit" : "y.layerFailed")); }
       }
       if (!controller.signal.aborted) setGridBusy(false);
     }, 600);
@@ -286,7 +322,20 @@ function Workspace({ userId }: { userId: string | null }) {
     setResults(null);
   }, [locale]);
 
-  const onPick = useCallback((la: number, lo: number) => { setLat(+la.toFixed(5)); setLon(+lo.toFixed(5)); setResults(null); }, []);
+  const measuring = ruler !== null;
+  const onPick = useCallback((la: number, lo: number, shownLon: number) => {
+    setResults(null);
+    // While measuring, a tap adds a point to the line instead of moving the chosen place.
+    if (measuring) { setRuler((old) => [...(old ?? []), [+la.toFixed(5), +shownLon.toFixed(5)]]); return; }
+    setLat(+la.toFixed(5));
+    setLon(+lo.toFixed(5));
+  }, [measuring]);
+  const length = (ruler ?? []).reduce((sum, p, i) => (i ? sum + distanceKm(ruler![i - 1][0], ruler![i - 1][1], p[0], p[1]) : 0), 0);
+  const openTool = (tool: Tool) => {
+    if (tool === "ruler") { setRuler([]); setPanel(null); return; }
+    setFromMenu(false);
+    setPanel(tool);
+  };
 
   const search = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -385,7 +434,7 @@ function Workspace({ userId }: { userId: string | null }) {
     `${window.location.origin}/?lat=${la.toFixed(4)}&lon=${lo.toFixed(4)}${day && day !== todayISO() ? `&date=${day}` : ""}`;
   const share = (data: ShareData) => { setShareData(data); setFromMenu(false); setPanel("share"); };
   const sharePoint = () => share({
-    text: [placeName || coords, weather?.temp == null ? "" : `${formatTemp(weather.temp)}C`, live ? "" : date].filter(Boolean).join(" · "),
+    text: [placeName || coords, weather?.temp == null ? "" : formatDegrees(weather.temp), live ? "" : date].filter(Boolean).join(" · "),
     url: link(lat, lon, date),
   });
   const shareEvent = (e: Shown) => share({ text: [e.heading, e.info, e.date].filter(Boolean).join(" · "), url: `${link(e.lat, e.lon, e.date?.length === 10 ? e.date : date)}&event=${encodeURIComponent(e.id)}` });
@@ -421,7 +470,7 @@ function Workspace({ userId }: { userId: string | null }) {
     weather: t("app.weather"), events: t("app.events"), history: t("app.history"), menu: t("app.menu"), layers: t("app.layers"), legend: t("app.legend"),
     news: t("x.news"), ocean: t("x.ocean"), chronicle: t("x.chronicle"), station: t("y.station"), lab: t("y.lab"), journal: t("y.journal"), share: t("x.share"),
     summary: t("workspace.summary"), monthly: t("workspace.monthlyForestChange"), report: t("workspace.monthlyReport"),
-    audit: t("workspace.auditLog"), error: t("workspace.errorReport"), settings: t("workspace.settings"), detail: t("d.more"),
+    audit: t("workspace.auditLog"), error: t("workspace.errorReport"), settings: t("workspace.settings"), detail: t("d.more"), center: t("r.center"), passport: t("r.passport"), document: t("r.document"),
   };
 
   const toggle = (key: keyof LayerState, label: string, disabled = false) => (
@@ -437,10 +486,12 @@ function Workspace({ userId }: { userId: string | null }) {
   return (
     <div className="ov-workspace">
       <MapView
-        lat={lat} lon={lon} flyKey={flyKey} pointLabel={weatherLoading ? "…" : `${formatTemp(weather?.temp)}C`}
+        lat={lat} lon={lon} flyKey={flyKey} pointLabel={weatherLoading ? "…" : formatDegrees(weather?.temp)}
         onPick={onPick} onView={setView} overlays={overlays} basemap={basemap} labels={layers.labels ? labels : null}
         grid={layer && grid?.layer === layer && layerAvailable(layer, date) ? grid : null} events={shownEvents}
         words={{ source: t("common.source"), save: t("common.save"), share: t("x.share"), more: t("d.more") }} onSave={saveEvent} onShare={shareEvent} onMore={showDetail}
+        night={night ? date : null} aurora={auroraOn && live ? aurora : null} plates={plates} sites={siteGroups} ruler={ruler ?? []}
+        onSite={(s) => { goTo(s.lat, s.lon, s.name); open("station"); }}
       />
 
       <div className="ov-top">
@@ -461,7 +512,7 @@ function Workspace({ userId }: { userId: string | null }) {
         )}
         {!results && (
           <button className="ov-now" onClick={() => open("weather")} style={{ borderInlineStartColor: weather?.temp != null ? tempColor(weather.temp) : "#9db5a8" }}>
-            <strong>{weatherLoading ? "…" : `${formatTemp(weather?.temp)}C`}</strong>
+            <strong>{weatherLoading ? "…" : formatDegrees(weather?.temp)}</strong>
             <span>
               <b>{kind ? `${kind.icon} ` : ""}{shortPlace}</b>
               <small>{dateLabel}{sourceFor(date) === "20cr" ? ` · ${t("app.monthAvg")}` : ""}</small>
@@ -471,11 +522,11 @@ function Workspace({ userId }: { userId: string | null }) {
       </div>
 
       <div className="ov-side">
+        <button className="ov-side-main" onClick={() => open("center")} aria-label={t("r.center")} title={t("r.center")}><Compass size={20} /></button>
         <button onClick={() => open("layers")} aria-label={t("app.layers")} title={t("app.layers")}><Layers size={19} /></button>
         <button onClick={() => open("legend")} aria-label={t("app.legend")} title={t("app.legend")}><Palette size={19} /></button>
         <button onClick={() => open("station")} aria-label={t("y.station")} title={t("y.station")}><Microscope size={19} /></button>
-        <button onClick={() => open("lab")} aria-label={t("y.lab")} title={t("y.lab")}><FlaskConical size={19} /></button>
-        <button onClick={() => open("journal")} aria-label={t("y.journal")} title={t("y.journal")}><Star size={19} /></button>
+        <button className={ruler ? "is-on" : ""} onClick={() => setRuler(ruler ? null : [])} aria-label={t("r.ruler")} title={t("r.ruler")}><Ruler size={19} /></button>
         <button onClick={() => open("events")} aria-label={t("app.events")} title={t("app.events")}>
           <Flame size={19} />
           {!eventsLoading && shownEvents.length > 0 && <em>{shownEvents.length}</em>}
@@ -484,6 +535,18 @@ function Workspace({ userId }: { userId: string | null }) {
 
       {layer && layer !== "temp" && (
         <button className="ov-layer-tag" onClick={() => open("layers")}>{field(layer).icon} {t(`y.f_${layer}`)} · {field(layer).unit}</button>
+      )}
+      {ruler && (
+        <div className="ov-ruler" role="status">
+          {ruler.length < 2 ? <span>{t("r.measureHint")}</span> : (
+            <span>
+              {t("r.distance")}: <b dir="ltr">{formatNumber(Math.round(length))} km</b>
+              {ruler.length > 2 && <> · {t("r.area")}: <b dir="ltr">{formatNumber(Math.round(areaKm2(ruler)))} km²</b></>}
+            </span>
+          )}
+          <button onClick={() => setRuler(ruler.slice(0, -1))} disabled={!ruler.length}>{t("r.undo")}</button>
+          <button onClick={() => setRuler(null)} aria-label={t("common.close")}><X size={14} /></button>
+        </div>
       )}
       {(gridBusy || eventsLoading) && <div className="ov-busy" role="status">{t("common.loading")}</div>}
       {toast && <button className="ov-toast" onClick={() => setToast(null)} role="status">{toast}</button>}
@@ -523,7 +586,7 @@ function Workspace({ userId }: { userId: string | null }) {
           {panel === "menu" && (
             <>
               <div className="ov-grid">
-                {([["station", t("y.station"), Microscope], ["lab", t("y.lab"), FlaskConical], ["journal", t("y.journal"), Star], ["weather", t("app.weather"), CloudSun], ["events", t("app.events"), Flame], ["history", t("app.history"), History], ["news", t("x.news"), Newspaper], ["chronicle", t("x.chronicle"), BookOpen], ["ocean", t("x.ocean"), Waves], ["layers", t("app.layers"), Layers], ["legend", t("app.legend"), Palette]] as const).map(([id, label, Icon]) => (
+                {([["center", t("r.center"), Compass], ["passport", t("r.passport"), IdCard], ["document", t("r.document"), FileText], ["station", t("y.station"), Microscope], ["lab", t("y.lab"), FlaskConical], ["journal", t("y.journal"), Star], ["weather", t("app.weather"), CloudSun], ["events", t("app.events"), Flame], ["history", t("app.history"), History], ["news", t("x.news"), Newspaper], ["chronicle", t("x.chronicle"), BookOpen], ["ocean", t("x.ocean"), Waves], ["layers", t("app.layers"), Layers], ["legend", t("app.legend"), Palette]] as const).map(([id, label, Icon]) => (
                   <button key={id} onClick={() => open(id, true)}><Icon size={20} /><span>{label}</span></button>
                 ))}
               </div>
@@ -552,6 +615,9 @@ function Workspace({ userId }: { userId: string | null }) {
             <DetailPanel key={current.id} event={current} from={{ lat, lon }} nearby={shownEvents}
               onShowMap={() => { goTo(current.lat, current.lon); close(); }} onSave={() => saveEvent(current)} onShare={() => shareEvent(current)} onOpen={showDetail} />
           )}
+          {panel === "center" && <CenterPanel events={shownEvents} loading={eventsLoading} onTool={openTool} onEvent={showDetail} onEvents={() => open("events")} />}
+          {panel === "passport" && <PassportPanel lat={lat} lon={lon} place={placeName || coords} />}
+          {panel === "document" && <DocumentPanel lat={lat} lon={lon} date={date} place={placeName || coords} weather={weather} events={shownEvents} />}
           {panel === "history" && <HistoryPanel lat={lat} lon={lon} place={placeName || coords} month={Number(date.slice(5, 7))} onYear={(y) => { setDate(withYear(date, y)); close(); }} />}
           {panel === "legend" && <LegendPanel layer={layer ?? "temp"} />}
           {panel === "station" && <StationPanel lat={lat} lon={lon} place={placeName || coords} events={shownEvents} onSelect={showDetail} onSave={() => open("journal")} onShare={sharePoint} />}
@@ -574,6 +640,18 @@ function Workspace({ userId }: { userId: string | null }) {
                   <button key={f.id} className={layer === f.id ? "is-on" : ""} disabled={!layerAvailable(f.id, date)} onClick={() => setLayer(f.id)}>{f.icon} {t(`y.f_${f.id}`)}</button>
                 ))}
               </div>
+              <h3>{t("r.collections")}</h3>
+              <div className="ov-chips">
+                <button className={night ? "is-on" : ""} onClick={() => setNight((v) => !v)}>🌓 {t("r.night")}</button>
+                <button className={auroraOn ? "is-on" : ""} disabled={!live} onClick={() => setAuroraOn((v) => !v)}>🌌 {t("r.aurora")}</button>
+                <button className={plates ? "is-on" : ""} onClick={() => setPlates((v) => !v)}>🧭 {t("r.plates")}</button>
+                {COLLECTIONS.map(([id, color]) => (
+                  <button key={id} className={chosen.includes(id) ? "is-on" : ""} onClick={() => setChosen((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old, id]))}>
+                    <i className="ov-swatch" style={{ background: color }} />{t(`r.${id}`)}
+                  </button>
+                ))}
+              </div>
+              <p className="ov-source">{t("r.auroraNote")} NOAA SWPC · PB2002, Nordpil (ODC-By) · Wikidata (CC0)</p>
               {toggle("events", t("app.eventsLayer"))}
               {toggle("quakes", t("app.quakesLayer"))}
               {toggle("labels", t("app.labelsLayer"))}

@@ -69,14 +69,21 @@ export async function fetchModisNdvi(params: {
   const cursor = new Date(startDate + "T00:00:00Z");
   const finalDate = new Date(endDate + "T00:00:00Z");
 
+  const chunks: string[] = [];
   while (cursor < finalDate) {
     const chunkEnd = new Date(Math.min(cursor.getTime() + 140 * 86400000, finalDate.getTime()));
     const s = toAYYYYDDD(cursor.toISOString().slice(0, 10));
     const e = toAYYYYDDD(chunkEnd.toISOString().slice(0, 10));
-    const url = `https://modis.ornl.gov/rst/api/v1/MOD13Q1/subset?latitude=${lat}&longitude=${lon}&band=${band}&startDate=${s}&endDate=${e}&kmAboveBelow=0&kmLeftRight=0`;
-    try {
-      const res = await fetch(url, { next: { revalidate: 3600 } });
-      if (res.ok) {
+    chunks.push(`https://modis.ornl.gov/rst/api/v1/MOD13Q1/subset?latitude=${lat}&longitude=${lon}&band=${band}&startDate=${s}&endDate=${e}&kmAboveBelow=0&kmLeftRight=0`);
+    cursor.setTime(chunkEnd.getTime() + 86400000);
+  }
+
+  // Chunks are requested a few at a time: the service is slow when asked one by one.
+  for (let i = 0; i < chunks.length; i += 5) {
+    await Promise.all(chunks.slice(i, i + 5).map(async (url) => {
+      try {
+        const res = await fetch(url, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(50000) });
+        if (!res.ok) return;
         const data = await res.json();
         const subset: Array<{ calendar_date: string; band: string; data: number[] }> = data.subset || [];
         for (const item of subset) {
@@ -90,11 +97,10 @@ export async function fetchModisNdvi(params: {
           if (item.band === "250m_16_days_VI_Quality") entry.qa = value;
           byDate.set(date, entry);
         }
+      } catch {
+        // skip unavailable chunk
       }
-    } catch {
-      // skip unavailable chunk
-    }
-    cursor.setTime(chunkEnd.getTime() + 86400000);
+    }));
   }
 
   const finalPoints: NdviPoint[] = Array.from(byDate.entries())

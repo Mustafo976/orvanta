@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { fetchModisNdvi } from "@/lib/data/ndvi";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 function isValidLatLon(lat: number, lon: number) {
   return Number.isFinite(lat) && Number.isFinite(lon) && lat >= -60 && lat <= 80 && lon >= -180 && lon <= 180;

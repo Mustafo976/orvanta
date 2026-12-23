@@ -25,14 +25,23 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
+    "@csstools/postcss-oklab-function": "^5.0.17",
+    "@tailwindcss/postcss": "^4.3.3",
     "@types/leaflet": "^1.9.23",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "postcss-unwrap-layers": "file:tools/postcss-unwrap-layers",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
-  }
+  },
+  "browserslist": [
+    "chrome >= 80",
+    "safari >= 13.1",
+    "firefox >= 78",
+    "edge >= 80",
+    "samsung >= 13"
+  ]
 }

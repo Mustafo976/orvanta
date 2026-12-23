@@ -1,3 +1,4 @@
+import { APP_EXTRA } from "./extra-app";
 import type { Locale } from "./config";
 
 type Dict = Record<string, string>;
@@ -663,7 +664,7 @@ import { PHENOMENA_EXTRA } from "./extra-phenomena";
 export const MESSAGES: Record<Locale, Dict> = { en, zh, ru, uz, vi, es, ar, fr, pt, hi };
 
 for (const loc of Object.keys(MESSAGES) as Locale[]) {
-  Object.assign(MESSAGES[loc], COMPLETE_EXTRA[loc], WORKSPACE_EXTRA[loc], LEGAL_EXTRA[loc], PHENOMENA_EXTRA[loc]);
+  Object.assign(MESSAGES[loc], COMPLETE_EXTRA[loc], WORKSPACE_EXTRA[loc], LEGAL_EXTRA[loc], PHENOMENA_EXTRA[loc], APP_EXTRA[loc]);
 }
 
 export function getMessages(locale: Locale): Dict {
@@ -673,7 +674,7 @@ export function t(locale: Locale, key: string, vars?: Record<string, string | nu
   let value = MESSAGES[locale]?.[key] ?? en[key] ?? key;
   if (vars) {
     for (const [name, replacement] of Object.entries(vars)) {
-      value = value.replaceAll(`{${name}}`, String(replacement));
+      value = value.split(`{${name}}`).join(String(replacement));
     }
   }
   return value;

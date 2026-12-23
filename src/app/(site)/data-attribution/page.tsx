@@ -6,9 +6,9 @@ export default async function DataAttributionPage() {
   const locale = await getLocale();
   const tr = (key: string) => translate(locale, key);
   return (
-    <div className="bg-[#060d18] min-h-screen">
-      <section className="border-b border-[rgba(127,212,230,0.12)] bg-[#071425]"><div className="container-shell py-14 md:py-20 max-w-4xl"><p className="eyebrow mb-5">{tr("legal.transparency")}</p><h1 className="font-serif text-[40px] md:text-[56px] text-[#f0f5fa] mb-5">{tr("legal.data")}</h1><p className="text-[#b7c9da] leading-8">{tr("legal.dataIntro")}</p></div></section>
-      <section className="section-pad"><div className="container-shell max-w-4xl space-y-6 text-[15px] leading-8 text-[#c5d6e6]">
+    <div className="bg-[#f4f8f5] min-h-screen">
+      <section className="border-b border-[#dbe5df] bg-[#eef5f0]"><div className="container-shell py-14 md:py-20 max-w-4xl"><p className="eyebrow mb-5">{tr("legal.transparency")}</p><h1 className="font-serif text-[40px] md:text-[56px] text-[#1c2b24] mb-5">{tr("legal.data")}</h1><p className="text-[#41524a] leading-8">{tr("legal.dataIntro")}</p></div></section>
+      <section className="section-pad"><div className="container-shell max-w-4xl space-y-6 text-[15px] leading-8 text-[#41524a]">
         {[
           [tr("legal.sourceGibs"), tr("legal.sourceGibsDesc")],
           [tr("legal.sourceOrnl"), tr("legal.sourceOrnlDesc")],
@@ -16,9 +16,21 @@ export default async function DataAttributionPage() {
           [tr("legal.sourceOsm"), tr("legal.sourceOsmDesc")],
           [tr("legal.sourceEsri"), tr("legal.sourceEsriDesc")],
         ].map(([name,desc])=> (
-          <div key={name} className="space-panel p-7"><h2 className="font-serif text-[24px] text-[#f0f5fa] mb-2">{name}</h2><p>{desc}</p></div>
+          <div key={name} className="space-panel p-7"><h2 className="font-serif text-[24px] text-[#1c2b24] mb-2">{name}</h2><p>{desc}</p></div>
         ))}
-        <div className="space-panel p-7"><h2 className="font-serif text-[24px] text-[#f0f5fa] mb-2">{tr("legal.limitations")}</h2><p>{tr("legal.limitationsBody")}</p></div>
+        <div className="space-panel p-7">
+          <ul className="space-y-2">
+            {[
+              ["Open-Meteo (CC BY 4.0): forecast, ERA5, air quality", "https://open-meteo.com/"],
+              ["NOAA / CIRES / DOE 20th Century Reanalysis v3, via NOAA PSL", "https://psl.noaa.gov/data/gridded/data.20thC_ReanV3.html"],
+              ["NOAA NCEI Hazard Event Database", "https://www.ngdc.noaa.gov/hazel/view/hazards/earthquake/search"],
+              ["NOAA NCEI Climate at a Glance / NASA GISTEMP", "https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/"],
+              ["USGS Earthquake Catalog", "https://earthquake.usgs.gov/"],
+              ["NASA EONET", "https://eonet.gsfc.nasa.gov/"],
+            ].map(([name, url]) => <li key={url}><a className="underline" href={url} target="_blank" rel="noreferrer">{name} ↗</a></li>)}
+          </ul>
+        </div>
+        <div className="space-panel p-7"><h2 className="font-serif text-[24px] text-[#1c2b24] mb-2">{tr("legal.limitations")}</h2><p>{tr("legal.limitationsBody")}</p></div>
       </div></section>
     </div>
   );

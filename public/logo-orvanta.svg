@@ -1,22 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 72" role="img" aria-label="ORVANTA">
   <defs>
     <style>
-      .word { font-family: Georgia, 'Times New Roman', serif; font-size: 34px; font-weight: 600; letter-spacing: 5px; fill: #8E6417; }
+      .word { font-family: Georgia, 'Times New Roman', serif; font-size: 34px; font-weight: 700; letter-spacing: 5px; fill: #7A4E00; }
       .tag { font-family: Arial, Helvetica, sans-serif; font-size: 7.2px; font-weight: 600; letter-spacing: 3.1px; fill: #5D6D7E; }
     </style>
   </defs>
   <!-- Globe icon -->
   <g transform="translate(36,36)">
-    <circle cx="0" cy="0" r="24" fill="none" stroke="#8E6417" stroke-width="1.6"/>
-    <ellipse cx="0" cy="0" rx="10" ry="24" fill="none" stroke="#8E6417" stroke-width="1"/>
-    <ellipse cx="0" cy="0" rx="24" ry="9" fill="none" stroke="#8E6417" stroke-width="1"/>
-    <line x1="-24" y1="0" x2="24" y2="0" stroke="#8E6417" stroke-width="0.8" opacity="0.7"/>
-    <line x1="0" y1="-24" x2="0" y2="24" stroke="#8E6417" stroke-width="0.8" opacity="0.5"/>
+    <circle cx="0" cy="0" r="24" fill="none" stroke="#7A4E00" stroke-width="1.6"/>
+    <ellipse cx="0" cy="0" rx="10" ry="24" fill="none" stroke="#7A4E00" stroke-width="1"/>
+    <ellipse cx="0" cy="0" rx="24" ry="9" fill="none" stroke="#7A4E00" stroke-width="1"/>
+    <line x1="-24" y1="0" x2="24" y2="0" stroke="#7A4E00" stroke-width="0.8" opacity="0.7"/>
+    <line x1="0" y1="-24" x2="0" y2="24" stroke="#7A4E00" stroke-width="0.8" opacity="0.5"/>
     <!-- orbital path -->
-    <ellipse cx="0" cy="0" rx="32" ry="12" fill="none" stroke="#B8862B" stroke-width="1.7" transform="rotate(-28)"/>
+    <ellipse cx="0" cy="0" rx="32" ry="12" fill="none" stroke="#9A6500" stroke-width="1.7" transform="rotate(-28)"/>
     <!-- golden discovery point -->
-    <circle cx="26" cy="-14" r="3.8" fill="#9A6E1C"/>
-    <circle cx="26" cy="-14" r="6.8" fill="none" stroke="#B8862B" stroke-width="1" opacity="0.85"/>
+    <circle cx="26" cy="-14" r="3.8" fill="#7A4E00"/>
+    <circle cx="26" cy="-14" r="6.8" fill="none" stroke="#9A6500" stroke-width="1" opacity="0.85"/>
   </g>
   <text x="84" y="42" class="word">ORVANTA</text>
   <text x="86" y="58" class="tag">EARTH INTELLIGENCE &amp; RESEARCH</text>

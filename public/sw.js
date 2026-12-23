@@ -1,5 +1,5 @@
-const CACHE_NAME = "orvanta-v1";
-const APP_SHELL = ["/", "/offline.html", "/manifest.json", "/favicon.svg", "/logo-orvanta.svg", "/logo-orvanta-light.svg"];
+const CACHE_NAME = "orvanta-v2";
+const APP_SHELL = ["/offline.html", "/manifest.json", "/favicon.svg", "/logo-orvanta.svg", "/logo-mark.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

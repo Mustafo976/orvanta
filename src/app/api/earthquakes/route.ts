@@ -27,10 +27,10 @@ export async function GET(req: NextRequest) {
   const params = new URLSearchParams({
     format: "geojson",
     starttime: start,
-    endtime: end,
+    endtime: `${end}T23:59:59`,
     minmagnitude: String(minmag),
     limit: String(limit),
-    orderby: 'time',
+    orderby: sp.get("order") === "magnitude" ? "magnitude" : "time",
   });
 
   try {

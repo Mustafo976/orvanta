@@ -25,10 +25,15 @@ function pickPoint(coords: unknown): { lat: number; lon: number } | null {
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const limit = Math.min(Math.max(Number(searchParams.get("limit") || "12"), 1), 50);
+  const limit = Math.min(Math.max(Number(searchParams.get("limit") || "12"), 1), 300);
   const days = Math.min(Math.max(Number(searchParams.get("days") || "120"), 1), 730);
   try {
-    const url = `https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=${limit}&days=${days}`;
+    const start = searchParams.get("start") || "";
+    const end = searchParams.get("end") || "";
+    const ranged = /^\d{4}-\d{2}-\d{2}$/.test(start) && /^\d{4}-\d{2}-\d{2}$/.test(end);
+    const url = ranged
+      ? `https://eonet.gsfc.nasa.gov/api/v3/events?status=all&limit=${limit}&start=${start}&end=${end}`
+      : `https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=${limit}&days=${days}`;
     const res = await fetch(url, { headers: { Accept: "application/json" }, next: { revalidate: 600 } });
     if (!res.ok) {
       return NextResponse.json({ error: `EONET request failed (${res.status})` }, { status: 502 });

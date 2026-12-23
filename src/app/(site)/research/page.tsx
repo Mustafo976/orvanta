@@ -23,20 +23,19 @@ export default async function ResearchPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-[#071425] text-[#eef3f8] py-20 md:py-28 border-b border-[rgba(127,212,230,0.12)]">
-        <div className="absolute inset-0" style={{backgroundImage:'radial-gradient(1px 1px at 15% 30%, rgba(255,255,255,0.7), transparent), radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,0.4), transparent), radial-gradient(1px 1px at 75% 25%, rgba(255,255,255,0.6), transparent), radial-gradient(ellipse 700px 360px at 80% 40%, rgba(46,120,180,0.18), transparent 70%), linear-gradient(180deg, #09182a 0%, #060d18 100%)'}} />
-        <div className="container-shell relative">
+      <section className="relative overflow-hidden bg-[#eef5f0] text-[#1c2b24] py-20 md:py-28 border-b border-[#dbe5df]">
+                <div className="container-shell relative">
           <p className="eyebrow mb-6">{tr("research.eyebrow")}</p>
           <h1 className="font-serif text-[40px] md:text-[60px] leading-[1.1] max-w-4xl mb-6">
             {tr("research.heroTitle")}
           </h1>
-          <p className="text-[18px] leading-8 text-[#c5d7e8] max-w-2xl">
+          <p className="text-[18px] leading-8 text-[#41524a] max-w-2xl">
             {tr("research.heroText")}
           </p>
         </div>
       </section>
 
-      <section className="section-pad bg-[#060d18]">
+      <section className="section-pad bg-[#f4f8f5]">
         <div className="container-shell">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {categories.map((cat, i) => {
@@ -45,17 +44,17 @@ export default async function ResearchPage() {
                 <Link
                   key={cat.slug}
                   href={`/research/${cat.slug}`}
-                  className="group bg-[rgba(16,30,50,0.72)] backdrop-blur border border-[rgba(127,212,230,0.14)] p-10 hover:border-[#7fd4e6] transition-all"
+                  className="group bg-white backdrop-blur border border-[#dbe5df] p-10 hover:border-[#8a5a00] transition-all"
                 >
                   <div className="flex items-start justify-between gap-4 mb-8">
-                    <div className="w-14 h-14 bg-[#060d18] flex items-center justify-center">
-                      <Icon size={28} className="text-[#eef3f8]" strokeWidth={1.4} />
+                    <div className="w-14 h-14 bg-[#f4f8f5] flex items-center justify-center">
+                      <Icon size={28} className="text-[#1c2b24]" strokeWidth={1.4} />
                     </div>
-                    <span className="text-[12px] tracking-[0.16em] uppercase text-[#93a8bc]">0{i + 1}</span>
+                    <span className="text-[12px] tracking-[0.16em] uppercase text-[#5f7268]">0{i + 1}</span>
                   </div>
-                  <h2 className="font-serif text-[32px] text-[#eef3f8] mb-4 group-hover:text-[#c8edf5]">{tr(`research.cat.${cat.slug}.name`)}</h2>
-                  <p className="text-[16px] leading-8 text-[#a9bfd2] mb-8">{tr(`research.cat.${cat.slug}.description`)}</p>
-                  <span className="inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.04em] text-[#eef3f8] border-b border-[#D7B875] pb-1">
+                  <h2 className="font-serif text-[32px] text-[#1c2b24] mb-4 group-hover:text-[#8a5a00]">{tr(`research.cat.${cat.slug}.name`)}</h2>
+                  <p className="text-[16px] leading-8 text-[#4f6158] mb-8">{tr(`research.cat.${cat.slug}.description`)}</p>
+                  <span className="inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.04em] text-[#1c2b24] border-b border-[#8a5a00] pb-1">
                     {tr("research.explore")} {tr(`research.cat.${cat.slug}.name`)} <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
                   </span>
                 </Link>
@@ -65,10 +64,10 @@ export default async function ResearchPage() {
         </div>
       </section>
 
-      <section className="bg-[rgba(16,30,50,0.72)] backdrop-blur border-t border-[rgba(127,212,230,0.1)] py-16">
+      <section className="bg-white backdrop-blur border-t border-[#dbe5df] py-16">
         <div className="container-shell max-w-4xl">
           <p className="eyebrow eyebrow-dark mb-5">{tr("research.noteScopeTitle")}</p>
-          <p className="text-[16px] leading-8 text-[#b7c9da]">
+          <p className="text-[16px] leading-8 text-[#41524a]">
             {tr("research.noteScopeText")}
           </p>
         </div>

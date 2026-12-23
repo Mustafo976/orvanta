@@ -36,7 +36,7 @@ export function FavoriteButton({ publicationId, userId, initialSaved }: { public
         {busy ? <Loader2 size={15} className="animate-spin" /> : saved ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}
         {saved ? t("library.saved") : t("library.saveFavorite")}
       </button>
-      {msg && <p className="mt-3 text-[13px] text-[#e8d8a8] bg-[rgba(20,38,60,0.7)] border border-[#D7CDAA] p-3">{msg} {needsSignIn && <a href="/auth/sign-in?next=/library" className="underline font-semibold">{t("common.signIn")}</a>}</p>}
+      {msg && <p className="mt-3 text-[13px] text-[#8a5a00] bg-white border border-[#D7CDAA] p-3">{msg} {needsSignIn && <a href="/auth/sign-in?next=/library" className="underline font-semibold">{t("common.signIn")}</a>}</p>}
     </div>
   );
 }

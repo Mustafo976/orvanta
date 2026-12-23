@@ -5,6 +5,8 @@ import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContai
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { NEWS_TOPICS, newsUrl, parseNews, type Article, type NewsTopic } from "@/lib/news";
 import { fetchRetry, todayISO } from "@/lib/weather";
+import { Translate } from "./translate";
+import { localizePlace } from "@/lib/localize";
 
 async function read(url: string, signal: AbortSignal) {
   const res = await fetchRetry(url, signal, url.startsWith("/") ? 30000 : 12000);
@@ -14,7 +16,7 @@ async function read(url: string, signal: AbortSignal) {
 }
 
 /** One request per key; the previous answer is never shown for a new key. */
-function useLoad<T>(key: string, load: (signal: AbortSignal) => Promise<T>) {
+export function useLoad<T>(key: string, load: (signal: AbortSignal) => Promise<T>) {
   const [state, setState] = useState<{ key: string; data: T | null; error: boolean }>({ key: "", data: null, error: false });
   useEffect(() => {
     const controller = new AbortController();
@@ -26,6 +28,13 @@ function useLoad<T>(key: string, load: (signal: AbortSignal) => Promise<T>) {
   }, [key]);
   const fresh = state.key === key;
   return { data: fresh ? state.data : null, error: fresh && state.error, loading: !fresh };
+}
+
+const LANGUAGE_CODES: Record<string, string> = { English: "en", Russian: "ru", Uzbek: "uz", Chinese: "zh", Spanish: "es", Arabic: "ar", French: "fr", Portuguese: "pt", Hindi: "hi", Vietnamese: "vi" };
+function languageName(english: string, locale: string) {
+  const code = LANGUAGE_CODES[english];
+  if (!code) return english;
+  try { return new Intl.DisplayNames([locale], { type: "language" }).of(code) ?? english; } catch { return english; }
 }
 
 export function NewsPanel({ country }: { country: string }) {
@@ -52,7 +61,7 @@ export function NewsPanel({ country }: { country: string }) {
       </div>
       {country && (
         <div className="ov-chips">
-          <button className={local ? "is-on" : ""} onClick={() => setLocal(true)}>{country}</button>
+          <button className={local ? "is-on" : ""} onClick={() => setLocal(true)}>{localizePlace(country, locale, t)}</button>
           <button className={!local ? "is-on" : ""} onClick={() => setLocal(false)}>{t("x.world")}</button>
         </div>
       )}
@@ -70,8 +79,9 @@ export function NewsPanel({ country }: { country: string }) {
           <li key={a.url}>
             <a href={a.url} target="_blank" rel="noreferrer nofollow">
               <b dir="auto">{a.title}</b>
-              <small>{a.domain} · {formatDate(a.date, { day: "numeric", month: "short", timeZone: "UTC" })} · {a.language}</small>
+              <small>{a.domain} · {formatDate(a.date, { day: "numeric", month: "short", timeZone: "UTC" })} · {languageName(a.language, locale)}</small>
             </a>
+            <Translate text={a.title} from={LANGUAGE_CODES[a.language] ?? ""} />
           </li>
         ))}
       </ul>
@@ -85,6 +95,13 @@ export function NewsPanel({ country }: { country: string }) {
 }
 
 type Item = { section: string; text: string; url: string | null };
+
+function sectionName(section: string, t: (key: string) => string) {
+  if (/disaster|accident/i.test(section)) return t("y.s_disasters");
+  if (/health|environment/i.test(section)) return t("y.s_health");
+  if (/science|technology/i.test(section)) return t("y.s_science");
+  return section;
+}
 
 export function ChroniclePanel({ date }: { date: string }) {
   const { t, formatDate } = useI18n();
@@ -101,11 +118,12 @@ export function ChroniclePanel({ date }: { date: string }) {
       {loading && <p className="ov-muted">{t("common.loading")}</p>}
       {error && <p className="ov-error">{t("app.someFailed")}</p>}
       {data && !data.items.length && <p className="ov-muted">{t("app.noEvents")}</p>}
-      <ul className="ov-news" lang="en" dir="ltr">
+      <ul className="ov-news">
         {data?.items.map((i, n) => (
           <li key={n}>
-            <p>{i.text}</p>
-            <small>{i.section}{i.url && <> · <a href={i.url} target="_blank" rel="noreferrer nofollow">{t("common.source")} ↗</a></>}</small>
+            <p lang="en" dir="ltr">{i.text}</p>
+            <Translate text={i.text} />
+            <small>{sectionName(i.section, t)}{i.url && <> · <a href={i.url} target="_blank" rel="noreferrer nofollow">{t("common.source")} ↗</a></>}</small>
           </li>
         ))}
       </ul>

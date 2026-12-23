@@ -3,8 +3,10 @@
 import { MapContainer, TileLayer, Marker, Popup, ImageOverlay, ZoomControl, useMapEvents, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { formatTemp, tempColor, tempRGB, type Grid } from "@/lib/weather";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { colorAt, field, formatValue } from "@/lib/layers";
+import type { Grid } from "@/lib/weather";
+import type { Label } from "@/app/api/places/route";
 
 export type MapOverlay = { id: string; url: string; attribution: string; opacity: number; maxNativeZoom?: number };
 export type MapEvent = {
@@ -13,7 +15,7 @@ export type MapEvent = {
 };
 export type View = { lats: number[]; lons: number[] };
 
-const GLYPH: Record<string, string> = { fire: "🔥", volcano: "🌋", storm: "🌀", flood: "🌊", ice: "❄️", quake: "", other: "•", blast: "💥", drought: "🏜️", tsunami: "🌊" };
+const GLYPH: Record<string, string> = { fire: "🔥", volcano: "🌋", storm: "🌀", flood: "🌊", ice: "❄️", quake: "", other: "•", blast: "💥", drought: "🏜️", tsunami: "🌊", dust: "🌫️", landslide: "⛰️", water: "🧪", manmade: "🏭" };
 
 function eventIcon(e: MapEvent) {
   return L.divIcon({
@@ -24,17 +26,21 @@ function eventIcon(e: MapEvent) {
   });
 }
 
+/** The same place on the copy of the world that is on screen. */
+const nearLon = (lon: number, center: number) => lon + 360 * Math.round((center - lon) / 360);
+const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
 const mercY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
 const invMercY = (y: number) => ((2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180) / Math.PI;
 
-/** Sample points for the temperature field: evenly spaced on screen. */
+/** Sample points for the colour field: evenly spaced on screen, on whichever copy of the world is shown. */
 function viewOf(map: L.Map): View {
   const b = map.getBounds().pad(0.08);
   const south = Math.max(-80, b.getSouth());
   const north = Math.min(80, b.getNorth());
   let west = b.getWest();
   let east = b.getEast();
-  if (east - west > 340) { west = -170; east = 170; }
+  if (east - west > 350) { const c = map.getCenter().lng; west = c - 175; east = c + 175; }
   const tall = map.getSize().y > map.getSize().x;
   const rows = tall ? 7 : 5;
   const cols = tall ? 5 : 8;
@@ -53,6 +59,7 @@ function paint(grid: Grid): string {
   canvas.height = H;
   const ctx = canvas.getContext("2d");
   if (!ctx) return "";
+  const stops = field(grid.layer).stops;
   const img = ctx.createImageData(W, H);
   const rows = grid.lats.length, cols = grid.lons.length;
   for (let y = 0; y < H; y++) {
@@ -68,7 +75,7 @@ function paint(grid: Grid): string {
         if (v !== null && v !== undefined) { sum += v * w; weight += w; }
       }
       if (!weight) continue;
-      const [red, green, blue] = tempRGB(sum / weight);
+      const [red, green, blue] = colorAt(stops, sum / weight);
       img.data.set([red, green, blue, 255], (y * W + x) * 4);
     }
   }
@@ -76,8 +83,9 @@ function paint(grid: Grid): string {
   return canvas.toDataURL();
 }
 
-function TemperatureField({ grid }: { grid: Grid }) {
+function ValueField({ grid }: { grid: Grid }) {
   const url = useMemo(() => paint(grid), [grid]);
+  const def = field(grid.layer);
   const bounds: L.LatLngBoundsExpression = [
     [grid.lats[0], grid.lons[0]],
     [grid.lats[grid.lats.length - 1], grid.lons[grid.lons.length - 1]],
@@ -91,11 +99,11 @@ function TemperatureField({ grid }: { grid: Grid }) {
           if (v === null || v === undefined) return null;
           return (
             <Marker
-              key={`${r}-${c}-${v}`}
+              key={`${grid.layer}-${r}-${c}-${v}`}
               position={[lat, lon]}
               interactive={false}
               zIndexOffset={-500}
-              icon={L.divIcon({ className: "", iconSize: [34, 18], iconAnchor: [17, 9], html: `<div class="ov-temp" style="border-color:${tempColor(v)}">${formatTemp(v)}</div>` })}
+              icon={L.divIcon({ className: "", iconSize: [38, 18], iconAnchor: [19, 9], html: `<div class="ov-temp" style="border-color:rgb(${colorAt(def.stops, v).join(",")})">${formatValue(def, v)}</div>` })}
             />
           );
         }),
@@ -104,14 +112,87 @@ function TemperatureField({ grid }: { grid: Grid }) {
   );
 }
 
-function Watcher({ lat, lon, flyKey, onPick, onView }: { lat: number; lon: number; flyKey: number; onPick: (lat: number, lon: number) => void; onView: (v: View) => void }) {
+/**
+ * Country borders without the English names printed on the tiles: only the orange border
+ * pixels of the EOX overlay are kept. Names are drawn separately in the visitor's language.
+ */
+function Borders() {
+  const map = useMap();
+  useEffect(() => {
+    const Layer = L.GridLayer.extend({
+      createTile(coords: L.Coords, done: L.DoneCallback) {
+        const tile = document.createElement("canvas");
+        tile.width = tile.height = 256;
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          const ctx = tile.getContext("2d");
+          if (ctx) {
+            ctx.drawImage(img, 0, 0);
+            const data = ctx.getImageData(0, 0, 256, 256);
+            for (let i = 0; i < data.data.length; i += 4) {
+              const [r, g, b] = [data.data[i], data.data[i + 1], data.data[i + 2]];
+              if (!(r > 120 && r - b > 45 && r > g && g > b)) data.data[i + 3] = 0;
+            }
+            ctx.putImageData(data, 0, 0);
+          }
+          done(undefined, tile);
+        };
+        img.onerror = () => done(new Error("tile"), tile);
+        const n = 2 ** coords.z;
+        img.src = `https://tiles.maps.eox.at/wmts/1.0.0/overlay_bright_3857/default/g/${coords.z}/${coords.y}/${((coords.x % n) + n) % n}.png`;
+        return tile;
+      },
+    }) as unknown as new (o: L.GridLayerOptions) => L.GridLayer;
+    const layer = new Layer({ zIndex: 300, maxNativeZoom: 14, attribution: "&copy; OpenStreetMap contributors, EOX" });
+    layer.addTo(map);
+    return () => { layer.remove(); };
+  }, [map]);
+  return null;
+}
+
+/** Country and city names, thinned out so that they never overlap. */
+function Names({ labels, moved }: { labels: Label[]; moved: number }) {
+  const map = useMap();
+  const shown = useMemo(() => {
+    void moved;
+    const zoom = map.getZoom();
+    const bounds = map.getBounds().pad(0.05);
+    const center = map.getCenter().lng;
+    const taken: [number, number, number, number][] = [];
+    const out: { label: Label; lon: number }[] = [];
+    for (const label of labels) {
+      if (label.type === "city" && zoom < 4) continue;
+      const lon = nearLon(label.lon, center);
+      if (!bounds.contains([label.lat, lon])) continue;
+      const p = map.latLngToContainerPoint([label.lat, lon]);
+      const w = Math.min(150, label.name.length * 8 + 12);
+      const box: [number, number, number, number] = [p.x - w / 2, p.y - 9, p.x + w / 2, p.y + 9];
+      if (taken.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+      taken.push(box);
+      out.push({ label, lon });
+      if (out.length >= 45) break;
+    }
+    return out;
+  }, [labels, map, moved]);
+  return (
+    <>
+      {shown.map(({ label, lon }) => (
+        <Marker key={`${label.type}-${label.name}-${lon}`} position={[label.lat, lon]} interactive={false} zIndexOffset={-800}
+          icon={L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="ov-name is-${label.type}">${escapeHtml(label.name)}</div>` })} />
+      ))}
+    </>
+  );
+}
+
+function Watcher({ lat, lon, flyKey, onPick, onView, onMove }: { lat: number; lon: number; flyKey: number; onPick: (lat: number, lon: number) => void; onView: (v: View) => void; onMove: () => void }) {
   const map = useMap();
   useMapEvents({
     click(e) { const p = e.latlng.wrap(); onPick(p.lat, p.lng); },
-    moveend() { onView(viewOf(map)); },
+    moveend() { onView(viewOf(map)); onMove(); },
   });
   const seen = useRef(0);
-  useEffect(() => { onView(viewOf(map)); }, [map, onView]);
+  useEffect(() => { onView(viewOf(map)); onMove(); }, [map, onView, onMove]);
   useEffect(() => {
     if (flyKey === seen.current) return;
     seen.current = flyKey;
@@ -125,22 +206,33 @@ function Watcher({ lat, lon, flyKey, onPick, onView }: { lat: number; lon: numbe
   return null;
 }
 
+export type Shown = MapEvent & { heading: string; info: string };
+
 export default function MapView({
-  lat, lon, flyKey, pointLabel, onPick, onView, overlays, basemap, labels, grid, events, sourceLabel,
+  lat, lon, flyKey, pointLabel, onPick, onView, overlays, basemap, labels, grid, events, words, onSave, onShare,
 }: {
   lat: number; lon: number; flyKey: number; pointLabel: string;
   onPick: (lat: number, lon: number) => void;
   onView: (v: View) => void;
-  overlays: MapOverlay[]; basemap: "osm" | "sat"; labels: boolean;
-  grid: Grid | null; events: MapEvent[]; sourceLabel: string;
+  overlays: MapOverlay[]; basemap: "osm" | "sat"; labels: Label[] | null;
+  grid: Grid | null; events: Shown[];
+  words: { source: string; save: string; share: string };
+  onSave: (e: Shown) => void; onShare: (e: Shown) => void;
 }) {
   const view = useCallback((v: View) => onView(v), [onView]);
+  const [moved, setMoved] = useState(0);
+  const [center, setCenter] = useState(lon);
+  const mapRef = useRef<L.Map | null>(null);
+  const onMove = useCallback(() => {
+    setMoved((v) => v + 1);
+    if (mapRef.current) setCenter(mapRef.current.getCenter().lng);
+  }, []);
   const pin = useMemo(
     () => L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="ov-pin"><span>${pointLabel}</span><i></i></div>` }),
     [pointLabel],
   );
   return (
-    <MapContainer center={[lat, lon]} zoom={5} minZoom={2} worldCopyJump zoomControl={false} className="ov-map">
+    <MapContainer ref={mapRef} center={[lat, lon]} zoom={5} minZoom={2} worldCopyJump maxBounds={[[-85, -100000], [85, 100000]]} maxBoundsViscosity={1} zoomControl={false} className="ov-map">
       <ZoomControl position="bottomright" />
       {basemap === "sat" ? (
         <TileLayer attribution='<a href="https://cloudless.eox.at">Sentinel-2 cloudless</a> by EOX (modified Copernicus Sentinel data 2016), CC BY 4.0' url="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg" maxNativeZoom={14} />
@@ -150,24 +242,27 @@ export default function MapView({
       {overlays.map((o) => (
         <TileLayer key={o.url} url={o.url} attribution={o.attribution} opacity={o.opacity} maxNativeZoom={o.maxNativeZoom} zIndex={200} />
       ))}
-      {grid && <TemperatureField grid={grid} />}
-      {labels && basemap === "sat" && (
-        <TileLayer attribution="&copy; OpenStreetMap contributors, EOX" url="https://tiles.maps.eox.at/wmts/1.0.0/overlay_bright_3857/default/g/{z}/{y}/{x}.png" maxNativeZoom={14} zIndex={300} />
-      )}
+      {grid && <ValueField grid={grid} />}
+      {basemap === "sat" && <Borders />}
+      {labels && basemap === "sat" && <Names labels={labels} moved={moved} />}
       {events.map((e) => (
-        <Marker key={e.id} position={[e.lat, e.lon]} icon={eventIcon(e)}>
+        <Marker key={e.id} position={[e.lat, nearLon(e.lon, center)]} icon={eventIcon(e)}>
           <Popup>
-            <div style={{ fontSize: 12, maxWidth: 220 }}>
-              <strong>{e.title}</strong>
-              {e.detail ? <><br />{e.detail}</> : null}
+            <div style={{ fontSize: 12, maxWidth: 220 }} dir="auto">
+              <strong>{e.heading}</strong>
+              {e.info ? <><br />{e.info}</> : null}
               {e.date ? <><br />{e.date}</> : null}
-              {e.url ? <><br /><a href={e.url} target="_blank" rel="noreferrer">{sourceLabel} ↗</a></> : null}
+              {e.url ? <><br /><a href={e.url} target="_blank" rel="noreferrer">{words.source} ↗</a></> : null}
+              <div className="ov-pop">
+                <button onClick={() => onSave(e)}>⭐ {words.save}</button>
+                <button onClick={() => onShare(e)}>↗ {words.share}</button>
+              </div>
             </div>
           </Popup>
         </Marker>
       ))}
-      <Marker position={[lat, lon]} icon={pin} interactive={false} zIndexOffset={1000} />
-      <Watcher lat={lat} lon={lon} flyKey={flyKey} onPick={onPick} onView={view} />
+      <Marker position={[lat, nearLon(lon, center)]} icon={pin} interactive={false} zIndexOffset={1000} />
+      <Watcher lat={lat} lon={lon} flyKey={flyKey} onPick={onPick} onView={view} onMove={onMove} />
     </MapContainer>
   );
 }

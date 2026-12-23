@@ -5,7 +5,9 @@ import { BarChart, Bar, Cell, LineChart, Line, XAxis, YAxis, Tooltip, Responsive
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { eventColor, quakeColor } from "@/lib/phenomena";
 import { formatTemp, tempColor, todayISO, weatherKind, type PointWeather } from "@/lib/weather";
-import type { MapEvent } from "./MapView";
+import type { Shown } from "./MapView";
+import { colorAt, field, type LayerId } from "@/lib/layers";
+import { toCSV, downloadFile } from "@/lib/journal";
 
 export function WeatherPanel({ weather, loading, error, place, date }: { weather: PointWeather | null; loading: boolean; error: string | null; place: string; date: string }) {
   const { t, formatDate } = useI18n();
@@ -56,32 +58,23 @@ export function WeatherPanel({ weather, loading, error, place, date }: { weather
   );
 }
 
-function downloadCSV(events: MapEvent[]) {
-  // A leading quote stops spreadsheet programs from running a title as a formula.
-  const cell = (v: unknown) => `"${String(v ?? "").replace(/^([=+@\t\r])/, "'$1").replace(/"/g, '""')}"`;
-  const rows = [["date", "type", "title", "detail", "lat", "lon", "source"], ...events.map((e) => [e.date, e.kind, e.title, e.detail, e.lat, e.lon, e.url])];
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\n")], { type: "text/csv" }));
-  link.download = `orvanta-events-${todayISO()}.csv`;
-  link.click();
-  URL.revokeObjectURL(link.href);
+const KIND_KEY: Record<string, string> = { blast: "x.blast", drought: "x.drought", tsunami: "x.tsunami", dust: "y.dust", landslide: "y.landslide", water: "y.water", manmade: "y.manmade" };
+const kindKey = (kind: string) => KIND_KEY[kind] ?? `app.${kind}`;
+
+function downloadCSV(events: Shown[]) {
+  const rows = [["date", "type", "title", "detail", "lat", "lon", "source"], ...events.map((e) => [e.date, e.kind, e.heading, e.info, e.lat, e.lon, e.url])];
+  downloadFile(`orvanta-events-${todayISO()}.csv`, toCSV(rows), "text/csv");
 }
 
-export function EventsPanel({ events, loading, failed, live, period, onSelect }: {
-  events: MapEvent[]; loading: boolean; failed: boolean; live: boolean; period: string; onSelect: (e: MapEvent) => void;
+export function EventsPanel({ events, loading, failed, live, period, onSelect, onShare }: {
+  events: Shown[]; loading: boolean; failed: boolean; live: boolean; period: string; onSelect: (e: Shown) => void; onShare: () => void;
 }) {
   const { t } = useI18n();
   const [filter, setFilter] = useState("all");
-  const [copied, setCopied] = useState(false);
+  const [search, setSearch] = useState("");
   const kinds = Array.from(new Set(events.map((e) => e.kind)));
-  const shown = events.filter((e) => filter === "all" || e.kind === filter).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  const share = async () => {
-    const url = window.location.href;
-    try {
-      if (navigator.share) await navigator.share({ title: "ORVANTA", url });
-      else { await navigator.clipboard.writeText(url); setCopied(true); }
-    } catch { /* the visitor closed the share sheet */ }
-  };
+  const needle = search.trim().toLowerCase();
+  const shown = events.filter((e) => (filter === "all" || e.kind === filter) && (!needle || `${e.heading} ${e.title}`.toLowerCase().includes(needle))).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   return (
     <>
       <p className="ov-muted">{live ? t("app.happeningNow") : t("app.eventsFor", { period })} · {shown.length}</p>
@@ -91,17 +84,18 @@ export function EventsPanel({ events, loading, failed, live, period, onSelect }:
         <div className="ov-chips">
           <button className={filter === "all" ? "is-on" : ""} onClick={() => setFilter("all")}>∑ {events.length}</button>
           {kinds.map((k) => (
-            <button key={k} className={filter === k ? "is-on" : ""} onClick={() => setFilter(k)}>{t(["blast", "drought", "tsunami"].includes(k) ? `x.${k}` : `app.${k}`)} {events.filter((e) => e.kind === k).length}</button>
+            <button key={k} className={filter === k ? "is-on" : ""} onClick={() => setFilter(k)}>{t(kindKey(k))} {events.filter((e) => e.kind === k).length}</button>
           ))}
         </div>
       )}
+      <input className="ov-date" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("y.filter")} aria-label={t("y.filter")} />
       {!loading && !shown.length && <p className="ov-muted">{t("app.noEvents")}</p>}
       <ul className="ov-list">
         {shown.slice(0, 80).map((e) => (
           <li key={e.id}>
             <button onClick={() => onSelect(e)}>
               <i style={{ background: e.color }} />
-              <span><b>{e.title}</b><small>{[e.detail, e.date].filter(Boolean).join(" · ")}</small></span>
+              <span><b dir="auto">{e.heading}</b><small>{[e.info, e.date].filter(Boolean).join(" · ")}</small></span>
             </button>
           </li>
         ))}
@@ -109,7 +103,7 @@ export function EventsPanel({ events, loading, failed, live, period, onSelect }:
       {!live && <p className="ov-source">{t("app.coverage")}</p>}
       {shown.length > 0 && (
         <div className="ov-chips">
-          <button onClick={share}>{copied ? t("x.copied") : t("x.share")}</button>
+          <button onClick={onShare}>↗ {t("x.share")}</button>
           <button onClick={() => downloadCSV(shown)}>{t("x.csv")}</button>
         </div>
       )}
@@ -219,32 +213,33 @@ export function HistoryPanel({ lat, lon, place, month, onYear }: { lat: number; 
               <BarChart data={global} margin={{ top: 6, right: 6, left: -24, bottom: 0 }} onClick={pick}>
                 <XAxis dataKey="year" tick={{ fontSize: 10 }} interval="preserveStartEnd" />
                 <YAxis tick={{ fontSize: 10 }} />
-                <Tooltip formatter={(v) => [`${Number(v) > 0 ? "+" : ""}${Number(v).toFixed(2)} °C`, `vs ${baseline}`]} />
+                <Tooltip formatter={(v) => [`${Number(v) > 0 ? "+" : ""}${Number(v).toFixed(2)} °C`, `vs ${baseline.replace(" mean", "")}`]} />
                 <Bar dataKey="anomaly" isAnimationActive={false}>
                   {global.map((d) => <Cell key={d.year} fill={d.anomaly >= 0 ? "#d94f2a" : "#2c8fd6"} />)}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="ov-source">NOAA NCEI / NASA GISTEMP · °C vs {baseline}</p>
+          <p className="ov-source">NOAA NCEI / NASA GISTEMP · °C vs {baseline.replace(" mean", "")}</p>
         </>
       )}
     </>
   );
 }
 
-export function LegendPanel() {
+export function LegendPanel({ layer }: { layer: LayerId }) {
   const { t } = useI18n();
+  const def = field(layer);
   const rows: [string, string][] = [
     [eventColor("wildfires"), t("app.fire")], [eventColor("volcanoes"), t("app.volcano")], [eventColor("severeStorms"), t("app.storm")],
-    [eventColor("floods"), t("app.flood")], [eventColor("tsunami"), t("x.tsunami")], [eventColor("drought"), t("x.drought")], [eventColor("blast"), t("x.blast")], [eventColor("seaLakeIce"), t("app.ice")],
+    [eventColor("floods"), t("app.flood")], [eventColor("tsunami"), t("x.tsunami")], [eventColor("drought"), t("x.drought")], [eventColor("blast"), t("x.blast")], [eventColor("dustHaze"), t("y.dust")], [eventColor("landslides"), t("y.landslide")], [eventColor("waterColor"), t("y.water")], [eventColor("manmade"), t("y.manmade")], [eventColor("seaLakeIce"), t("app.ice")],
     [quakeColor(4), `${t("app.quake")} M < 5`], [quakeColor(5), "M 5–6"], [quakeColor(6), "M 6–7"], [quakeColor(7), "M 7+"],
   ];
   return (
     <>
-      <h3>{t("app.temperature")} °C</h3>
-      <div className="ov-scale" style={{ background: `linear-gradient(90deg, ${[-30, -15, -2, 5, 12, 20, 28, 38].map(tempColor).join(",")})` }} />
-      <div className="ov-scale-labels" dir="ltr"><span>-30</span><span>-15</span><span>0</span><span>+15</span><span>+38</span></div>
+      <h3>{def.icon} {t(`y.f_${def.id}`)} · {def.unit}</h3>
+      <div className="ov-scale" dir="ltr" style={{ background: `linear-gradient(90deg, ${def.stops.map(([v]) => `rgb(${colorAt(def.stops, v).join(",")})`).join(",")})` }} />
+      <div className="ov-scale-labels" dir="ltr">{def.stops.filter((_, i) => i % 2 === 0).map(([v]) => <span key={v}>{v}</span>)}</div>
       <p className="ov-source">{t("app.approxTemp")}</p>
       <ul className="ov-legend">
         {rows.map(([color, label]) => <li key={label}><i style={{ background: color }} />{label}</li>)}

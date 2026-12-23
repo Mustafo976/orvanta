@@ -26,6 +26,8 @@ export default async function DataAttributionPage() {
               ["NOAA NCEI Climate at a Glance / NASA GISTEMP", "https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/"],
               ["USGS Earthquake Catalog", "https://earthquake.usgs.gov/"],
               ["NASA EONET", "https://eonet.gsfc.nasa.gov/"],
+              ["Wikidata (CC0): country and city names on the map", "https://www.wikidata.org/"],
+              ["Wikipedia (CC BY-SA 4.0): places near a point", "https://www.wikipedia.org/"],
               ["GDACS (UN OCHA, UNOSAT, European Commission): disaster alerts", "https://www.gdacs.org/About/termofuse.aspx"],
               ["GDELT Project: news headlines and links", "https://www.gdeltproject.org/"],
               ["Wikipedia, Portal: Current events (CC BY-SA 4.0)", "https://en.wikipedia.org/wiki/Portal:Current_events"],

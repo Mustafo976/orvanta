@@ -3,6 +3,8 @@
 //   last ~80 days    → Open-Meteo forecast archive
 //   1940 → then      → ERA5 reanalysis (Open-Meteo archive)
 //   1850 → 1939      → NOAA 20th Century Reanalysis (monthly)
+import { field, type LayerId } from "./layers";
+
 export type Source = "live" | "era5" | "20cr";
 
 export function isoDate(d: Date) {
@@ -102,27 +104,38 @@ export async function fetchPointWeather(lat: number, lon: number, date: string, 
   };
 }
 
-export type Grid = { lats: number[]; lons: number[]; values: (number | null)[][]; source: Source };
+export type Grid = { lats: number[]; lons: number[]; values: (number | null)[][]; source: Source; layer: LayerId };
 
-export async function fetchGrid(lats: number[], lons: number[], date: string, signal?: AbortSignal): Promise<Grid> {
+/** Can this map layer be shown for this day? Old reconstructions only know temperature. */
+export function layerAvailable(layer: LayerId, date: string) {
+  const def = field(layer);
+  if (date === todayISO()) return true;
+  if (sourceFor(date) === "20cr") return layer === "temp";
+  if (!def.day) return false;
+  return def.api !== "marine" || daysAgo(date) <= 80;
+}
+
+export async function fetchGrid(lats: number[], lons: number[], date: string, layer: LayerId, signal?: AbortSignal): Promise<Grid> {
   const source = sourceFor(date);
+  const def = field(layer);
   const wrapped = lons.map((l) => ((((l + 180) % 360) + 360) % 360) - 180);
   if (source === "20cr") {
     const data = await json(`/api/reanalysis?mode=grid&year=${Number(date.slice(0, 4))}&month=${Number(date.slice(5, 7))}&lats=${lats.map((v) => v.toFixed(2)).join(",")}&lons=${wrapped.map((v) => v.toFixed(2)).join(",")}`, signal);
-    return { lats, lons, values: data.values, source };
+    return { lats, lons, values: data.values, source, layer };
   }
   const la: string[] = [];
   const lo: string[] = [];
   lats.forEach((a) => wrapped.forEach((o) => { la.push(a.toFixed(2)); lo.push(o.toFixed(2)); }));
   const at = `latitude=${la.join(",")}&longitude=${lo.join(",")}`;
   const live = date === todayISO();
-  const url = live
-    ? `${FORECAST}?${at}&current=temperature_2m`
-    : `${source === "live" ? FORECAST : ARCHIVE}?${at}&start_date=${date}&end_date=${date}&daily=temperature_2m_mean&timezone=auto`;
+  const host = def.api === "air" ? "https://air-quality-api.open-meteo.com/v1/air-quality"
+    : def.api === "marine" ? "https://marine-api.open-meteo.com/v1/marine"
+    : live || source === "live" ? FORECAST : ARCHIVE;
+  const url = live ? `${host}?${at}&current=${def.now}` : `${host}?${at}&start_date=${date}&end_date=${date}&daily=${def.day}&timezone=auto`;
   const data = await json(url, signal);
   const list = Array.isArray(data) ? data : [data];
-  const flat: (number | null)[] = list.map((p) => (live ? p.current?.temperature_2m : p.daily?.temperature_2m_mean?.[0]) ?? null);
-  return { lats, lons, values: lats.map((_, r) => flat.slice(r * lons.length, (r + 1) * lons.length)), source };
+  const flat: (number | null)[] = list.map((p) => (live ? p.current?.[def.now] : p.daily?.[def.day!]?.[0]) ?? null);
+  return { lats, lons, values: lats.map((_, r) => flat.slice(r * lons.length, (r + 1) * lons.length)), source, layer };
 }
 
 const STOPS: [number, [number, number, number]][] = [

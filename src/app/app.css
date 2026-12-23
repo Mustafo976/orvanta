@@ -236,3 +236,32 @@
 
 /* long translated headings must fit a phone */
 @media (max-width: 640px) { .ov-shell h1 { font-size: 27px !important; overflow-wrap: break-word; } }
+
+/* research tools */
+.ov-name { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none; color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000; font-size: 11px; font-weight: 600; }
+.ov-name.is-country { font-size: 12px; font-weight: 800; letter-spacing: 0.02em; }
+.ov-pop { display: flex; gap: 6px; margin-top: 6px; }
+.ov-pop button { border: 1px solid var(--ov-line); border-radius: 8px; background: #fff; color: var(--ov-ink); padding: 5px 9px; font-size: 12px; cursor: pointer; }
+.ov-layer-tag { position: absolute; z-index: 560; left: 8px; bottom: calc(var(--ov-time) + var(--ov-tabs) + 30px); border: 1px solid var(--ov-line); border-radius: 99px; background: #fff; color: var(--ov-ink); padding: 6px 11px; font-size: 12px; font-weight: 700; }
+.ov-chips button:disabled { opacity: 0.4; cursor: default; }
+.ov-range { display: flex; gap: 6px; margin: 6px 0; }
+.ov-range input, .ov-form input, .ov-form textarea { flex: 1; min-width: 0; width: 100%; border: 1px solid var(--ov-line); border-radius: 10px; padding: 8px 10px; font-size: 16px; background: #fff; color: var(--ov-ink); font-family: inherit; }
+.ov-range button, .ov-form button { border: 0; border-radius: 10px; background: var(--ov-green); color: #fff; padding: 9px 14px; font-weight: 700; cursor: pointer; }
+.ov-form { display: flex; flex-direction: column; gap: 6px; }
+.ov-chart-tall { height: 210px; }
+.ov-grid a { display: flex; align-items: center; justify-content: center; min-height: 46px; border: 1px solid var(--ov-line); border-radius: 12px; font-size: 13px; font-weight: 600; color: var(--ov-ink); }
+.ov-quote { background: #f6f9f7; border-radius: 10px; padding: 9px 11px; font-size: 13px; word-break: break-word; }
+.ov-translate { margin: 3px 0; border: 0; background: none; color: var(--ov-green); font-size: 11.5px; font-weight: 700; padding: 3px 0; cursor: pointer; }
+.ov-translated { margin: 4px 0; font-size: 13px; color: var(--ov-green); }
+.ov-report { white-space: pre-wrap; word-break: break-word; font-size: 12px; line-height: 1.6; font-family: inherit; }
+/* five side buttons on the left of the time bar need a tighter column on short phones */
+@media (max-height: 740px) { .ov-side button { width: 36px !important; height: 36px !important; margin-bottom: 4px !important; } }
+@media print {
+  body > *:not(.ov-modal), .ov-noprint, .ov-modal-shade, .ov-modal-head { display: none !important; }
+  .ov-modal, .ov-modal-card, .ov-modal-body { position: static !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; width: auto !important; }
+}
+.ov-share { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ov-share a, .ov-share button { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 4px; border: 1px solid var(--ov-line); border-radius: 12px; background: #fff; color: var(--ov-ink); font-size: 13px; font-weight: 600; text-align: center; cursor: pointer; }
+
+/* numbers with a sign keep their order in right-to-left languages */
+.ov-temp, .ov-pin span, .ov-now strong, .ov-bigtemp strong, .ov-days b, .ov-days .ov-muted { direction: ltr; unicode-bidi: isolate; }

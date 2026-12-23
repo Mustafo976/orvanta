@@ -5,14 +5,20 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Map as MapIcon, CloudSun, Flame, History, Menu, Layers, Palette, Search, LocateFixed, X,
-  Newspaper, Waves, BookOpen, BarChart3, Calendar, FileText, ScrollText, AlertTriangle, Settings, ChevronLeft, ChevronRight, Cookie,
+  Newspaper, Waves, BookOpen, Microscope, FlaskConical, Star, BarChart3, Calendar, FileText, ScrollText, AlertTriangle, Settings, ChevronLeft, ChevronRight, Cookie,
 } from "lucide-react";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { Modal } from "@/components/ui/Modal";
 import { eventColor, quakeColor } from "@/lib/phenomena";
-import { fetchGrid, fetchPointWeather, formatTemp, sourceFor, tempColor, todayISO, weatherKind, type Grid, type PointWeather } from "@/lib/weather";
+import { FIELDS, field, type LayerId } from "@/lib/layers";
+import { localizeDetail, localizeTitle } from "@/lib/localize";
+import type { Finding } from "@/lib/journal";
+import type { Label } from "@/app/api/places/route";
+import { fetchGrid, fetchPointWeather, formatTemp, layerAvailable, sourceFor, tempColor, todayISO, weatherKind, type Grid, type PointWeather } from "@/lib/weather";
 import type { Disaster } from "@/app/api/disasters/route";
-import type { MapEvent, MapOverlay, View } from "./MapView";
+import type { MapEvent, MapOverlay, Shown, View } from "./MapView";
+import { JournalPanel, LabPanel, StationPanel } from "./station";
+import { ShareSheet, type ShareData } from "./share";
 import { EventsPanel, HistoryPanel, LegendPanel, WeatherPanel } from "./panels";
 import { ChroniclePanel, NewsPanel, OceanPanel } from "./more-panels";
 import { ResearchPanel, useResearch, type ResearchPanelId } from "./research";
@@ -21,8 +27,8 @@ const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => 
 
 const FIRST_YEAR = 1850;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-type PanelId = "weather" | "events" | "history" | "menu" | "layers" | "legend" | "news" | "ocean" | "chronicle" | ResearchPanelId;
-type LayerState = { temp: boolean; events: boolean; quakes: boolean; sat: boolean; ndvi: boolean; labels: boolean };
+type PanelId = "weather" | "events" | "history" | "menu" | "layers" | "legend" | "news" | "ocean" | "chronicle" | "station" | "lab" | "journal" | "share" | ResearchPanelId;
+type LayerState = { events: boolean; quakes: boolean; sat: boolean; ndvi: boolean; labels: boolean };
 type Place = { name: string; lat: number; lon: number };
 
 const param = (name: string) => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get(name));
@@ -40,6 +46,8 @@ function kindOf(categoryId: string) {
   if (categoryId === "severeStorms") return "storm";
   if (categoryId === "floods") return "flood";
   if (categoryId === "seaLakeIce" || categoryId === "snow") return "ice";
+  const same: Record<string, string> = { drought: "drought", dustHaze: "dust", landslides: "landslide", waterColor: "water", manmade: "manmade", earthquakes: "quake" };
+  if (same[categoryId]) return same[categoryId];
   return "other";
 }
 
@@ -53,7 +61,7 @@ async function getJSON(url: string, signal: AbortSignal) {
 }
 
 /** Real events for the chosen moment: live feeds for today, archives otherwise. */
-async function loadEvents(date: string, signal: AbortSignal) {
+async function loadEvents(date: string, signal: AbortSignal, onPart: (events: MapEvent[]) => void) {
   const live = date === todayISO();
   const year = Number(date.slice(0, 4));
   const monthStart = `${date.slice(0, 7)}-01`;
@@ -93,9 +101,8 @@ async function loadEvents(date: string, signal: AbortSignal) {
     ...e, color: eventColor(DISASTER_CATEGORY[e.kind]), size: e.kind === "blast" ? 18 : 22, pulse: live && e.detail.startsWith("Red"),
   }))));
 
-  const settled = await Promise.allSettled(jobs);
+  const settled = await Promise.allSettled(jobs.map((job) => job.then((part) => { if (!signal.aborted) onPart(part); })));
   return {
-    events: settled.flatMap((s) => (s.status === "fulfilled" ? s.value : [])),
     failed: settled.some((s) => s.status === "rejected"),
   };
 }
@@ -120,7 +127,10 @@ function Workspace({ userId }: { userId: string | null }) {
   const [panel, setPanel] = useState<PanelId | null>(null);
   const [fromMenu, setFromMenu] = useState(false);
   const [basemap, setBasemap] = useState<"sat" | "osm">("sat");
-  const [layers, setLayers] = useState<LayerState>({ temp: true, events: true, quakes: true, sat: false, ndvi: false, labels: true });
+  const [layer, setLayer] = useState<LayerId | null>("temp");
+  const [labels, setLabels] = useState<Label[] | null>(null);
+  const [shareData, setShareData] = useState<ShareData | null>(null);
+  const [layers, setLayers] = useState<LayerState>({ events: true, quakes: true, sat: false, ndvi: false, labels: true });
   const [toast, setToast] = useState<string | null>(null);
 
   const [weather, setWeather] = useState<PointWeather | null>(null);
@@ -216,29 +226,35 @@ function Workspace({ userId }: { userId: string | null }) {
   }, [lat, lon, date, tick]);
 
   useEffect(() => {
-    if (!layers.temp || !view) return;
+    if (!layer || !view || !layerAvailable(layer, date)) return;
     const controller = new AbortController();
     const id = setTimeout(async () => {
       setGridBusy(true);
       try {
-        const next = await fetchGrid(view.lats, view.lons, date, controller.signal);
+        const next = await fetchGrid(view.lats, view.lons, date, layer, controller.signal);
         if (!controller.signal.aborted) setGrid(next);
       } catch {
-        if (!controller.signal.aborted) setGrid(null);
+        if (!controller.signal.aborted) { setGrid(null); notify(t("y.layerFailed")); }
       }
       if (!controller.signal.aborted) setGridBusy(false);
     }, 600);
     return () => { clearTimeout(id); controller.abort(); };
-  }, [view, date, layers.temp, tick]);
+  }, [view, date, layer, tick, notify, t]);
+
+  useEffect(() => {
+    if (!layers.labels) return;
+    const controller = new AbortController();
+    getJSON(`/api/places?lang=${locale}`, controller.signal).then((d) => setLabels(d.labels)).catch(() => {});
+    return () => controller.abort();
+  }, [locale, layers.labels]);
 
   useEffect(() => {
     const controller = new AbortController();
     void (async () => {
       setEventsLoading(true);
       setEvents([]);
-      const next = await loadEvents(date, controller.signal);
+      const next = await loadEvents(date, controller.signal, (part) => setEvents((old) => [...old, ...part]));
       if (controller.signal.aborted) return;
-      setEvents(next.events);
       setEventsFailed(next.failed);
       setEventsLoading(false);
     })();
@@ -325,10 +341,29 @@ function Workspace({ userId }: { userId: string | null }) {
     return out;
   }, [date, layers.sat, layers.ndvi]);
 
-  const shownEvents = useMemo(() => events.filter((e) => (e.kind === "quake" ? layers.quakes : layers.events)), [events, layers.events, layers.quakes]);
+  const shownEvents = useMemo<Shown[]>(() => events
+    .filter((e) => (e.kind === "quake" ? layers.quakes : layers.events))
+    .map((e) => ({ ...e, heading: localizeTitle(e, locale, t), info: localizeDetail(e.detail, locale, t) })), [events, layers.events, layers.quakes, locale, t]);
 
   const open = (id: PanelId, viaMenu = false) => { setFromMenu(viaMenu); setPanel(id); setResults(null); };
   const close = useCallback(() => setPanel(null), []);
+
+  const link = (la: number, lo: number, day: string) =>
+    `${window.location.origin}/?lat=${la.toFixed(4)}&lon=${lo.toFixed(4)}${day && day !== todayISO() ? `&date=${day}` : ""}`;
+  const share = (data: ShareData) => { setShareData(data); setFromMenu(false); setPanel("share"); };
+  const sharePoint = () => share({
+    text: [placeName || coords, weather?.temp == null ? "" : `${formatTemp(weather.temp)}C`, live ? "" : date].filter(Boolean).join(" · "),
+    url: link(lat, lon, date),
+  });
+  const shareEvent = (e: Shown) => share({ text: [e.heading, e.info, e.date].filter(Boolean).join(" · "), url: link(e.lat, e.lon, e.date?.length === 10 ? e.date : date) });
+  const shareFinding = (f: Finding) => share({ text: [f.name, f.place === f.name ? "" : f.place, f.temp === null ? "" : `${f.temp} °C`, f.date, f.note].filter(Boolean).join(" · ").slice(0, 600), url: link(f.lat, f.lon, f.date) });
+  const saveEvent = (e: Shown) => { goTo(e.lat, e.lon, e.heading); open("journal"); };
+  const draft = {
+    lat, lon, date, place: placeName || coords, temp: weather?.temp ?? null,
+    events: shownEvents
+      .filter((e) => Math.abs(e.lat - lat) < 4.5 && Math.abs(((e.lon - lon + 540) % 360) - 180) < 4.5 / Math.max(0.2, Math.cos((lat * Math.PI) / 180)))
+      .slice(0, 30).map((e) => [e.date, e.heading, e.info].filter(Boolean).join(" · ")),
+  };
 
   const dateLabel = live ? t("app.now") : formatDate(date, { year: "numeric", month: sourceFor(date) === "20cr" ? "long" : "short", day: sourceFor(date) === "20cr" ? undefined : "numeric", timeZone: "UTC" });
   const periodLabel = year < 1900 ? String(year) : formatDate(date, { year: "numeric", month: "long", timeZone: "UTC" });
@@ -351,7 +386,7 @@ function Workspace({ userId }: { userId: string | null }) {
   ];
   const titles: Record<PanelId, string> = {
     weather: t("app.weather"), events: t("app.events"), history: t("app.history"), menu: t("app.menu"), layers: t("app.layers"), legend: t("app.legend"),
-    news: t("x.news"), ocean: t("x.ocean"), chronicle: t("x.chronicle"),
+    news: t("x.news"), ocean: t("x.ocean"), chronicle: t("x.chronicle"), station: t("y.station"), lab: t("y.lab"), journal: t("y.journal"), share: t("x.share"),
     summary: t("workspace.summary"), monthly: t("workspace.monthlyForestChange"), report: t("workspace.monthlyReport"),
     audit: t("workspace.auditLog"), error: t("workspace.errorReport"), settings: t("workspace.settings"),
   };
@@ -370,8 +405,9 @@ function Workspace({ userId }: { userId: string | null }) {
     <div className="ov-workspace">
       <MapView
         lat={lat} lon={lon} flyKey={flyKey} pointLabel={weatherLoading ? "…" : `${formatTemp(weather?.temp)}C`}
-        onPick={onPick} onView={setView} overlays={overlays} basemap={basemap} labels={layers.labels}
-        grid={layers.temp ? grid : null} events={shownEvents} sourceLabel={t("common.source")}
+        onPick={onPick} onView={setView} overlays={overlays} basemap={basemap} labels={layers.labels ? labels : null}
+        grid={layer && grid?.layer === layer && layerAvailable(layer, date) ? grid : null} events={shownEvents}
+        words={{ source: t("common.source"), save: t("common.save"), share: t("x.share") }} onSave={saveEvent} onShare={shareEvent}
       />
 
       <div className="ov-top">
@@ -404,12 +440,18 @@ function Workspace({ userId }: { userId: string | null }) {
       <div className="ov-side">
         <button onClick={() => open("layers")} aria-label={t("app.layers")} title={t("app.layers")}><Layers size={19} /></button>
         <button onClick={() => open("legend")} aria-label={t("app.legend")} title={t("app.legend")}><Palette size={19} /></button>
+        <button onClick={() => open("station")} aria-label={t("y.station")} title={t("y.station")}><Microscope size={19} /></button>
+        <button onClick={() => open("lab")} aria-label={t("y.lab")} title={t("y.lab")}><FlaskConical size={19} /></button>
+        <button onClick={() => open("journal")} aria-label={t("y.journal")} title={t("y.journal")}><Star size={19} /></button>
         <button onClick={() => open("events")} aria-label={t("app.events")} title={t("app.events")}>
           <Flame size={19} />
           {!eventsLoading && shownEvents.length > 0 && <em>{shownEvents.length}</em>}
         </button>
       </div>
 
+      {layer && layer !== "temp" && (
+        <button className="ov-layer-tag" onClick={() => open("layers")}>{field(layer).icon} {t(`y.f_${layer}`)} · {field(layer).unit}</button>
+      )}
       {(gridBusy || eventsLoading) && <div className="ov-busy" role="status">{t("common.loading")}</div>}
       {toast && <button className="ov-toast" onClick={() => setToast(null)} role="status">{toast}</button>}
 
@@ -448,7 +490,7 @@ function Workspace({ userId }: { userId: string | null }) {
           {panel === "menu" && (
             <>
               <div className="ov-grid">
-                {([["weather", t("app.weather"), CloudSun], ["events", t("app.events"), Flame], ["history", t("app.history"), History], ["news", t("x.news"), Newspaper], ["chronicle", t("x.chronicle"), BookOpen], ["ocean", t("x.ocean"), Waves], ["layers", t("app.layers"), Layers], ["legend", t("app.legend"), Palette]] as const).map(([id, label, Icon]) => (
+                {([["station", t("y.station"), Microscope], ["lab", t("y.lab"), FlaskConical], ["journal", t("y.journal"), Star], ["weather", t("app.weather"), CloudSun], ["events", t("app.events"), Flame], ["history", t("app.history"), History], ["news", t("x.news"), Newspaper], ["chronicle", t("x.chronicle"), BookOpen], ["ocean", t("x.ocean"), Waves], ["layers", t("app.layers"), Layers], ["legend", t("app.legend"), Palette]] as const).map(([id, label, Icon]) => (
                   <button key={id} onClick={() => open(id, true)}><Icon size={20} /><span>{label}</span></button>
                 ))}
               </div>
@@ -471,9 +513,13 @@ function Workspace({ userId }: { userId: string | null }) {
             </>
           )}
           {panel === "weather" && <WeatherPanel weather={weather} loading={weatherLoading} error={weatherError} place={placeName || coords} date={date} />}
-          {panel === "events" && <EventsPanel events={shownEvents} loading={eventsLoading} failed={eventsFailed} live={live} period={periodLabel} onSelect={(e) => { goTo(e.lat, e.lon); close(); }} />}
+          {panel === "events" && <EventsPanel events={shownEvents} loading={eventsLoading} failed={eventsFailed} live={live} period={periodLabel} onSelect={(e) => { goTo(e.lat, e.lon); close(); }} onShare={sharePoint} />}
           {panel === "history" && <HistoryPanel lat={lat} lon={lon} place={placeName || coords} month={Number(date.slice(5, 7))} onYear={(y) => { setDate(withYear(date, y)); close(); }} />}
-          {panel === "legend" && <LegendPanel />}
+          {panel === "legend" && <LegendPanel layer={layer ?? "temp"} />}
+          {panel === "station" && <StationPanel lat={lat} lon={lon} place={placeName || coords} events={shownEvents} onSelect={(la, lo) => { goTo(la, lo); close(); }} onSave={() => open("journal")} onShare={sharePoint} />}
+          {panel === "lab" && <LabPanel lat={lat} lon={lon} place={shortPlace} />}
+          {panel === "journal" && <JournalPanel draft={draft} onOpen={(f) => { setDate(clampDate(f.date)); goTo(f.lat, f.lon, f.place); close(); }} onShare={shareFinding} />}
+          {panel === "share" && shareData && <ShareSheet data={shareData} />}
           {panel === "news" && <NewsPanel country={country} />}
           {panel === "chronicle" && <ChroniclePanel date={date} />}
           {panel === "ocean" && <OceanPanel lat={lat} lon={lon} place={placeName || coords} />}
@@ -483,7 +529,13 @@ function Workspace({ userId }: { userId: string | null }) {
                 <button className={basemap === "sat" ? "is-on" : ""} onClick={() => setBasemap("sat")}>{t("workspace.satellite")}</button>
                 <button className={basemap === "osm" ? "is-on" : ""} onClick={() => setBasemap("osm")}>{t("workspace.map")}</button>
               </div>
-              {toggle("temp", `🌡️ ${t("app.temperature")}`)}
+              <h3>{t("y.colorLayer")}</h3>
+              <div className="ov-chips">
+                <button className={!layer ? "is-on" : ""} onClick={() => setLayer(null)}>—</button>
+                {FIELDS.map((f) => (
+                  <button key={f.id} className={layer === f.id ? "is-on" : ""} disabled={!layerAvailable(f.id, date)} onClick={() => setLayer(f.id)}>{f.icon} {t(`y.f_${f.id}`)}</button>
+                ))}
+              </div>
               {toggle("events", t("app.eventsLayer"))}
               {toggle("quakes", t("app.quakesLayer"))}
               {toggle("labels", t("app.labelsLayer"))}

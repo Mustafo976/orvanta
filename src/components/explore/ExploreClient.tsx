@@ -71,8 +71,8 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
   const [lon, setLon] = useState(() => { if (typeof window==='undefined') return 69.2401; const v=parseFloat(new URLSearchParams(window.location.search).get('lon')||''); return Number.isFinite(v)?v:69.2401; });
   const [startDate, setStartDate] = useState(() => { if (typeof window==='undefined') return "2023-01-01"; return new URLSearchParams(window.location.search).get('start') || "2023-01-01"; });
   const [endDate, setEndDate] = useState(() => { if (typeof window==='undefined') return "2023-12-31"; return new URLSearchParams(window.location.search).get('end') || "2023-12-31"; });
-  const [imageryDate, setImageryDate] = useState(() => { if (typeof window==='undefined') return "2024-06-01"; return new URLSearchParams(window.location.search).get('imagery') || "2024-06-01"; });
-  const [year, setYear] = useState("2024");
+  const [imageryDate, setImageryDate] = useState(() => { if (typeof window==='undefined') return "2025-06-01"; return new URLSearchParams(window.location.search).get('imagery') || "2025-06-01"; });
+  const [year, setYear] = useState("2025");
   const [basemap, setBasemap] = useState<"osm" | "sat">("sat");
   const [activeLayers, setActiveLayers] = useState<string[]>(["truecolor"]);
   const [opacity, setOpacity] = useState<Record<string, number>>({ truecolor:0.95, ndvi:0.75 });
@@ -115,7 +115,8 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
   const [tempError, setTempError] = useState<string | null>(null);
   const [showEventsLayer, setShowEventsLayer] = useState(true);
   const [showQuakesLayer, setShowQuakesLayer] = useState(true);
-  const [showTempLayer, setShowTempLayer] = useState(true);
+  const [showTempLayer, setShowTempLayer] = useState(false);
+  const [showLegend, setShowLegend] = useState(true);
   const [tempLayerDate, setTempLayerDate] = useState("2025-07-01");
 
   const overlays = useMemo(() => {
@@ -274,11 +275,16 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
   }, []);
 
   const useMyLocation = () => {
-    if (!("geolocation" in navigator)) { setWorkspaceMsg(tr("workspace.geoUnsupported")); return; }
+    if (typeof window === "undefined" || !("geolocation" in navigator)) { setWorkspaceMsg(tr("workspace.geoUnsupported")); return; }
+    if (!window.isSecureContext) { setWorkspaceMsg(tr("workspace.locationFailed")); return; }
+    setWorkspaceMsg(tr("common.loading"));
     navigator.geolocation.getCurrentPosition(
-      (pos) => { setLat(+pos.coords.latitude.toFixed(5)); setLon(+pos.coords.longitude.toFixed(5)); setWorkspaceMsg(tr("workspace.locationUpdated")); },
-      () => setWorkspaceMsg(tr("workspace.locationDenied")),
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+      (pos) => { setLat(+pos.coords.latitude.toFixed(5)); setLon(+pos.coords.longitude.toFixed(5)); setWorkspaceMsg(tr("workspace.locationUpdated")); setSearchResults([]); },
+      (err) => {
+        const msg = err.code === 1 ? tr("workspace.locationDenied") : tr("workspace.locationFailed");
+        setWorkspaceMsg(msg);
+      },
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 }
     );
   };
 
@@ -323,7 +329,11 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
 
   const toggleWindow = (id: WindowId) => {
     setActiveMenu(id);
-    setOpenWindows(prev => prev.includes(id) ? prev.filter(x=>x!==id) : [...prev, id]);
+    setOpenWindows(prev => {
+      if (prev.includes(id)) return prev.filter(x=>x!==id);
+      const isSmall = typeof window !== 'undefined' && window.innerWidth < 900;
+      return isSmall ? [id] : [...prev, id];
+    });
   };
 
   const shareUrl = typeof window !== 'undefined'
@@ -472,15 +482,16 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
                     <input type="checkbox" checked={showTempLayer} onChange={e=>setShowTempLayer(e.target.checked)} />
                     <span><Thermometer size={12} style={{verticalAlign:-2, color:'#d94f2a'}}/> {tr('workspace.showTempLayer')}</span>
                   </label>
+                  {showTempLayer && <div style={{fontSize:10, color:'#7a6a57', marginTop:4, lineHeight:1.5}}>{tr('workspace.tempLayerDisclaimer')}</div>}
                   {showTempLayer && (
-                    <input type="month" min="1980-01" max="2026-10" value={tempLayerDate.slice(0,7)} onChange={e=>setTempLayerDate(`${e.target.value}-01`)} style={{...inputStyle, marginTop:6, padding:'6px 8px', fontSize:11}} />
+                    <input type="month" min="1980-01" max="2025-12" value={tempLayerDate.slice(0,7)} onChange={e=>setTempLayerDate(`${e.target.value}-01`)} style={{...inputStyle, marginTop:6, padding:'6px 8px', fontSize:11}} />
                   )}
                   <div style={{fontSize:10, color:'#6f8379', marginTop:6}}>{tr("workspace.date")}: {imageryDate}</div>
                 </div>
               </div>
 
               {/* phenomenon color legend */}
-              <div className="workspace-panel workspace-legend" style={{position:'absolute', right:14, bottom:14, width:'min(226px, calc(100vw - 28px))', background:'rgba(255,255,255,0.96)', border:'1px solid #d3e1da', borderRadius:12, padding:'10px 12px', zIndex:500, boxShadow:'0 8px 24px rgba(20,40,30,0.08)'}}>
+              {showLegend && <div className="workspace-panel workspace-legend" style={{position:'absolute', right:14, bottom:14, width:'min(226px, calc(100vw - 28px))', background:'rgba(255,255,255,0.96)', border:'1px solid #d3e1da', borderRadius:12, padding:'10px 12px', zIndex:500, boxShadow:'0 8px 24px rgba(20,40,30,0.08)'}}>
                 <div style={{fontSize:10, fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase', color:'#6f8379', marginBottom:8}}>{tr('workspace.legendTitle')}</div>
                 <div style={{display:'grid', gap:5, fontSize:11, color:'#344a40'}}>
                   <LegendRow color="#d94f2a" label={tr('workspace.legendWarm')} />
@@ -493,8 +504,10 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
                   <LegendRow color="#d94f2a" label={tr('workspace.legendQuakeHigh')} />
                   <LegendRow color="#9b1c1c" label={tr('workspace.legendQuakeExtreme')} />
                 </div>
-                {showTempLayer && <div style={{marginTop:8, fontSize:10, color:'#6f8379'}}>MERRA-2 · {tempLayerDate.slice(0,7)}</div>}
-              </div>
+                {showTempLayer && <div style={{marginTop:8, fontSize:10, color:'#6f8379', lineHeight:1.5}}>MERRA-2 · {tempLayerDate.slice(0,7)}<br/>{tr('workspace.tempLayerDisclaimer')}</div>}
+                <button onClick={()=>setShowLegend(false)} style={{marginTop:8, fontSize:10, color:'#6f8379', background:'none', border:'none', padding:0, cursor:'pointer', textDecoration:'underline'}}>{tr('common.hide')}</button>
+              </div>}
+              {!showLegend && <button onClick={()=>setShowLegend(true)} className="workspace-panel" style={{position:'absolute', right:14, bottom:14, zIndex:500, background:'rgba(255,255,255,0.96)', border:'1px solid #d3e1da', borderRadius:10, padding:'8px 10px', fontSize:11, color:'#355246', cursor:'pointer'}}>{tr('workspace.legendTitle')}</button>}
 
               {/* selected point card */}
               <div style={{position:'absolute', left:14, bottom:14, background:'rgba(255,255,255,0.96)', border:'1px solid #d3e1da', borderRadius:12, padding:'10px 12px', zIndex:500, minWidth:260, boxShadow:'0 8px 24px rgba(20,40,30,0.08)'}}>
@@ -616,7 +629,7 @@ export default function ExploreClient({ userId, initialResult }: { userId: strin
                       <span style={{fontSize:10, fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase', color:'#6f8379'}}>{tr('workspace.timelineYear')}</span>
                       <strong style={{fontSize:16, color:'#8E6417', fontFamily:'ui-monospace, monospace'}}>{phenomenaYear}</strong>
                     </div>
-                    <input type="range" min={1850} max={CURRENT_YEAR} value={phenomenaYear} onChange={e=>{ const y=Number(e.target.value); setPhenomenaYear(y); if (y>=1980) setTempLayerDate(`${y}-07-01`); }} style={{width:'100%'}} aria-label={tr('workspace.timelineYear')} />
+                    <input type="range" min={1850} max={CURRENT_YEAR} value={phenomenaYear} onChange={e=>{ const y=Number(e.target.value); setPhenomenaYear(y); if (y>=1980 && y<=2025) setTempLayerDate(`${y}-07-01`); }} style={{width:'100%'}} aria-label={tr('workspace.timelineYear')} />
                     <div style={{display:'flex', justifyContent:'space-between', fontSize:10, color:'#7a8a82'}}><span>1850</span><span>{CURRENT_YEAR}</span></div>
                     <div style={{display:'flex', gap:8, flexWrap:'wrap', alignItems:'center', marginTop:8}}>
                       <label style={{fontSize:11, color:'#556b61'}}>{tr('workspace.minMagnitude')}

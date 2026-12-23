@@ -41,10 +41,10 @@ export function LanguageSelector() {
         aria-haspopup="dialog"
         aria-expanded={open}
         style={{
-          display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600,
+          display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600,
           color: light ? "#425466" : "#d6e4f1", background: light ? "#fff" : "transparent",
           border: light ? "1px solid #d7e3ee" : "1px solid rgba(127,212,230,0.18)",
-          padding: "8px 10px", borderRadius: 8, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0,
+          padding: "7px 9px", borderRadius: 8, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0, maxWidth: "min(160px, 42vw)",
         }}
       >
         <Globe size={15} />

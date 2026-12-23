@@ -24,12 +24,12 @@ export function Header({ userEmail }: { userEmail?: string | null }) {
 
   return (
     <header style={{position:'sticky', top:0, zIndex:50, background: isLight ? '#ffffff' : 'rgba(7,17,31,0.96)', backdropFilter:'blur(16px)', borderBottom: isLight ? '1px solid #dbe5ef' : '1px solid rgba(127,212,230,0.12)'}}>
-      <div style={{maxWidth: isWorkspace ? 'none' : 1280, margin: isWorkspace ? undefined : '0 auto', padding: isWorkspace ? '0 12px' : '0 24px', height:64, display:'flex', alignItems:'center', justifyContent:'space-between', gap:8}}>
-        <div style={{display:'flex', alignItems:'center', gap:12, minWidth:0, flex:1}}>
-          <Link href="/" style={{display:'inline-flex', alignItems:'center', gap:12, flexShrink:0, minWidth:0}} aria-label="ORVANTA home">
-            <Image src={isLight ? "/logo-orvanta.svg" : "/logo-orvanta-light.svg"} alt="ORVANTA" width={190} height={44} priority style={{height:32, width:'auto', maxWidth:140, objectFit:'contain'}} />
+      <div style={{maxWidth: isWorkspace ? 'none' : 1280, margin: isWorkspace ? undefined : '0 auto', padding: isWorkspace ? '0 10px' : '0 24px', minHeight:64, display:'flex', alignItems:'center', justifyContent:'space-between', gap:8, paddingTop:8, paddingBottom:8}}>
+        <div style={{display:'flex', alignItems:'center', gap:10, minWidth:0, flex:'1 1 auto'}}>
+          <Link href="/" style={{display:'inline-flex', alignItems:'center', gap:8, flexShrink:1, minWidth:0}} aria-label="ORVANTA home">
+            <Image src={isLight ? "/logo-orvanta.svg" : "/logo-orvanta-light.svg"} alt="ORVANTA" width={190} height={44} priority style={{height:30, width:'auto', maxWidth:'min(140px, 38vw)', objectFit:'contain'}} />
           </Link>
-          {isWorkspace && <div style={{paddingLeft:12, borderLeft:'1px solid #d7e3ee', minWidth:0}} className="hidden md:block"><p style={{fontSize:11, letterSpacing:'0.08em', textTransform:'uppercase', color:'#4b6b57', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', fontWeight:700}}>{t("workspace.headerTitle")}</p></div>}
+          {isWorkspace && <div style={{paddingLeft:10, borderLeft:'1px solid #d7e3ee', minWidth:0}} className="hidden md:block"><p style={{fontSize:11, letterSpacing:'0.08em', textTransform:'uppercase', color:'#4b6b57', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', fontWeight:700}}>{t("workspace.headerTitle")}</p></div>}
         </div>
 
         <nav className="hidden lg:flex" style={{alignItems:'center', gap:24}} aria-label="Primary">
@@ -43,7 +43,7 @@ export function Header({ userEmail }: { userEmail?: string | null }) {
           })}
         </nav>
 
-        <div style={{display:'flex', alignItems:'center', gap:10}}>
+        <div style={{display:'flex', alignItems:'center', gap:8, flexShrink:0}}>
           <LanguageSelector />
           <div className="hidden lg:flex" style={{alignItems:'center', gap:12}}>
             {userEmail ? (

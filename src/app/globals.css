@@ -168,9 +168,9 @@ select.field-input option { background: #0f1e32; color: #eef3f8; }
 /* Workspace responsive layout */
 .workspace-grid{display:grid;grid-template-columns:minmax(220px,250px) minmax(0,1fr);height:100%;min-height:0}
 @media (max-width: 900px){
-  .workspace-grid{grid-template-columns:1fr;grid-template-rows:auto minmax(56vh,1fr);}
-  .workspace-sidebar{max-height:40vh;border-right:none !important;border-bottom:1px solid #dbe5df;}
-  .workspace-panel{position:static !important;width:auto !important;max-width:none !important;margin:10px;max-height:none !important;}
+  .workspace-grid{grid-template-columns:1fr;grid-template-rows:auto minmax(58vh,1fr);}
+  .workspace-sidebar{max-height:34vh;border-right:none !important;border-bottom:1px solid #dbe5df;}
+  .workspace-panel{max-width:calc(100vw - 20px) !important;}
 }
 @media (max-width: 640px){
   .workspace-grid{grid-template-rows:auto minmax(52vh,1fr);}
@@ -184,4 +184,10 @@ select.field-input option { background: #0f1e32; color: #eef3f8; }
 @media (max-width: 520px) {
   .workspace-legend { right: 10px !important; bottom: 10px !important; width: min(180px, calc(50vw - 16px)) !important; }
   .workspace-selected-card { width: min(180px, calc(50vw - 16px)) !important; }
+}
+
+/* mobile menu horizontal */
+@media (max-width: 900px) {
+  .workspace-menu-list{display:flex; gap:6px; overflow-x:auto; padding-bottom:4px;}
+  .workspace-menu-list button{white-space:nowrap; flex:0 0 auto;}
 }

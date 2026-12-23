@@ -35,6 +35,7 @@ export const PHENOMENA_EXTRA: Record<Locale, Record<string, string>> = {
     "workspace.eventsLimitNote": "Up to {count} real records shown with source links.",
     "workspace.dataUnavailable": "Data source unavailable — no values are estimated.",
     "workspace.tempBaseline": "°C vs 1951–1980 mean",
+    "workspace.tempLayerDisclaimer": "Monthly NASA MERRA-2 air-temperature layer (model-assimilated). Colors show regional warm/cool patterns, not a local weather station reading.",
     "workspace.copyForInstagram": "Copy for Instagram",
   },
   zh: {
@@ -71,6 +72,7 @@ export const PHENOMENA_EXTRA: Record<Locale, Record<string, string>> = {
     "workspace.eventsLimitNote": "最多显示 {count} 条真实记录并附来源链接。",
     "workspace.dataUnavailable": "数据源不可用——不会估算任何数值。",
     "workspace.tempBaseline": "°C，相对 1951–1980 年均值",
+    "workspace.tempLayerDisclaimer": "NASA MERRA-2 月度气温图层（模型同化）。颜色表示区域冷暖模式，不代表本地气象站实测读数。",
     "workspace.copyForInstagram": "复制以用于 Instagram",
   },
   ru: {
@@ -107,6 +109,7 @@ export const PHENOMENA_EXTRA: Record<Locale, Record<string, string>> = {
     "workspace.eventsLimitNote": "Показано до {count} реальных записей со ссылками на источники.",
     "workspace.dataUnavailable": "Источник данных недоступен — значения не вычисляются.",
     "workspace.tempBaseline": "°C относительно среднего 1951–1980",
+    "workspace.tempLayerDisclaimer": "Месячный слой температуры воздуха NASA MERRA-2 (модельная ассимиляция). Цвета показывают тёплые/холодные зоны региона, а не показание местной метеостанции.",
     "workspace.copyForInstagram": "Скопировать для Instagram",
   },
   uz: {
@@ -143,6 +146,7 @@ export const PHENOMENA_EXTRA: Record<Locale, Record<string, string>> = {
     "workspace.eventsLimitNote": "Manba havolalari bilan ko‘pi bilan {count} ta haqiqiy yozuv ko‘rsatiladi.",
     "workspace.dataUnavailable": "Ma’lumot manbasi mavjud emas — qiymatlar taxmin qilinmaydi.",
     "workspace.tempBaseline": "°C, 1951–1980 o‘rtachasiga nisbatan",
+    "workspace.tempLayerDisclaimer": "NASA MERRA-2 oylik havo harorati qatlami (model-assimilyatsiya). Ranglar mintaqadagi issiq/sovuq naqshlarni ko‘rsatadi, mahalliy ob-havo stansiyasi ko‘rsatkichi emas.",
     "workspace.copyForInstagram": "Instagram uchun nusxalash",
   },
   vi: {
@@ -179,6 +183,7 @@ export const PHENOMENA_EXTRA: Record<Locale, Record<string, string>> = {
     "workspace.eventsLimitNote": "Hiển thị tối đa {count} bản ghi thực kèm liên kết nguồn.",
     "workspace.dataUnavailable": "Không truy cập được nguồn dữ liệu — không ước tính giá trị.",
     "workspace.tempBaseline": "°C so với trung bình 1951–1980",
+    "workspace.tempLayerDisclaimer": "Lớp nhiệt độ không khí tháng của NASA MERRA-2 (đồng hóa mô hình). Màu thể hiện mẫu ấm/lạnh theo vùng, không phải số đo trạm thời tiết địa phương.",
     "workspace.copyForInstagram": "Sao chép cho Instagram",
   },
   es: {
@@ -215,6 +220,7 @@ export const PHENOMENA_EXTRA: Record<Locale, Record<string, string>> = {
     "workspace.eventsLimitNote": "Hasta {count} registros reales con enlaces a la fuente.",
     "workspace.dataUnavailable": "Fuente de datos no disponible: no se estiman valores.",
     "workspace.tempBaseline": "°C respecto a la media de 1951–1980",
+    "workspace.tempLayerDisclaimer": "Capa mensual de temperatura del aire NASA MERRA-2 (asimilación de modelo). Los colores muestran patrones regionales cálidos/fríos, no una lectura de estación local.",
     "workspace.copyForInstagram": "Copiar para Instagram",
   },
   ar: {
@@ -251,6 +257,7 @@ export const PHENOMENA_EXTRA: Record<Locale, Record<string, string>> = {
     "workspace.eventsLimitNote": "حتى {count} سجلًا حقيقيًا مع روابط المصدر.",
     "workspace.dataUnavailable": "مصدر البيانات غير متاح — لا تُقدَّر أي قيم.",
     "workspace.tempBaseline": "°C مقارنة بمتوسط 1951–1980",
+    "workspace.tempLayerDisclaimer": "طبقة حرارة الهواء الشهرية من NASA MERRA-2 (دمج نمذجي). الألوان تُظهر أنماط الدفء/البرودة الإقليمية وليست قراءة محطة طقس محلية.",
     "workspace.copyForInstagram": "نسخ لـ Instagram",
   },
   fr: {
@@ -287,6 +294,7 @@ export const PHENOMENA_EXTRA: Record<Locale, Record<string, string>> = {
     "workspace.eventsLimitNote": "Jusqu’à {count} relevés réels avec liens vers les sources.",
     "workspace.dataUnavailable": "Source indisponible — aucune valeur n’est estimée.",
     "workspace.tempBaseline": "°C par rapport à la moyenne 1951–1980",
+    "workspace.tempLayerDisclaimer": "Couche mensuelle de température de l’air NASA MERRA-2 (assimilation de modèle). Les couleurs montrent des motifs chauds/froids régionaux, pas la mesure d’une station locale.",
     "workspace.copyForInstagram": "Copier pour Instagram",
   },
   pt: {
@@ -323,6 +331,7 @@ export const PHENOMENA_EXTRA: Record<Locale, Record<string, string>> = {
     "workspace.eventsLimitNote": "Até {count} registros reais com links para a fonte.",
     "workspace.dataUnavailable": "Fonte indisponível — nenhum valor é estimado.",
     "workspace.tempBaseline": "°C em relação à média de 1951–1980",
+    "workspace.tempLayerDisclaimer": "Camada mensal de temperatura do ar NASA MERRA-2 (assimilação por modelo). As cores mostram padrões regionais quentes/frios, não a leitura de uma estação local.",
     "workspace.copyForInstagram": "Copiar para o Instagram",
   },
   hi: {
@@ -359,6 +368,7 @@ export const PHENOMENA_EXTRA: Record<Locale, Record<string, string>> = {
     "workspace.eventsLimitNote": "स्रोत लिंक सहित अधिकतम {count} वास्तविक अभिलेख।",
     "workspace.dataUnavailable": "डेटा स्रोत उपलब्ध नहीं — कोई मान अनुमानित नहीं।",
     "workspace.tempBaseline": "°C, 1951–1980 औसत के सापेक्ष",
+    "workspace.tempLayerDisclaimer": "NASA MERRA-2 मासिक वायु-तापमान परत (मॉडल-असिमिलेटेड)। रंग क्षेत्रीय गर्म/ठंडे पैटर्न दिखाते हैं, स्थानीय मौसम स्टेशन का माप नहीं।",
     "workspace.copyForInstagram": "Instagram के लिए कॉपी करें",
   },
 };

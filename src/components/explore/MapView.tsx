@@ -160,7 +160,7 @@ function Borders() {
         return tile;
       },
     }) as unknown as new (o: L.GridLayerOptions) => L.GridLayer;
-    const layer = new Layer({ zIndex: 300, maxNativeZoom: 14, attribution: "&copy; OpenStreetMap contributors, EOX" });
+    const layer = new Layer({ zIndex: 300, maxNativeZoom: 14, attribution: '<a href="https://maps.eox.at">Overlay bright</a>: data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, rendering &copy; <a href="https://eox.at">EOX</a> and <a href="https://github.com/mapserver/basemaps">MapServer</a>' });
     layer.addTo(map);
     return () => { layer.remove(); };
   }, [map]);
@@ -254,7 +254,7 @@ export default function MapView({
       <ZoomControl position="bottomright" />
       <Credit />
       {basemap === "sat" ? (
-        <TileLayer attribution='<a href="https://cloudless.eox.at">EOxCloudless 2016</a> by EOX (contains modified Copernicus Sentinel data 2016), CC BY 4.0' url="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg" maxNativeZoom={14} />
+        <TileLayer attribution='<a href="https://cloudless.eox.at">EOxCloudless 2016</a> by EOX (contains modified Copernicus Sentinel data 2016), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>' url="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg" maxNativeZoom={14} />
       ) : (
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
       )}

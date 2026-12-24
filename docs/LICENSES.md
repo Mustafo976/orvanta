@@ -34,9 +34,11 @@ Checked 24 December 2026. This is an engineering check of the providers' publish
 | Emergency numbers | https://www.gov.uk/foreign-travel-advice , https://digital-strategy.ec.europa.eu/en/policies/112 | OGL v3.0 / EU CC BY 4.0 | allowed | credited | static list | numbers re-checked 24 December 2026 |
 
 ## Software
-`public/third-party-licenses.txt` holds the licence texts of npm packages (MIT, Apache-2.0, BSD, ISC, 0BSD, CC-BY-4.0;
-sharp's libvips is LGPL-3.0 and runs on the server). `postcss-unwrap-layers` is this project's own local helper
-(marked private), not a third-party package. `npm audit`: see the release notes of the deployed version.
+413 installed packages scanned on 24 December 2026: MIT 337, ISC 26, Apache-2.0 22, BSD 10, MIT-0 4, MPL-2.0 3
+(axe-core and lightningcss: build and lint tools), BlueOak-1.0.0 3, 0BSD 2, CC-BY-4.0 1 (caniuse-lite data),
+CC0-1.0 1, LGPL-3.0 parts of sharp (server-side image library, unmodified), one combined MIT/ISC/BSD package and
+this project's own private helper `postcss-unwrap-layers`. No strong-copyleft package ships to the browser.
+`public/third-party-licenses.txt` holds the licence texts of the runtime packages. `npm audit`: 0 vulnerabilities.
 
 ## Hosting
 - Vercel Hobby (https://vercel.com/legal/terms): personal, non-commercial use; users must be at least 16.

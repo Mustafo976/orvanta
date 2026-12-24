@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { NEWS_ENABLED } from "@/lib/config";
 
 import { wikipediaDay } from "@/lib/wikiday";
 
@@ -8,6 +9,7 @@ export const runtime = "nodejs";
 const WANTED = /disaster|accident|health|environment|science|technology/i;
 
 export async function GET(req: NextRequest) {
+  if (!NEWS_ENABLED) return NextResponse.json({ error: "Switched off." }, { status: 404 });
   const date = new URL(req.url).searchParams.get("date") || "";
   const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(date);
   if (!m || Number(m[1]) < 2000 || Number(m[2]) < 1 || Number(m[2]) > 12) return NextResponse.json({ error: "Available from 2000." }, { status: 400 });

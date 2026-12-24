@@ -37,7 +37,7 @@ import { JournalPanel, LabPanel, StationPanel } from "./station";
 import { ShareSheet, type ShareData } from "./share";
 import { EventsPanel, HistoryPanel, LegendPanel, WeatherPanel } from "./panels";
 import { ChroniclePanel, NewsPanel, OceanPanel } from "./more-panels";
-import { ACCOUNTS_ENABLED } from "@/lib/config";
+import { ACCOUNTS_ENABLED, NEWS_ENABLED } from "@/lib/config";
 import { ResearchPanel, useResearch, type ResearchPanelId } from "./research";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="ov-map" /> });
@@ -514,7 +514,7 @@ function Workspace({ userId }: { userId: string | null }) {
     { id: null, label: t("app.map"), icon: MapIcon },
     { id: "weather", label: t("app.weather"), icon: CloudSun },
     { id: "events", label: t("app.events"), icon: Flame },
-    { id: "news", label: t("x.news"), icon: Newspaper },
+    ...(NEWS_ENABLED ? [{ id: "news" as const, label: t("x.news"), icon: Newspaper }] : []),
     { id: "history", label: t("app.history"), icon: History },
     { id: "menu", label: t("app.menu"), icon: Menu },
   ];
@@ -648,7 +648,7 @@ function Workspace({ userId }: { userId: string | null }) {
           {panel === "menu" && (
             <>
               <div className="ov-grid">
-                {([["forecast", t("o.title"), CloudAlert], ["safety", t("h.safety"), Siren], ["today", t("h.myDay"), Sunrise], ["center", t("r.center"), Compass], ["compare", t("h.compare"), Scale], ["passport", t("r.passport"), IdCard], ["document", t("r.document"), FileText], ["station", t("y.station"), Microscope], ["lab", t("y.lab"), FlaskConical], ["journal", t("y.journal"), Star], ["weather", t("app.weather"), CloudSun], ["events", t("app.events"), Flame], ["history", t("app.history"), History], ["news", t("x.news"), Newspaper], ["chronicle", t("x.chronicle"), BookOpen], ["ocean", t("x.ocean"), Waves], ["layers", t("app.layers"), Layers], ["legend", t("app.legend"), Palette]] as const).map(([id, label, Icon]) => (
+                {([["forecast", t("o.title"), CloudAlert], ["safety", t("h.safety"), Siren], ["today", t("h.myDay"), Sunrise], ["center", t("r.center"), Compass], ["compare", t("h.compare"), Scale], ["passport", t("r.passport"), IdCard], ["document", t("r.document"), FileText], ["station", t("y.station"), Microscope], ["lab", t("y.lab"), FlaskConical], ["journal", t("y.journal"), Star], ["weather", t("app.weather"), CloudSun], ["events", t("app.events"), Flame], ["history", t("app.history"), History], ["news", t("x.news"), Newspaper], ["chronicle", t("x.chronicle"), BookOpen], ["ocean", t("x.ocean"), Waves], ["layers", t("app.layers"), Layers], ["legend", t("app.legend"), Palette]] as const).filter(([id]) => NEWS_ENABLED || (id !== "news" && id !== "chronicle")).map(([id, label, Icon]) => (
                   <button key={id} onClick={() => open(id, true)}><Icon size={20} /><span>{label}</span></button>
                 ))}
               </div>

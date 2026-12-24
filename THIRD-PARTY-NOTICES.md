@@ -123,7 +123,7 @@ Data, maps and services. Generated from src/lib/sources.ts; terms read on 24 Dec
 - Credit: NASA/JPL-Caltech CNEOS
 
 ## GDELT Project
-- Use: News headlines and links
+- Use: News headlines and links (switched off; no requests are made)
 - Terms: Free use with citation and link; articles belong to publishers
 - Source: https://www.gdeltproject.org/about.html
 - Credit: GDELT Project

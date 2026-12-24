@@ -114,6 +114,7 @@ RLS is enabled on every table. Personal tables allow users to read, insert, upda
 
 | Variable | Effect |
 | --- | --- |
+| `NEXT_PUBLIC_NEWS` | `on` restores news headlines and the day chronicle. Off pending legal advice on news aggregation. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Private mailbox shown on the Contact page. Also required before NASA/JPL (asteroids, meteors) is called. |
 | `NEXT_PUBLIC_ACCOUNTS=on` | Turns sign-in and account pages back on. Before that: a responsible adult operator, custom SMTP in Supabase, self-service account deletion, updated privacy and terms. |
 | `PHOTON_URL` | Another Photon server for place names, if the public one is not enough. |

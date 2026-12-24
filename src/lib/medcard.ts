@@ -12,6 +12,17 @@ export const watchCard = (f: () => void) => { listeners.add(f); return () => { l
 export function parseCard(text: string): MedCard {
   try { return { ...EMPTY_CARD, ...JSON.parse(text || "{}") }; } catch { return EMPTY_CARD; }
 }
+// Health data is written only after the person has agreed; removing the card withdraws the agreement.
+const CONSENT = "orvanta-medcard-consent-v1";
+export const readConsent = () => { try { return localStorage.getItem(CONSENT) ?? ""; } catch { return ""; } };
+export function writeConsent(agreed: boolean) {
+  try {
+    if (agreed) localStorage.setItem(CONSENT, new Date().toISOString().slice(0, 10));
+    else localStorage.removeItem(CONSENT);
+  } catch { return; }
+  listeners.forEach((f) => f());
+}
+
 export function writeCard(card: MedCard) {
   try {
     if (Object.values(card).some(Boolean)) localStorage.setItem(STORE, JSON.stringify(card));

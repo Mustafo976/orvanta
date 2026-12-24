@@ -406,5 +406,7 @@
 .ov-aqi.is-4 { border-color: #c62828; background: #fdeeec; }
 .ov-aqi.is-5, .ov-aqi.is-6 { border-color: #7b1f6a; background: #f8e9f5; }
 .ov-field { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; font-size: 12px; color: var(--ov-mute); }
+.ov-check { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0 4px; font-size: 13px; line-height: 1.45; color: var(--ov-ink); }
+.ov-check input { flex: none; width: 24px; height: 24px; accent-color: var(--ov-green); }
 .ov-field input, .ov-field select { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--ov-line); border-radius: 10px; background: #fff; color: var(--ov-ink); font-size: 16px; }
 .ov-big.is-ok { background: #1f6b45; border-color: #1f6b45; color: #fff; }

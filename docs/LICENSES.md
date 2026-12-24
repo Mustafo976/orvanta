@@ -19,7 +19,7 @@ Checked 24 December 2026. This is an engineering check of the providers' publish
 | Overpass, overpass.private.coffee | https://private.coffee | ODbL data | any project, including commercial | OSM credit | terms of 10 April 2026 | complies |
 | Wikipedia | https://en.wikipedia.org/wiki/Wikipedia:Reusing_Wikipedia_content | CC BY-SA 4.0 | allowed, share alike | link to the article | identifying User-Agent | complies |
 | Wikidata | https://www.wikidata.org/wiki/Wikidata:Licensing | CC0 | allowed | not required | query limit 60 s | complies |
-| GDELT | https://www.gdeltproject.org/about.html | free use with citation | allowed; article text stays with publishers (only headlines and links shown) | cite and link GDELT | cached | complies |
+| GDELT (switched off, no requests are made) | https://www.gdeltproject.org/about.html | free use with citation | allowed; article text stays with publishers (only headlines and links shown) | cite and link GDELT | cached | not used; news feature disabled |
 | USGS earthquakes | 17 U.S.C. §105: https://www.govinfo.gov/content/pkg/USCODE-2023-title17/html/USCODE-2023-title17-chap1-sec105.htm | US government work | no US copyright; rights outside the US can differ | "U.S. Geological Survey" | cached | statute read; the USGS policy page refused automated access and was **not** read |
 | NASA EONET | https://eonet.gsfc.nasa.gov | general NASA data policy; **no EONET-specific licence text** | linked third-party sources keep their own terms | source links kept | cached | used for titles, coordinates and links only |
 | GDACS | https://www.gdacs.org (Copyright link) and https://commission.europa.eu/legal-notice_en | CC BY 4.0 | allowed with credit | credited | indicative only, stated | complies |

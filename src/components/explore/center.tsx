@@ -1,5 +1,7 @@
 "use client";
 
+import { NEWS_ENABLED } from "@/lib/config";
+
 import { LineChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, BarChart, Bar } from "recharts";
 import { BookOpen, Compass, FileText, FlaskConical, IdCard, Layers, Microscope, Ruler, Scale, Siren, Star, Sunrise } from "lucide-react";
 import { useI18n } from "@/components/i18n/LocaleProvider";
@@ -31,7 +33,7 @@ const TOOLS: { id: Tool; key: string; icon: typeof Compass; tone: string }[] = [
   { id: "layers", key: "r.collections", icon: Layers, tone: "#8a6b4a" },
   { id: "ruler", key: "r.ruler", icon: Ruler, tone: "#c8961c" },
   { id: "journal", key: "y.journal", icon: Star, tone: "#c2410c" },
-  { id: "chronicle", key: "x.chronicle", icon: BookOpen, tone: "#2b9c95" },
+  ...(NEWS_ENABLED ? [{ id: "chronicle" as const, key: "x.chronicle", icon: BookOpen, tone: "#2b9c95" }] : []),
 ];
 
 const magnitude = (e: Shown) => Number(/M (\d+(\.\d+)?)/.exec(e.info)?.[1] ?? 0);

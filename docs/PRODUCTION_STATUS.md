@@ -1,6 +1,8 @@
 # ORVANTA — Production Status
 
-## Current: 1.7.0 (24 December 2026)
+## Current: 1.8.0 (24 December 2026)
+- News headlines and the day chronicle are switched off (`NEXT_PUBLIC_NEWS`), pending legal advice.
+- The medical card asks for agreement before anything about health is stored.
 - Live: <https://orvanta-blush.vercel.app>. Guest access only; registration disabled in Supabase.
 - Per-request script nonces (CSP), API rate limit at the edge, first-aid text hidden pending qualified review.
 - Contact mailbox configured; it has not been confirmed as monitored. No operator has been appointed.

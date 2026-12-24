@@ -23,7 +23,7 @@ export const SOURCES: Source[] = [
   { name: "NSIDC Sea Ice Index", use: "Arctic sea ice", url: "https://nsidc.org/data/g02135", licence: "Open data with citation", credit: "Fetterer, F., K. Knowles, W. N. Meier, M. Savoie, A. K. Windnagel. Sea Ice Index, Version 4 [G02135]. National Snow and Ice Data Center. https://doi.org/10.7265/a98x-0f50" },
   { name: "NOAA SWPC", use: "Solar flares, aurora, geomagnetic index", url: "https://www.swpc.noaa.gov/", licence: "US government data", credit: "NOAA Space Weather Prediction Center" },
   { name: "NASA/JPL CNEOS", use: "Asteroids and meteors (server only, one request at a time, cached)", url: "https://ssd-api.jpl.nasa.gov/doc/", licence: "JPL API terms", credit: "NASA/JPL-Caltech CNEOS" },
-  { name: "GDELT Project", use: "News headlines and links", url: "https://www.gdeltproject.org/about.html", licence: "Free use with citation and link; articles belong to publishers", credit: "GDELT Project" },
+  { name: "GDELT Project", use: "News headlines and links (switched off; no requests are made)", url: "https://www.gdeltproject.org/about.html", licence: "Free use with citation and link; articles belong to publishers", credit: "GDELT Project" },
   { name: "Wikipedia", use: "Current events, places around a point", url: "https://en.wikipedia.org/wiki/Wikipedia:Reusing_Wikipedia_content", licence: "CC BY-SA 4.0", credit: "Wikipedia contributors" },
   { name: "Wikidata", use: "Country and city names", url: "https://www.wikidata.org/wiki/Wikidata:Licensing", licence: "CC0", credit: "Wikidata" },
   { name: "Tectonic plate boundaries", use: "Map layer", url: "https://github.com/fraxen/tectonicplates", licence: "ODC-By 1.0", credit: "Hugo Ahlenius (Nordpil) after P. Bird (2003)" },

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { NEWS_ENABLED } from "@/lib/config";
 import { matchesNews, newsUrl, parseNews, NEWS_TOPICS, type Article, type NewsTopic } from "@/lib/news";
 import { wikipediaDay } from "@/lib/wikiday";
 
@@ -18,6 +19,7 @@ async function fromWikipedia(topic: NewsTopic, place: string): Promise<Article[]
 }
 
 export async function GET(req: NextRequest) {
+  if (!NEWS_ENABLED) return NextResponse.json({ error: "Switched off." }, { status: 404 });
   const q = new URL(req.url).searchParams;
   const topic = q.get("topic") as NewsTopic;
   if (!Object.hasOwn(NEWS_TOPICS, topic)) return NextResponse.json({ error: "Unknown topic." }, { status: 400 });

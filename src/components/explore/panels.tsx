@@ -67,8 +67,8 @@ function downloadCSV(events: Shown[]) {
   downloadFile(`orvanta-events-${todayISO()}.csv`, toCSV(rows), "text/csv");
 }
 
-export function EventsPanel({ events, loading, failed, live, period, from, onSelect, onShare }: {
-  events: Shown[]; loading: boolean; failed: boolean; live: boolean; period: string; from: { lat: number; lon: number }; onSelect: (e: Shown) => void; onShare: () => void;
+export function EventsPanel({ events, loading, failed, savedAt, onRetry, live, period, from, onSelect, onShare }: {
+  events: Shown[]; loading: boolean; failed: boolean; savedAt: number; onRetry: () => void; live: boolean; period: string; from: { lat: number; lon: number }; onSelect: (e: Shown) => void; onShare: () => void;
 }) {
   const [order, setOrder] = useState<"new" | "near" | "big">("new");
   const { t } = useI18n();
@@ -85,6 +85,8 @@ export function EventsPanel({ events, loading, failed, live, period, from, onSel
       <p className="ov-muted">{live ? t("app.happeningNow") : t("app.eventsFor", { period })} · {shown.length}</p>
       {loading && <p className="ov-muted">{t("common.loading")}</p>}
       {failed && <p className="ov-error">{t("app.someFailed")}</p>}
+      {savedAt > 0 && <p className="ov-muted">💾 {t("s.saved")} <bdi dir="ltr">{new Date(savedAt).toLocaleString()}</bdi></p>}
+      {(failed || savedAt > 0) && !loading && <button className="ov-big" onClick={onRetry}>🔄 {t("s.retry")}</button>}
       {kinds.length > 1 && (
         <div className="ov-chips">
           <button className={filter === "all" ? "is-on" : ""} onClick={() => setFilter("all")}>∑ {events.length}</button>

@@ -127,14 +127,26 @@ async function spareWeather(lat: number, lon: number, date: string, signal?: Abo
 }
 
 export async function fetchPointWeather(lat: number, lon: number, date: string, signal?: AbortSignal): Promise<PointWeather> {
-  try {
-    return await usualWeather(lat, lon, date, signal);
-  } catch (e) {
-    if (signal?.aborted || sourceFor(date) === "20cr") throw e;
-    const spare = await spareWeather(lat, lon, date, signal).catch(() => null);
-    if (spare) return spare;
-    throw e;
-  }
+  const usual = usualWeather(lat, lon, date, signal);
+  if (sourceFor(date) === "20cr") return usual;
+  // The spare source starts when the usual one fails, or has not answered in five seconds.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const spare = new Promise<void>((start) => {
+    timer = setTimeout(start, 5000);
+    usual.catch(() => start());
+  }).then(async () => {
+    const answer = await spareWeather(lat, lon, date, signal);
+    if (!answer) throw new Error("No spare source");
+    return answer;
+  });
+  usual.then(() => clearTimeout(timer), () => {});
+  // Whichever succeeds first wins (Promise.any is missing on older Android).
+  return new Promise<PointWeather>((resolve, reject) => {
+    let failures = 0;
+    const failed = () => { if (++failures === 2) usual.catch(reject); };
+    usual.then(resolve, failed);
+    spare.then(resolve, failed);
+  });
 }
 
 async function usualWeather(lat: number, lon: number, date: string, signal?: AbortSignal): Promise<PointWeather> {

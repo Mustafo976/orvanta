@@ -23,6 +23,7 @@ import { PassportPanel } from "./passport";
 import { DocumentPanel } from "./document";
 import { SafetyPanel } from "./safety";
 import type { HelpMap } from "./rescue";
+import { getData } from "@/lib/http";
 import { ComparePanel, TodayPanel } from "./today";
 import { areaKm2 } from "@/lib/astro";
 import { distanceKm } from "@/lib/journal";
@@ -69,11 +70,9 @@ function kindOf(categoryId: string) {
 
 const DISASTER_CATEGORY: Record<string, string> = { fire: "wildfires", volcano: "volcanoes", storm: "severeStorms", flood: "floods", drought: "drought", tsunami: "tsunami", blast: "blast" };
 
-async function getJSON(url: string, signal: AbortSignal) {
-  const res = await fetch(url, { signal });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || String(res.status));
-  return data;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function getJSON(url: string, signal: AbortSignal): Promise<any> {
+  return (await getData(url, signal)).data;
 }
 
 /** Real events for the chosen moment: live feeds for today, archives otherwise. */
@@ -84,10 +83,18 @@ async function loadEvents(date: string, signal: AbortSignal, onPart: (events: Ma
   const monthEnd = new Date(Date.UTC(year, Number(date.slice(5, 7)), 0)).toISOString().slice(0, 10);
   const end = monthEnd > todayISO() ? todayISO() : monthEnd;
   const jobs: Promise<MapEvent[]>[] = [];
+  let savedAt = 0;
+  // Today's feeds keep one saved copy each, although their addresses change with the date.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const feed = async (url: string): Promise<any> => {
+    const answer = await getData(url, signal, live ? `live:${url.split("?")[0]}` : url);
+    if (answer.savedAt) savedAt = savedAt ? Math.min(savedAt, answer.savedAt) : answer.savedAt;
+    return answer.data;
+  };
 
   if (live || year >= 2000) {
     const url = live ? "/api/events?limit=250&days=45" : `/api/events?limit=250&start=${monthStart}&end=${end}`;
-    jobs.push(getJSON(url, signal).then((d) => d.events.map((e: { id: string; title: string; category: string; categoryId: string; date: string | null; lat: number; lon: number; sourceUrl: string }): MapEvent => ({
+    jobs.push(feed(url).then((d) => d.events.map((e: { id: string; title: string; category: string; categoryId: string; date: string | null; lat: number; lon: number; sourceUrl: string }): MapEvent => ({
       id: e.id, kind: kindOf(e.categoryId), lat: e.lat, lon: e.lon, title: e.title, detail: e.category, date: e.date?.slice(0, 10), url: e.sourceUrl,
       color: eventColor(e.categoryId, e.category), size: 22, pulse: live && kindOf(e.categoryId) !== "other",
     }))));
@@ -96,7 +103,7 @@ async function loadEvents(date: string, signal: AbortSignal, onPart: (events: Ma
     const query = live
       ? `start=${shiftDays(date, -7)}&end=${new Date().toISOString().slice(0, 10)}&minmag=4&limit=200`
       : `start=${monthStart}&end=${end}&minmag=${year < 1950 ? 6 : 5}&limit=200&order=magnitude`;
-    jobs.push(getJSON(`/api/earthquakes?${query}`, signal).then((d) => d.events.map((q: { id: string; mag: number | null; place: string; time: string | null; lat: number; lon: number; url: string }): MapEvent => ({
+    jobs.push(feed(`/api/earthquakes?${query}`).then((d) => d.events.map((q: { id: string; mag: number | null; place: string; time: string | null; lat: number; lon: number; url: string }): MapEvent => ({
       id: `q-${q.id}`, kind: "quake", lat: q.lat, lon: q.lon, title: q.place || "—", detail: `M ${q.mag?.toFixed(1) ?? "—"}`, date: q.time?.slice(0, 10), url: q.url,
       color: quakeColor(q.mag), size: Math.round(Math.min(26, Math.max(10, ((q.mag ?? 4) - 2) * 4))), pulse: live && (q.mag ?? 0) >= 5,
     }))));
@@ -104,7 +111,7 @@ async function loadEvents(date: string, signal: AbortSignal, onPart: (events: Ma
   {
     // Today's map keeps tsunamis of the last two months; an archive month shows the whole year.
     const recent = shiftDays(date, -60);
-    jobs.push(getJSON(`/api/history-events?year=${year}`, signal).then((d) => d.events
+    jobs.push(feed(`/api/history-events?year=${year}`).then((d) => d.events
       // USGS already covers earthquakes from 1900.
       .filter((e: { kind: string; date: string }) => (live ? e.kind === "tsunami" && e.date >= recent : year < 1900 || e.kind !== "quake"))
       .map((e: { id: string; kind: "quake" | "volcano" | "tsunami"; title: string; date: string; lat: number; lon: number; mag: number | null; vei: number | null; deaths: number | null; url: string }): MapEvent => ({
@@ -116,7 +123,7 @@ async function loadEvents(date: string, signal: AbortSignal, onPart: (events: Ma
 
   if (date >= "1988-01-01") {
     const range = `start=${live ? shiftDays(date, -120) : monthStart}&end=${live ? date : end}`;
-    jobs.push(getJSON(`/api/fireballs?${range}`, signal).then((d) => d.events.map((f: Fireball): MapEvent => ({
+    jobs.push(feed(`/api/fireballs?${range}`).then((d) => d.events.map((f: Fireball): MapEvent => ({
       id: f.id, kind: "meteor", lat: f.lat, lon: f.lon, title: "", date: f.date, url: "https://cneos.jpl.nasa.gov/fireballs/",
       detail: f.energy === null ? "" : `${f.energy} kt`, color: eventColor("meteor"), size: 20,
       facts: ([["time", f.time], ["energy", f.energy === null ? "" : `${f.energy} kt TNT`], ["altitude", f.altitude === null ? "" : `${f.altitude} km`], ["speed", f.speed === null ? "" : `${f.speed} km/s`]] as [string, string][]).filter(([, v]) => v),
@@ -124,13 +131,14 @@ async function loadEvents(date: string, signal: AbortSignal, onPart: (events: Ma
   }
 
   const from = live ? shiftDays(date, -14) : monthStart;
-  jobs.push(getJSON(`/api/disasters?start=${from}&end=${live ? date : end}${live ? "&live=1" : ""}`, signal).then((d) => d.events.map((e: Disaster): MapEvent => ({
+  jobs.push(feed(`/api/disasters?start=${from}&end=${live ? date : end}${live ? "&live=1" : ""}`).then((d) => d.events.map((e: Disaster): MapEvent => ({
     ...e, color: eventColor(DISASTER_CATEGORY[e.kind]), size: e.kind === "blast" ? 18 : 22, pulse: live && e.detail.startsWith("Red"),
   }))));
 
   const settled = await Promise.allSettled(jobs.map((job) => job.then((part) => { if (!signal.aborted) onPart(part); })));
   return {
     failed: settled.some((s) => s.status === "rejected"),
+    savedAt,
   };
 }
 
@@ -170,6 +178,9 @@ function Workspace({ userId }: { userId: string | null }) {
   const [events, setEvents] = useState<MapEvent[]>([]);
   const [eventsLoading, setEventsLoading] = useState(true);
   const [eventsFailed, setEventsFailed] = useState(false);
+  const [savedAt, setSavedAt] = useState(0);
+  const shownDate = useRef("");
+  const retries = useRef(0);
   const [tick, setTick] = useState(0);
 
   const [query, setQuery] = useState("");
@@ -318,16 +329,34 @@ function Workspace({ userId }: { userId: string | null }) {
 
   useEffect(() => {
     const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
     void (async () => {
+      // A new day starts empty; asking again for the same day keeps what is already on the map.
+      const again = shownDate.current === date;
+      if (!again) { shownDate.current = date; retries.current = 0; setEvents([]); }
       setEventsLoading(true);
-      setEvents([]);
-      const next = await loadEvents(date, controller.signal, (part) => setEvents((old) => [...old, ...part]));
+      const all: MapEvent[] = [];
+      const next = await loadEvents(date, controller.signal, (part) => { all.push(...part); if (!again) setEvents((old) => [...old, ...part]); });
       if (controller.signal.aborted) return;
+      if (again) setEvents((old) => (!next.failed || all.length >= old.length ? all : old));
       setEventsFailed(next.failed);
+      setSavedAt(next.savedAt);
       setEventsLoading(false);
+      // Something did not get through: ask again a few times without being told to.
+      if ((next.failed || next.savedAt) && retries.current < 3) {
+        retries.current += 1;
+        timer = setTimeout(() => setTick((v) => v + 1), 15000 * retries.current);
+      }
     })();
-    return () => controller.abort();
+    return () => { controller.abort(); clearTimeout(timer); };
   }, [date, tick]);
+
+  // When the connection comes back, everything is asked for again.
+  useEffect(() => {
+    const back = () => { retries.current = 0; setTick((v) => v + 1); };
+    window.addEventListener("online", back);
+    return () => window.removeEventListener("online", back);
+  }, []);
 
   const goTo = useCallback((la: number, lo: number, name?: string) => {
     setLat(+la.toFixed(5));
@@ -633,7 +662,7 @@ function Workspace({ userId }: { userId: string | null }) {
             </>
           )}
           {panel === "weather" && <WeatherPanel weather={weather} loading={weatherLoading} error={weatherError} place={placeName || coords} date={date} />}
-          {panel === "events" && <EventsPanel events={shownEvents} loading={eventsLoading} failed={eventsFailed} live={live} period={periodLabel} from={{ lat, lon }} onSelect={showDetail} onShare={sharePoint} />}
+          {panel === "events" && <EventsPanel events={shownEvents} loading={eventsLoading} failed={eventsFailed} savedAt={savedAt} onRetry={() => setTick((v) => v + 1)} live={live} period={periodLabel} from={{ lat, lon }} onSelect={showDetail} onShare={sharePoint} />}
           {panel === "detail" && current && (
             <DetailPanel key={current.id} event={current} from={{ lat, lon }} nearby={shownEvents}
               onShowMap={() => { goTo(current.lat, current.lon); close(); }} onSave={() => saveEvent(current)} onShare={() => shareEvent(current)} onOpen={showDetail} />

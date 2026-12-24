@@ -1,4 +1,4 @@
-const CACHE_NAME = "orvanta-v9";
+const CACHE_NAME = "orvanta-v10";
 const APP_SHELL = ["/offline.html", "/manifest.json", "/favicon.svg", "/logo-orvanta.svg", "/logo-mark.svg"];
 
 self.addEventListener("install", (event) => {
@@ -10,7 +10,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith("orvanta-v") && k !== CACHE_NAME).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });

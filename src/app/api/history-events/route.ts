@@ -40,7 +40,7 @@ export async function GET(req: NextRequest) {
     const events = [...quakes.map((i) => map(i, "quake")), ...volcanoes.map((i) => map(i, "volcano")), ...waves.map((i) => map(i, "tsunami"))]
       .filter((e) => typeof e.lat === "number" && typeof e.lon === "number");
     return NextResponse.json({ events, source: "NOAA NCEI Hazard Event Database" }, { headers: { "Cache-Control": "public, s-maxage=86400" } });
-  } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "Unavailable" }, { status: 502 });
+  } catch {
+    return NextResponse.json({ error: "Unavailable" }, { status: 502 });
   }
 }

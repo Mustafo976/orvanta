@@ -39,7 +39,7 @@
 .ov-map { position: absolute !important; top: 0; left: 0; right: 0; bottom: var(--ov-tabs); bottom: calc(var(--ov-tabs) + env(safe-area-inset-bottom, 0px)); z-index: 0; background: #dfe8e3; }
 .ov-map .leaflet-bottom { bottom: var(--ov-time); }
 .ov-map .leaflet-control-zoom { display: none; }
-.ov-map .leaflet-control-attribution { font-size: 7.5px; line-height: 1.35; margin-bottom: 24px; max-width: 94vw; background: rgba(255,255,255,0.75); }
+.ov-map .leaflet-control-attribution { font-size: 9px; line-height: 1.35; margin-bottom: 24px; max-width: 94vw; background: rgba(255,255,255,0.75); }
 
 .ov-top { position: absolute; z-index: 600; top: 8px; left: 8px; right: 8px; pointer-events: none; }
 .ov-top > * { pointer-events: auto; }

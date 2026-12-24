@@ -18,8 +18,7 @@ export async function GET(req: NextRequest) {
   try {
     const result = await fetchPowerClimate({ lat, lon, startDate, endDate });
     return NextResponse.json(result, { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    return NextResponse.json({ error: `Could not retrieve climate data. ${message}` }, { status: 502 });
+  } catch {
+    return NextResponse.json({ error: "NASA POWER did not answer. Please try again." }, { status: 502 });
   }
 }

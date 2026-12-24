@@ -79,16 +79,16 @@ export function SafetyPanel({ lat, lon, place, country, events, onEvent, start, 
             <option value="">{t("h.country")}</option>
             {Object.keys(EMERGENCY).map((c) => [c, name(c)]).sort((a, b) => a[1].localeCompare(b[1], locale)).map(([c, n]) => <option key={c} value={c}>{n}</option>)}
           </select>
-          {!numbers && <p className="ov-muted">{t("h.noCountry")}</p>}
+          {!numbers && <p className="ov-muted">{code || country ? t("g.numNone") : t("h.noCountry")}</p>}
           <div className="ov-calls">
-            {(numbers ?? ["112", "", "", "", ""]).map((n, i) => n && (
+            {(numbers ?? ["112", "", "", ""]).slice(0, 4).map((n, i) => n && (
               <a key={i} href={`tel:${n}`}>
-                <span>{t(["h.any", "h.police", "h.ambulance", "h.firefighters", "h.gas"][i])}</span>
+                <span>{t(["h.any", "h.police", "h.ambulance", "h.firefighters"][i])}</span>
                 <b dir="ltr">📞 {n}</b>
               </a>
             ))}
           </div>
-          <p className="ov-source">{t("h.numbersNote")} Wikipedia (CC BY-SA 4.0).</p>
+          {numbers && <p className="ov-source"><a href={numbers[4]} target="_blank" rel="noreferrer">{t("g.numSource", { source: new URL(numbers[4]).hostname })}</a></p>}
         </>
       )}
 
@@ -128,7 +128,7 @@ export function SafetyPanel({ lat, lon, place, country, events, onEvent, start, 
               <p>{t(`h.${hazard}.${i + 1}`)}</p>
             </div>
           ))}
-          <p className="ov-source">⚠️ {t("x.emergency")}</p>
+          <p className="ov-source">⚠️ {t("g.advice")} {t("x.emergency")} <a href="https://www.ready.gov/" target="_blank" rel="noreferrer">Ready.gov ↗</a></p>
         </>
       )}
 

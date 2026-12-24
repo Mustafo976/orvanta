@@ -17,7 +17,7 @@ ORVANTA is an independent Earth-observation and research platform. It combines s
 - **Provenance & limits:** every observation names its dataset, method, scale factor, and limitations.
 - **Research areas:** Forest Change, Water Watch, Urban Growth, Climate Insights.
 - **Research library:** publication templates and methods notes with explicit sample labeling—no fabricated findings.
-- **Authentication:** Google sign-in via Supabase Auth, protected account pages, guest browsing.
+- **Guest access:** no registration. Accounts (Supabase Auth, protected pages) stay in the code but are switched off; see Launch settings.
 - **Private user data:** saved observations and favorites protected by Supabase Row Level Security (RLS).
 - **PWA:** installable web manifest, icons, service worker, and offline fallback page.
 
@@ -110,30 +110,16 @@ RLS is enabled on every table. Personal tables allow users to read, insert, upda
 
 ---
 
-## 5. Google OAuth configuration
+## 5. Launch settings
 
-Google sign-in is wired in code at:
+| Variable | Effect |
+| --- | --- |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Private mailbox shown on the Contact page. Also required before NASA/JPL (asteroids, meteors) is called. |
+| `NEXT_PUBLIC_ACCOUNTS=on` | Turns sign-in and account pages back on. Before that: a responsible adult operator, custom SMTP in Supabase, self-service account deletion, updated privacy and terms. |
+| `PHOTON_URL` | Another Photon server for place names, if the public one is not enough. |
 
-- `/auth/sign-in` — initiates OAuth
-- `/auth/callback` — exchanges code for session
-
-To enable it in Supabase:
-
-1. Go to **Supabase Dashboard → Authentication → Providers → Google**.
-2. Enable Google.
-3. Create OAuth credentials in **Google Cloud Console → APIs & Services → Credentials**.
-4. Set the **Authorized redirect URI** to:
-   ```
-   https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback
-   ```
-5. Paste the Google **Client ID** and **Client Secret** into Supabase.
-6. In **Supabase → Authentication → URL Configuration**, add:
-   - Site URL: `https://YOUR_PRODUCTION_URL`
-   - Redirect URLs: `https://YOUR_PRODUCTION_URL/auth/callback`, `http://localhost:3000/auth/callback`
-
-No Google secrets are stored in this repository.
-
----
+The register of data sources and their licences is `src/lib/sources.ts` (shown at `/data-attribution`).
+After changing dependencies run `node scripts/third-party-licenses.mjs`.
 
 ## 6. Scientific data sources
 
@@ -154,15 +140,10 @@ ORVANTA uses legitimate open data sources:
 
 ### NDVI method
 
-- Raw MOD13Q1 NDVI integers are scaled by `0.0001`.
-- Fill/invalid values are excluded.
-- Observations are split chronologically into two periods; means are compared.
-- NDVI is a vegetation-signal indicator—not a direct measurement of forest area, biomass, or deforestation cause.
-- Limitations displayed in the UI: spatial resolution, cloud/snow/smoke, seasonality, sensor angle, mixed pixels.
-
-No scientific results are fabricated. If a provider is unavailable, the interface returns an explicit error.
-
----
+MODIS MOD13Q1 v6.1, one 250 m pixel. Observations with pixel reliability 0 or 1 are kept. The chosen
+period (one year at most) is compared with the same composite dates one year earlier; no difference is
+shown with fewer than 3 pairs or when part of the download failed. NDVI is a vegetation signal, not a
+measurement of forest area or proof of a cause.
 
 ## 7. Development commands
 

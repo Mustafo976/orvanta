@@ -1,0 +1,31 @@
+// The register of outside data. The attribution page shows it, so it cannot drift from the site.
+// "open" marks terms we could not confirm from the provider itself.
+export type Source = { name: string; use: string; url: string; licence: string; credit: string; open?: boolean };
+
+export const SOURCES: Source[] = [
+  { name: "Sentinel-2 cloudless 2016 (EOX)", use: "Base map imagery (not NASA imagery)", url: "https://cloudless.eox.at/", licence: "CC BY 4.0 (2016 layer)", credit: "EOxCloudless 2016 https://cloudless.eox.at by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016)" },
+  { name: "EOX overlay: borders and labels", use: "Borders over the satellite map", url: "https://maps.eox.at/", licence: "Data ODbL; rendering © EOX; demonstration service without guarantees", credit: "© OpenStreetMap contributors, rendering © EOX" },
+  { name: "OpenStreetMap tiles", use: "Street map", url: "https://operations.osmfoundation.org/policies/tiles/", licence: "ODbL; OSMF Tile Usage Policy", credit: "© OpenStreetMap contributors" },
+  { name: "NASA GIBS", use: "Daily satellite and vegetation layers", url: "https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api", licence: "NASA open data", credit: "We acknowledge the use of imagery provided by services from NASA’s Global Imagery Browse Services (GIBS), part of NASA’s Earth Science Data and Information System (ESDIS)." },
+  { name: "MODIS MOD13Q1 v6.1 via ORNL DAAC", use: "Vegetation index (NDVI)", url: "https://modis.ornl.gov/citation.html", licence: "NASA open data", credit: "ORNL DAAC. 2018. MODIS and VIIRS Land Products Global Subsetting and Visualization Tool. https://doi.org/10.3334/ORNLDAAC/1379. Didan, K. (2021). MOD13Q1 Version 061, NASA LP DAAC. https://doi.org/10.5067/MODIS/MOD13Q1.061" },
+  { name: "NASA POWER", use: "Daily climate since 1981", url: "https://power.larc.nasa.gov/docs/referencing/", licence: "NASA open data", credit: "Data obtained from the NASA Langley Research Center POWER Project funded through the NASA Earth Science Directorate Applied Science Program (Daily API, accessed 2026)." },
+  { name: "Open-Meteo", use: "Forecast, ERA5 history, air (CAMS), sea", url: "https://open-meteo.com/en/licence", licence: "CC BY 4.0; free API for non-commercial use only", credit: "Weather data by Open-Meteo.com. Air quality: Copernicus Atmosphere Monitoring Service (CAMS). Place search uses GeoNames data (CC BY 4.0)." },
+  { name: "MET Norway", use: "Spare forecast", url: "https://api.met.no/doc/TermsOfService", licence: "CC BY 4.0 / NLOD", credit: "Weather data from MET Norway" },
+  { name: "Photon (komoot)", use: "Place names, search, spare search nearby", url: "https://photon.komoot.io/", licence: "ODbL data; fair use", credit: "© OpenStreetMap contributors; search by Photon" },
+  { name: "Overpass API (two servers)", use: "Hospitals, pharmacies and other places nearby", url: "https://wiki.openstreetmap.org/wiki/Overpass_API", licence: "ODbL; fair use", credit: "© OpenStreetMap contributors", open: true },
+  { name: "USGS Earthquake Catalog", use: "Earthquakes", url: "https://earthquake.usgs.gov/", licence: "US government data", credit: "U.S. Geological Survey", open: true },
+  { name: "NASA EONET", use: "Fires, storms, volcanoes", url: "https://eonet.gsfc.nasa.gov/", licence: "NASA open data; linked sources keep their terms", credit: "NASA EONET" },
+  { name: "GDACS", use: "Disaster alerts", url: "https://www.gdacs.org/", licence: "Indicative information, not for decisions", credit: "GDACS (United Nations and European Commission)", open: true },
+  { name: "NOAA NCEI hazards and Climate at a Glance", use: "Past disasters, global temperature", url: "https://www.ncei.noaa.gov/", licence: "US government data", credit: "NOAA National Centers for Environmental Information", open: true },
+  { name: "NOAA 20th Century Reanalysis v3", use: "Temperature since 1850", url: "https://psl.noaa.gov/data/gridded/data.20thC_ReanV3.html", licence: "Open research data", credit: "NOAA/CIRES/DOE 20th Century Reanalysis V3, provided by NOAA PSL", open: true },
+  { name: "NASA GISTEMP", use: "Global temperature", url: "https://data.giss.nasa.gov/gistemp/", licence: "NASA open data", credit: "GISTEMP Team, NASA Goddard Institute for Space Studies", open: true },
+  { name: "NOAA GML", use: "Carbon dioxide and methane", url: "https://gml.noaa.gov/ccgg/trends/", licence: "US government data", credit: "NOAA Global Monitoring Laboratory", open: true },
+  { name: "NSIDC Sea Ice Index", use: "Arctic sea ice", url: "https://nsidc.org/data/g02135", licence: "Open data with citation", credit: "Fetterer, F., K. Knowles, W. N. Meier, M. Savoie, A. K. Windnagel. Sea Ice Index, Version 4 [G02135]. National Snow and Ice Data Center. https://doi.org/10.7265/a98x-0f50", open: true },
+  { name: "NOAA SWPC", use: "Solar flares, aurora, geomagnetic index", url: "https://www.swpc.noaa.gov/", licence: "US government data", credit: "NOAA Space Weather Prediction Center", open: true },
+  { name: "NASA/JPL CNEOS", use: "Asteroids and meteors (off until a contact address is set)", url: "https://ssd-api.jpl.nasa.gov/doc/", licence: "JPL API terms", credit: "NASA/JPL-Caltech CNEOS" },
+  { name: "GDELT Project", use: "News headlines and links", url: "https://www.gdeltproject.org/about.html", licence: "Free use with citation and link; articles belong to publishers", credit: "GDELT Project" },
+  { name: "Wikipedia", use: "Current events, places around a point", url: "https://en.wikipedia.org/wiki/Wikipedia:Reusing_Wikipedia_content", licence: "CC BY-SA 4.0", credit: "Wikipedia contributors" },
+  { name: "Wikidata", use: "Country and city names", url: "https://www.wikidata.org/wiki/Wikidata:Licensing", licence: "CC0", credit: "Wikidata" },
+  { name: "Tectonic plate boundaries", use: "Map layer", url: "https://github.com/fraxen/tectonicplates", licence: "ODC-By 1.0", credit: "Hugo Ahlenius (Nordpil) after P. Bird (2003)" },
+  { name: "Emergency numbers", use: "Safety section", url: "https://www.gov.uk/foreign-travel-advice", licence: "Open Government Licence v3.0; European Commission for EU", credit: "Contains public sector information licensed under the Open Government Licence v3.0." },
+];

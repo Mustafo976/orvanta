@@ -19,7 +19,7 @@ export function CardView() {
   );
   return (
     <>
-      <p className="ov-muted">{t("o.cardNote")}</p>
+      <p className="ov-muted">{t("o.cardNote")} {t("g.cardLocal")}</p>
       {input("name")}
       <label className="ov-field">
         <span>{t("o.c.blood")}</span>

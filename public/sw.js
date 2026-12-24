@@ -1,4 +1,4 @@
-const CACHE_NAME = "orvanta-v11";
+const CACHE_NAME = "orvanta-v12";
 const APP_SHELL = ["/offline.html", "/manifest.json", "/favicon.svg", "/logo-orvanta.svg", "/logo-mark.svg"];
 
 self.addEventListener("install", (event) => {
@@ -20,8 +20,9 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
 
-  // Never cache API/data requests or auth callbacks
-  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/")) return;
+  // Only our own public files: never other sites, API answers, sign-in or account pages.
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth") || url.pathname.startsWith("/account")) return;
 
   // Navigation: network first, fallback to cache, then offline page
   if (request.mode === "navigate") {

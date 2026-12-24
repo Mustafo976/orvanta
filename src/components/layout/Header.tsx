@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X, UserRound } from "lucide-react";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { LanguageSelector } from "@/components/i18n/LanguageSelector";
+import { ACCOUNTS_ENABLED } from "@/lib/config";
 
 export function Header({ userEmail }: { userEmail?: string | null }) {
   const [open, setOpen] = useState(false);
@@ -34,13 +35,13 @@ export function Header({ userEmail }: { userEmail?: string | null }) {
         <nav className="ov-nav" aria-label="Primary">{links()}</nav>
         <div className="ov-header-actions">
           <LanguageSelector />
-          <Link href={account.href} className="ov-account" aria-label={account.label}><UserRound size={17} /><span>{account.label}</span></Link>
+          {ACCOUNTS_ENABLED && <Link href={account.href} className="ov-account" aria-label={account.label}><UserRound size={17} /><span>{account.label}</span></Link>}
           <button className="ov-burger" aria-label={open ? t("nav.closeMenu") : t("nav.openMenu")} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </div>
-      {open && <nav className="ov-drawer" aria-label="Mobile">{links(() => setOpen(false))}<Link href={account.href} onClick={() => setOpen(false)}>{account.label}</Link></nav>}
+      {open && <nav className="ov-drawer" aria-label="Mobile">{links(() => setOpen(false))}{ACCOUNTS_ENABLED && <Link href={account.href} onClick={() => setOpen(false)}>{account.label}</Link>}</nav>}
     </header>
   );
 }

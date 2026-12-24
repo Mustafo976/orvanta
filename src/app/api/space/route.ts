@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
+import { CONTACT_EMAIL, USER_AGENT } from "@/lib/config";
 
 // Near-Earth objects (NASA/JPL, asked from the server and cached) and the Sun (NOAA SWPC).
 export const runtime = "nodejs";
 
 export type Asteroid = { name: string; time: string; km: number; speed: number; size: number };
-export type Space = { asteroids: Asteroid[]; flares: { time: string; level: string }[]; kp: number | null };
+export type Space = { asteroidsOff?: boolean; asteroids: Asteroid[]; flares: { time: string; level: string }[]; kp: number | null };
 
 async function json(url: string, seconds: number) {
-  const res = await fetch(url, { next: { revalidate: seconds }, signal: AbortSignal.timeout(20000) });
+  const res = await fetch(url, { headers: { "User-Agent": USER_AGENT }, next: { revalidate: seconds }, signal: AbortSignal.timeout(20000) });
   if (!res.ok) throw new Error(String(res.status));
   return res.json();
 }
@@ -16,7 +17,8 @@ const AU_KM = 149597870.7;
 
 export async function GET() {
   const [cad, flares, kp] = await Promise.allSettled([
-    json("https://ssd-api.jpl.nasa.gov/cad.api?date-min=now&date-max=%2B30&dist-max=10LD&sort=date", 21600),
+    // JPL asks every caller to leave a contact address; without one we do not call.
+    CONTACT_EMAIL ? json("https://ssd-api.jpl.nasa.gov/cad.api?date-min=now&date-max=%2B30&dist-max=10LD&sort=date", 21600) : Promise.reject(new Error("off")),
     json("https://services.swpc.noaa.gov/json/goes/primary/xray-flares-7-day.json", 1800),
     json("https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json", 1800),
   ]);
@@ -42,7 +44,7 @@ export async function GET() {
     const v = Number(Array.isArray(last) ? last[1] : last?.Kp);
     latest = Number.isFinite(v) ? v : null;
   }
-  const body: Space = { asteroids, flares: strong, kp: latest };
-  if (cad.status === "rejected" && flares.status === "rejected") return NextResponse.json({ error: "Space sources unavailable." }, { status: 502 });
+  const body: Space = { asteroidsOff: !CONTACT_EMAIL, asteroids, flares: strong, kp: latest };
+  if (CONTACT_EMAIL && cad.status === "rejected" && flares.status === "rejected") return NextResponse.json({ error: "Space sources unavailable." }, { status: 502 });
   return NextResponse.json(body, { headers: { "Cache-Control": "public, s-maxage=1800" } });
 }

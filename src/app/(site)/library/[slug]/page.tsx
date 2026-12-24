@@ -7,6 +7,7 @@ import { getLocale } from "@/lib/i18n/server";
 import { t as translate } from "@/lib/i18n/messages";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { ACCOUNTS_ENABLED } from "@/lib/config";
 import { FavoriteButton } from "./FavoriteButton";
 
 export function generateStaticParams() {
@@ -136,7 +137,7 @@ export default async function PublicationPage({ params }: { params: Promise<{ sl
 
           <div className="mt-10 flex flex-wrap gap-4 items-start">
             <Link href="/" className="btn-primary">{tr("library.runLive")}</Link>
-            <FavoriteButton publicationId={pub.id} userId={userId} initialSaved={isFavorite} />
+            {ACCOUNTS_ENABLED && <FavoriteButton publicationId={pub.id} userId={userId} initialSaved={isFavorite} />}
             <Link href="/library" className="btn-outline-dark">{tr("library.backToLibrary")}</Link>
           </div>
         </div>

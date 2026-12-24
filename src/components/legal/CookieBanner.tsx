@@ -30,7 +30,7 @@ export function CookieBanner() {
   };
 
   if (!show) return null;
-  const check = (key: "functional" | "analytics" | "marketing") => (
+  const check = (key: "functional") => (
     <label><input type="checkbox" checked={prefs[key]} onChange={(e) => setPrefs((p) => ({ ...p, [key]: e.target.checked }))} /> {t(`cookie.${key}`)}</label>
   );
 
@@ -40,7 +40,7 @@ export function CookieBanner() {
       {customize && (
         <div className="ov-cookie-options">
           <label><input type="checkbox" checked disabled /> {t("cookie.essential")}</label>
-          {check("functional")}{check("analytics")}{check("marketing")}
+          {check("functional")}
         </div>
       )}
       <div className="ov-cookie-actions">

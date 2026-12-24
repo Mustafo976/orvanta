@@ -37,6 +37,7 @@ import { JournalPanel, LabPanel, StationPanel } from "./station";
 import { ShareSheet, type ShareData } from "./share";
 import { EventsPanel, HistoryPanel, LegendPanel, WeatherPanel } from "./panels";
 import { ChroniclePanel, NewsPanel, OceanPanel } from "./more-panels";
+import { ACCOUNTS_ENABLED } from "@/lib/config";
 import { ResearchPanel, useResearch, type ResearchPanelId } from "./research";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="ov-map" /> });
@@ -146,6 +147,9 @@ async function loadEvents(date: string, signal: AbortSignal, onPart: (events: Ma
 const noSubscribe = () => () => {};
 
 /** The workspace depends on the address bar and the visitor's clock, so it is drawn only in the browser. */
+/** Panels that show figures from Open-Meteo, which asks for a link next to them. */
+const WEATHER_PANELS = ["weather", "forecast", "detail", "center", "passport", "document", "today", "compare", "history", "station", "lab", "ocean", "safety", "legend", "layers"];
+
 export default function ExploreClient({ userId }: { userId: string | null }) {
   const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
   return inBrowser ? <Workspace userId={userId} /> : <div className="ov-workspace" />;
@@ -256,8 +260,9 @@ function Workspace({ userId }: { userId: string | null }) {
     const q = new URLSearchParams(window.location.search);
     // The event of a shared link stays in the address only until the visitor moves on.
     if (panel && panel !== "detail") q.delete("event");
-    q.set("lat", lat.toFixed(4));
-    q.set("lon", lon.toFixed(4));
+    // Two decimals (about a kilometre) keep the exact spot out of addresses and shared links.
+    q.set("lat", lat.toFixed(2));
+    q.set("lon", lon.toFixed(2));
     if (live) q.delete("date"); else q.set("date", date);
     window.history.replaceState(window.history.state, "", `${window.location.pathname}?${q}`);
   }, [lat, lon, date, live, panel]);
@@ -476,7 +481,7 @@ function Workspace({ userId }: { userId: string | null }) {
   const close = useCallback(() => setPanel(null), []);
 
   const link = (la: number, lo: number, day: string) =>
-    `${window.location.origin}/?lat=${la.toFixed(4)}&lon=${lo.toFixed(4)}${day && day !== todayISO() ? `&date=${day}` : ""}`;
+    `${window.location.origin}/?lat=${la.toFixed(2)}&lon=${lo.toFixed(2)}${day && day !== todayISO() ? `&date=${day}` : ""}`;
   const share = (data: ShareData) => { setShareData(data); setFromMenu(false); setPanel("share"); };
   const sharePoint = () => share({
     text: [placeName || coords, weather?.temp == null ? "" : formatDegrees(weather.temp), live ? "" : date].filter(Boolean).join(" · "),
@@ -495,7 +500,7 @@ function Workspace({ userId }: { userId: string | null }) {
   const dateLabel = live ? t("app.now") : formatDate(date, { year: "numeric", month: sourceFor(date) === "20cr" ? "long" : "short", day: sourceFor(date) === "20cr" ? undefined : "numeric", timeZone: "UTC" });
   const periodLabel = year < 1900 ? String(year) : formatDate(date, { year: "numeric", month: "long", timeZone: "UTC" });
 
-  const tools: { id: ResearchPanelId; label: string; icon: typeof BarChart3 }[] = [
+  const allTools: { id: ResearchPanelId; label: string; icon: typeof BarChart3 }[] = [
     { id: "summary", label: t("workspace.summary"), icon: BarChart3 },
     { id: "monthly", label: t("workspace.monthlyForestChange"), icon: Calendar },
     { id: "report", label: t("workspace.monthlyReport"), icon: FileText },
@@ -503,6 +508,8 @@ function Workspace({ userId }: { userId: string | null }) {
     { id: "error", label: t("workspace.errorReport"), icon: AlertTriangle },
     { id: "settings", label: t("workspace.settings"), icon: Settings },
   ];
+  // Saved history and projects belong to accounts, which are switched off for now.
+  const tools = ACCOUNTS_ENABLED ? allTools : allTools.filter((x) => x.id !== "audit" && x.id !== "settings");
   const tabs: { id: PanelId | null; label: string; icon: typeof BarChart3 }[] = [
     { id: null, label: t("app.map"), icon: MapIcon },
     { id: "weather", label: t("app.weather"), icon: CloudSun },
@@ -659,6 +666,9 @@ function Workspace({ userId }: { userId: string | null }) {
                 <Link href="/terms">{t("legal.terms")}</Link>
                 <Link href="/data-attribution">{t("legal.data")}</Link>
                 <Link href="/contact">{t("legal.contact")}</Link>
+                <Link href="/cookies">{t("legal.cookies")}</Link>
+                <Link href="/methods">{t("g.methods")}</Link>
+                <Link href="/licenses">{t("g.licenses")}</Link>
                 <button onClick={() => { close(); window.dispatchEvent(new Event("orvanta:cookies")); }}><Cookie size={14} /> {t("cookie.title")}</button>
               </div>
               <p className="ov-source">ORVANTA {version}</p>
@@ -726,6 +736,7 @@ function Workspace({ userId }: { userId: string | null }) {
             </>
           )}
           {(["summary", "monthly", "report", "audit", "error", "settings"] as string[]).includes(panel) && <ResearchPanel id={panel as ResearchPanelId} research={research} />}
+          {WEATHER_PANELS.includes(panel) && <p className="ov-source"><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Weather data by Open-Meteo.com</a> (CC BY 4.0){panel === "forecast" ? " · CAMS" : ""}</p>}
         </Modal>
       )}
     </div>

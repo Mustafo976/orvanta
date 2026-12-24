@@ -1,6 +1,6 @@
 "use client";
 
-import { MapContainer, TileLayer, Marker, Popup, ImageOverlay, ZoomControl, useMapEvents, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, ImageOverlay, ZoomControl, useMapEvents, useMap } from "./leaflet-react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -115,6 +115,17 @@ function ValueField({ grid }: { grid: Grid }) {
       )}
     </>
   );
+}
+
+/** Open-Meteo asks for a link wherever its figures are shown. */
+function Credit() {
+  const map = useMap();
+  useEffect(() => {
+    const text = '<a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>';
+    map.attributionControl?.addAttribution(text);
+    return () => { map.attributionControl?.removeAttribution(text); };
+  }, [map]);
+  return null;
 }
 
 /**
@@ -239,12 +250,13 @@ export default function MapView({
     [pointLabel],
   );
   return (
-    <MapContainer ref={mapRef} center={[lat, lon]} zoom={5} minZoom={2} worldCopyJump maxBounds={[[-85, -100000], [85, 100000]]} maxBoundsViscosity={1} zoomControl={false} className="ov-map">
+    <MapContainer ref={mapRef} attributionControl center={[lat, lon]} zoom={5} minZoom={2} worldCopyJump maxBounds={[[-85, -100000], [85, 100000]]} maxBoundsViscosity={1} zoomControl={false} className="ov-map">
       <ZoomControl position="bottomright" />
+      <Credit />
       {basemap === "sat" ? (
-        <TileLayer attribution='<a href="https://cloudless.eox.at">Sentinel-2 cloudless</a> by EOX (modified Copernicus Sentinel data 2016), CC BY 4.0' url="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg" maxNativeZoom={14} />
+        <TileLayer attribution='<a href="https://cloudless.eox.at">EOxCloudless 2016</a> by EOX (contains modified Copernicus Sentinel data 2016), CC BY 4.0' url="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg" maxNativeZoom={14} />
       ) : (
-        <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
       )}
       {overlays.map((o) => (
         <TileLayer key={o.url} url={o.url} attribution={o.attribution} opacity={o.opacity} maxNativeZoom={o.maxNativeZoom} zIndex={200} />

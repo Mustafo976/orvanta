@@ -1,5 +1,7 @@
 "use client";
 
+import { ACCOUNTS_ENABLED } from "@/lib/config";
+
 // Research tools: NDVI, climate, report, journal, errors and account workspace.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -7,13 +9,13 @@ import { Map as MapIcon, Download, Plus, Save, Trash2, LogIn, Share2, Copy, Exte
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from "recharts";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/components/i18n/LocaleProvider";
-type NdviPoint = { date: string; ndvi: number; raw: number; qaModland: number | null };
+type NdviPoint = { date: string; ndvi: number };
 type NdviResult = {
   lat: number; lon: number; product: string; band: string; startDate: string; endDate: string;
   points: NdviPoint[];
   periodA: { label: string; mean: number | null; count: number };
   periodB: { label: string; mean: number | null; count: number };
-  delta: number | null; source: string; sourceUrl: string;
+  delta: number | null; source: string; sourceUrl: string; rejected?: number; incomplete?: boolean;
 };
 type SavedObservation = { id: string; title: string; region_name: string; lat: number; lon: number; start_date: string; end_date: string; source: string; result_summary: Record<string, unknown>; created_at: string };
 type SavedLocation = { id: string; name: string; lat: number; lon: number; notes: string | null; created_at: string };
@@ -64,7 +66,8 @@ export function useResearch({ userId, lat, lon, placeName, imageryDate, activeLa
   const runObservation = async () => {
     setLoading(true); setError(null);
     try {
-      const params = new URLSearchParams({ lat: String(lat), lon: String(lon), startDate, endDate });
+      const earliest = new Date(Date.parse(endDate) - 365 * 86400000).toISOString().slice(0, 10);
+      const params = new URLSearchParams({ lat: lat.toFixed(4), lon: lon.toFixed(4), startDate: startDate < earliest ? earliest : startDate, endDate });
       const res = await fetch(`/api/ndvi?${params.toString()}`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || tr("workspace.requestFailed"));
@@ -133,7 +136,7 @@ export function useResearch({ userId, lat, lon, placeName, imageryDate, activeLa
   }, [climate]);
 
   const shareUrl = typeof window !== "undefined"
-    ? `${window.location.origin}/?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&date=${imageryDate}&start=${startDate}&end=${endDate}`
+    ? `${window.location.origin}/?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}&date=${imageryDate}&start=${startDate}&end=${endDate}`
     : "";
   const shareText = tr("workspace.shareText", { place: selectedLabel, lat: lat.toFixed(4), lon: lon.toFixed(4), start: startDate, end: endDate });
   const copyLink = async () => { try { await navigator.clipboard.writeText(shareUrl); setWorkspaceMsg(tr("workspace.linkCopied")); } catch { setWorkspaceMsg(tr("workspace.linkCopyFailed")); } };
@@ -158,15 +161,19 @@ export function ResearchPanel({ id, research }: { id: ResearchPanelId; research:
   if (id === "summary") return (
     <>
                 <button onClick={runObservation} disabled={loading} style={{...primaryBtn, width:'100%', marginBottom:12}}>{loading?tr('common.loading'):tr('workspace.runNdvi')}</button>
+                {loading && <p style={{fontSize:12, color:'#8a6a3a', marginBottom:10}}>{tr('g.ndviWait')}</p>}
                 <div style={{display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:8, marginBottom:12}}>
                   <Metric label={tr("workspace.ndviA")} value={result?fmt(result.periodA.mean):'—'} />
                   <Metric label={tr("workspace.ndviB")} value={result?fmt(result.periodB.mean):'—'} />
                   <Metric label={tr("workspace.delta")} value={result?.delta==null?'—':`${result.delta>0?'+':''}${result.delta.toFixed(3)}`} tone={result?.delta!=null && result.delta < -0.01 ? '#c0392b' : result?.delta!=null && result.delta>0.01 ? '#1f7a45' : '#243b53'} />
                 </div>
                 <div style={{fontSize:12, color:'#556b61', lineHeight:1.6, marginBottom:10}}>
-                  {result ? tr('workspace.resultIntro', { start: result.startDate, end: result.endDate, count: result.points.length, source: result.source }) : tr('workspace.resultEmpty')}
+                  {!result ? tr('workspace.resultEmpty') : !result.points.length ? tr('g.ndviNone') : <>{result.startDate} – {result.endDate}. {tr('g.ndviStats', { count: result.points.length, rejected: result.rejected ?? 0 })} {result.source}</>}
                 </div>
-                {result && (
+                {result?.incomplete && <p style={{fontSize:12, color:'#a33', marginBottom:10}}>{tr('g.ndviGaps')}</p>}
+                {result && !result.incomplete && result.delta === null && result.points.length > 0 && <p style={{fontSize:12, color:'#8a6a3a', marginBottom:10}}>{tr('g.ndviFew')}</p>}
+                <p style={{fontSize:11, color:'#6f8379', lineHeight:1.5, marginBottom:10}}>{tr('g.ndviMethod')}</p>
+                {!!result?.points.length && (
                   <div style={{height:160, border:'1px solid #e3ece7', borderRadius:10, padding:8, background:'#fbfdfc'}}>
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={chartData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
@@ -211,7 +218,7 @@ export function ResearchPanel({ id, research }: { id: ResearchPanelId; research:
                   <p style={{marginBottom:0}}><b>{tr('workspace.limitation')}:</b> {tr('workspace.limitationText')}</p>
                 </div>
                 <div style={{display:'flex', gap:8, marginTop:12, flexWrap:'wrap'}}>
-                  <button onClick={saveObservation} style={secondaryBtn}><Save size={13}/> {tr('workspace.saveObservation')}</button>
+                  {ACCOUNTS_ENABLED && <button onClick={saveObservation} style={secondaryBtn}><Save size={13}/> {tr('workspace.saveObservation')}</button>}
                   <button onClick={()=>window.print()} style={secondaryBtn}><Download size={13}/> {tr("workspace.printPdf")}</button>
                   <button onClick={copyLink} style={secondaryBtn}><Copy size={13}/> {tr("workspace.copyLink")}</button>
                   <a href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`} target="_blank" rel="noreferrer" style={{...secondaryBtn, textDecoration:'none'}}><Share2 size={13}/> {tr('workspace.telegram')}</a>
@@ -219,7 +226,7 @@ export function ResearchPanel({ id, research }: { id: ResearchPanelId; research:
                   <button onClick={copyLink} style={secondaryBtn}><Share2 size={13}/> {tr('workspace.copyForInstagram')}</button>
                 </div>
                 <p style={{fontSize:11, color:'#6f8379', marginTop:8}}>{tr('workspace.shareNote')}</p>
-                {!userId && <p style={{fontSize:11, color:'#8a6a3a', marginTop:8}}>{tr("workspace.signInToSaveReports")}</p>}
+                {ACCOUNTS_ENABLED && !userId && <p style={{fontSize:11, color:'#8a6a3a', marginTop:8}}>{tr("workspace.signInToSaveReports")}</p>}
     </>
   );
   if (id === "audit") return (

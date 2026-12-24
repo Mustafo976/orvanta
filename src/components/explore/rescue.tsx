@@ -250,6 +250,15 @@ export function PlacesView({ lat, lon, place, events, onEvent }: Point & { event
 export const AID = ["cpr", "choking", "bleeding", "burn", "stroke", "heart", "seizure", "fracture", "heatstroke", "hypothermia", "poisoning", "electric"] as const;
 const AID_ICON: Record<(typeof AID)[number], string> = { cpr: "❤️", choking: "😮", bleeding: "🩸", burn: "🔥", stroke: "🧠", heart: "💔", seizure: "⚡", fracture: "🦴", heatstroke: "🥵", hypothermia: "🥶", poisoning: "☠️", electric: "🔌" };
 
+const NHS = "https://www.nhs.uk/";
+const RC = "https://www.redcross.org.uk/first-aid/learn-first-aid/";
+const AID_SOURCE: Record<(typeof AID)[number], string> = {
+  cpr: `${NHS}tests-and-treatments/first-aid/cpr/`, choking: `${RC}choking`, bleeding: `${RC}bleeding-heavily`,
+  burn: `${NHS}conditions/burns-and-scalds/treatment/`, stroke: `${NHS}conditions/stroke/symptoms/`, heart: `${NHS}conditions/heart-attack/`,
+  seizure: `${NHS}conditions/what-to-do-if-someone-has-a-seizure-fit/`, fracture: `${RC}broken-bone`, heatstroke: `${NHS}conditions/heat-exhaustion-heatstroke/`,
+  hypothermia: `${NHS}conditions/hypothermia/`, poisoning: `${NHS}conditions/poisoning/`, electric: "https://www.betterhealth.vic.gov.au/health/healthyliving/electric-shock",
+};
+
 export function AidView({ onNumbers }: { onNumbers: () => void }) {
   const { t } = useI18n();
   const [topic, setTopic] = useState<(typeof AID)[number]>("cpr");
@@ -271,8 +280,9 @@ export function AidView({ onNumbers }: { onNumbers: () => void }) {
         </div>
       )}
       <ol className="ov-do">{t(`s.aid.${topic}.do`).split("|").map((line) => <li key={line}>{line}</li>)}</ol>
-      <p className="ov-dont">⛔ {t(`s.aid.${topic}.dont`)}</p>
-      <p className="ov-source">{t("s.aidNote")}</p>
+      {/* The heatstroke caution could not be traced to the source, so it is not shown. */}
+      {topic !== "heatstroke" && <p className="ov-dont">⛔ {t(`s.aid.${topic}.dont`)}</p>}
+      <p className="ov-source">{t("s.aidNote")} <a href={AID_SOURCE[topic]} target="_blank" rel="noreferrer">{t("g.aidChecked", { source: new URL(AID_SOURCE[topic]).hostname })}</a></p>
     </>
   );
 }

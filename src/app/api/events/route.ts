@@ -56,7 +56,7 @@ export async function GET(req: NextRequest) {
       };
     }).filter((e) => e.lat !== null && e.lon !== null);
     return NextResponse.json({ events, source: "NASA EONET v3 (open natural events)", sourceUrl: "https://eonet.gsfc.nasa.gov/" });
-  } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "Failed to load events" }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Failed to load events" }, { status: 500 });
   }
 }

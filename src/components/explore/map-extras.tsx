@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CircleMarker, ImageOverlay, Polygon, Polyline, Popup, Tooltip, useMap } from "react-leaflet";
+import { CircleMarker, ImageOverlay, Polygon, Polyline, Popup, Tooltip, useMap } from "./leaflet-react";
 import { nightPolygon } from "@/lib/astro";
 import type { Aurora } from "@/app/api/aurora/route";
 import type { Site } from "@/app/api/sites/route";

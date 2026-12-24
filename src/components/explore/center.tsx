@@ -148,6 +148,7 @@ export function CenterPanel({ events, loading, onTool, onEvent, onEvents }: {
       </div>
       {space.loading && <p className="ov-muted">{t("common.loading")}</p>}
       {space.error && <p className="ov-error">{t("app.someFailed")}</p>}
+      {space.data?.asteroidsOff && <p className="ov-muted">{t("g.jplOff")}</p>}
       {!!space.data?.asteroids.length && (
         <>
           <h4>{t("r.asteroids")}</h4>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useI18n } from "@/components/i18n/LocaleProvider";
+import { ACCOUNTS_ENABLED } from "@/lib/config";
 
 export function Footer() {
   const { t } = useI18n();
@@ -34,13 +35,15 @@ export function Footer() {
                 <li><Link href="/research/climate-insights" className="text-[14px] text-[#41524a] hover:text-[#1c2b24] transition-colors">{t("research.cat.climate-insights.name")}</Link></li>
               </ul>
             </div>
-            <div>
-              <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#8a5a00] mb-5">{t("footer.account")}</h3>
-              <ul className="space-y-3">
-                <li><Link href="/auth/sign-in" className="text-[14px] text-[#41524a] hover:text-[#1c2b24] transition-colors">{t("nav.signIn")}</Link></li>
-                <li><Link href="/account" className="text-[14px] text-[#41524a] hover:text-[#1c2b24] transition-colors">{t("nav.account")}</Link></li>
-              </ul>
-            </div>
+            {ACCOUNTS_ENABLED && (
+              <div>
+                <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#8a5a00] mb-5">{t("footer.account")}</h3>
+                <ul className="space-y-3">
+                  <li><Link href="/auth/sign-in" className="text-[14px] text-[#41524a] hover:text-[#1c2b24] transition-colors">{t("nav.signIn")}</Link></li>
+                  <li><Link href="/account" className="text-[14px] text-[#41524a] hover:text-[#1c2b24] transition-colors">{t("nav.account")}</Link></li>
+                </ul>
+              </div>
+            )}
             <div>
               <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#8a5a00] mb-5">{t("footer.legal")}</h3>
               <ul className="space-y-3">
@@ -49,6 +52,8 @@ export function Footer() {
                 <li><Link href="/terms" className="text-[14px] text-[#41524a] hover:text-[#1c2b24] transition-colors">{t("legal.terms")}</Link></li>
                 <li><Link href="/data-attribution" className="text-[14px] text-[#41524a] hover:text-[#1c2b24] transition-colors">{t("legal.data")}</Link></li>
                 <li><Link href="/contact" className="text-[14px] text-[#41524a] hover:text-[#1c2b24] transition-colors">{t("legal.contact")}</Link></li>
+                <li><Link href="/methods" className="text-[14px] text-[#41524a] hover:text-[#1c2b24] transition-colors">{t("g.methods")}</Link></li>
+                <li><Link href="/licenses" className="text-[14px] text-[#41524a] hover:text-[#1c2b24] transition-colors">{t("g.licenses")}</Link></li>
               </ul>
             </div>
           </div>

@@ -64,7 +64,7 @@ export async function GET(req: NextRequest) {
       sourceUrl: "https://earthquake.usgs.gov/fdsnws/event/1/",
       note: "Catalog completeness varies for earlier historical decades.",
     });
-  } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "Failed to load earthquake catalog" }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Failed to load earthquake catalog" }, { status: 500 });
   }
 }

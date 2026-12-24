@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { CONTACT_EMAIL, USER_AGENT } from "@/lib/config";
 
 // Bright meteors seen by US government sensors (NASA/JPL CNEOS Fireball API). Asked from our
 // server only and cached, as its fair use policy requires.
@@ -13,8 +14,10 @@ export async function GET(req: NextRequest) {
   const start = q.get("start") || "";
   const end = q.get("end") || "";
   if (!DATE.test(start) || !DATE.test(end)) return NextResponse.json({ error: "Invalid dates." }, { status: 400 });
+  // JPL asks every caller to leave a contact address; without one we do not call.
+  if (!CONTACT_EMAIL) return NextResponse.json({ events: [], disabled: true });
   try {
-    const res = await fetch(`https://ssd-api.jpl.nasa.gov/fireball.api?date-min=${start}&date-max=${end}T23:59:59&req-loc=true`, { next: { revalidate: 21600 }, signal: AbortSignal.timeout(20000) });
+    const res = await fetch(`https://ssd-api.jpl.nasa.gov/fireball.api?date-min=${start}&date-max=${end}T23:59:59&req-loc=true`, { headers: { "User-Agent": USER_AGENT }, next: { revalidate: 21600 }, signal: AbortSignal.timeout(20000) });
     if (!res.ok) throw new Error(String(res.status));
     const d = (await res.json()) as { fields?: string[]; data?: (string | null)[][] };
     const at = (row: (string | null)[], name: string) => row[d.fields?.indexOf(name) ?? -1] ?? null;

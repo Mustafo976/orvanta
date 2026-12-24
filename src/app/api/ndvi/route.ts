@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { fetchModisNdvi } from "@/lib/data/ndvi";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 function isValidLatLon(lat: number, lon: number) {
   return Number.isFinite(lat) && Number.isFinite(lon) && lat >= -60 && lat <= 80 && lon >= -180 && lon <= 180;
@@ -30,17 +30,17 @@ export async function GET(req: NextRequest) {
   }
   // Limit range to avoid huge requests (max ~5 years)
   const diffDays = (new Date(endDate).getTime() - new Date(startDate).getTime()) / 86400000;
-  if (diffDays > 2000) {
-    return NextResponse.json({ error: "Date range too large. Please select a range of 5 years or less." }, { status: 400 });
+  if (diffDays > 366) {
+    return NextResponse.json({ error: "Date range too large. Please select one year or less." }, { status: 400 });
   }
 
   try {
     const result = await fetchModisNdvi({ lat, lon, startDate, endDate });
+    // A series with gaps must not be remembered as if it were complete.
     return NextResponse.json(result, {
-      headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" },
+      headers: { "Cache-Control": result.incomplete ? "no-store" : "public, s-maxage=604800, stale-while-revalidate=2592000" },
     });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    return NextResponse.json({ error: `Could not retrieve NDVI data. ${message}` }, { status: 502 });
+  } catch {
+    return NextResponse.json({ error: "The vegetation service did not answer. This is a technical failure, not a lack of vegetation. Please try again." }, { status: 502 });
   }
 }

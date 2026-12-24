@@ -77,7 +77,7 @@ export async function GET(req: NextRequest) {
 
     const rows = await subset(`${timeIndex(year, 1)}:1:${timeIndex(year, 12)}`, la, lo);
     return NextResponse.json({ months: rows.map((r) => round(r[0])) }, { headers });
-  } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "Reanalysis unavailable" }, { status: 502 });
+  } catch {
+    return NextResponse.json({ error: "Reanalysis unavailable" }, { status: 502 });
   }
 }

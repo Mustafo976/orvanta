@@ -10,6 +10,7 @@ import { nearby, RADII, type Found, type Help } from "@/lib/nearby";
 /** Found places handed to the map. */
 export type HelpMap = { list: Help[]; kind: string; origin: [number, number] };
 import { useLoad } from "./more-panels";
+import { useCard } from "./medcard";
 import { arrow } from "./safety";
 import type { Shown } from "./MapView";
 
@@ -52,6 +53,8 @@ const SOS = "101010001110111011100010101000000";
 
 export function SosView({ lat, lon }: Point) {
   const { t } = useI18n();
+  const card = useCard();
+  const [withCard, setWithCard] = useState(false);
   const [own, setOwn] = useState<{ lat: number; lon: number; accuracy: number } | null>(null);
   const [state, setState] = useState<"seeking" | "found" | "failed">("seeking");
   const [whistle, setWhistle] = useState(false);
@@ -76,11 +79,14 @@ export function SosView({ lat, lon }: Point) {
 
   const at = own ?? { lat, lon };
   const where = `${at.lat.toFixed(5)}, ${at.lon.toFixed(5)}`;
-  const message = `${t("s.helpMe")} ${where} https://www.openstreetmap.org/?mlat=${at.lat.toFixed(5)}&mlon=${at.lon.toFixed(5)}#map=17/${at.lat.toFixed(5)}/${at.lon.toFixed(5)}`;
-  const share = async () => {
-    if (navigator.share) { await navigator.share({ text: message }).catch(() => {}); return; }
-    await navigator.clipboard?.writeText(message).then(() => setCopied(true)).catch(() => {});
+  const link = `https://www.openstreetmap.org/?mlat=${at.lat.toFixed(5)}&mlon=${at.lon.toFixed(5)}#map=17/${at.lat.toFixed(5)}/${at.lon.toFixed(5)}`;
+  const facts = [card.name, card.blood, ...(["allergies", "medicines", "conditions"] as const).map((k) => card[k] && `${t(`o.c.${k}`)}: ${card[k]}`)].filter(Boolean).join("; ");
+  const message = `${t("s.helpMe")} ${where} ${link}${withCard && facts ? `\n${facts}` : ""}`;
+  const send = async (text: string) => {
+    if (navigator.share) { await navigator.share({ text }).catch(() => {}); return; }
+    await navigator.clipboard?.writeText(text).then(() => setCopied(true)).catch(() => {});
   };
+  const sms = (number: string) => `sms:${number.replace(/[^+\d]/g, "")}?&body=${encodeURIComponent(message)}`;
 
   return (
     <>
@@ -89,8 +95,12 @@ export function SosView({ lat, lon }: Point) {
         <b dir="ltr">{where}</b>
         {own && <small>± {Math.round(own.accuracy)} m</small>}
       </div>
-      <button className="ov-big is-red" onClick={share}>📤 {t("s.share")}</button>
-      <a className="ov-big" href={`sms:?&body=${encodeURIComponent(message)}`}>💬 SMS</a>
+      {facts && <label className="ov-check"><input type="checkbox" checked={withCard} onChange={(e) => setWithCard(e.target.checked)} />{t("o.withCard")}</label>}
+      <button className="ov-big is-red" onClick={() => send(message)}>📤 {t("s.share")}</button>
+      <a className="ov-big" href={sms("")}>💬 SMS</a>
+      {/* One press to the people named in the medical card. */}
+      {([["contact1", "phone1"], ["contact2", "phone2"]] as const).map(([who, phone]) => card[phone] && <a key={phone} className="ov-big" href={sms(card[phone])}>💬 SMS → <bdi>{card[who] || card[phone]}</bdi></a>)}
+      <button className="ov-big is-ok" onClick={() => send(`${t("o.safeText")} ${where} ${link}`)}>✅ {t("o.safe")}</button>
       {copied && <p className="ov-muted">{t("s.copied")}</p>}
       <button className={`ov-big ${whistle ? "is-on" : ""}`} onClick={() => setWhistle((v) => !v)}>🔊 {whistle ? t("s.stop") : t("s.whistle")}</button>
       <button className="ov-big" onClick={() => setLight("on")}>🔦 {t("s.light")}</button>

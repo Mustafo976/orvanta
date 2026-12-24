@@ -6,8 +6,10 @@ import { BAG, EMERGENCY, HAZARDS, HAZARD_ICON, hazardOf, type Hazard } from "@/l
 import { distanceKm } from "@/lib/journal";
 import { AidView, NearbyView, PlacesView, SosView, type HelpMap } from "./rescue";
 import type { Shown } from "./MapView";
+import { CardView } from "./medcard";
+import { OutlookView } from "./outlook";
 
-const VIEWS = [["sos", "🆘"], ["aid", "🩹"], ["nearby", "🏥"], ["numbers", "📞"], ["places", "🏠"], ["around", "📡"], ["guide", "📘"], ["bag", "🎒"]] as const;
+const VIEWS = [["sos", "🆘"], ["aid", "🩹"], ["forecast", "⚠️"], ["card", "🪪"], ["nearby", "🏥"], ["numbers", "📞"], ["places", "🏠"], ["around", "📡"], ["guide", "📘"], ["bag", "🎒"]] as const;
 type View = (typeof VIEWS)[number][0];
 
 const BAG_STORE = "orvanta-bag-v1";
@@ -66,6 +68,8 @@ export function SafetyPanel({ lat, lon, place, country, events, onEvent, start, 
       )}
       {tab === "sos" && <SosView lat={lat} lon={lon} place={place} />}
       {tab === "aid" && <AidView onNumbers={() => setTab("numbers")} />}
+      {tab === "forecast" && <OutlookView lat={lat} lon={lon} place={place} />}
+      {tab === "card" && <CardView />}
       {tab === "nearby" && <NearbyView lat={lat} lon={lon} place={place} onMap={onMap} />}
       {tab === "places" && <PlacesView lat={lat} lon={lon} place={place} events={events} onEvent={onEvent} />}
 

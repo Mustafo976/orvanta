@@ -18,7 +18,11 @@ type Step = {
 async function series(lat: number, lon: number): Promise<Step[]> {
   const res = await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}`, { headers: HEADERS, next: { revalidate: 1800 } });
   if (!res.ok) throw new Error(String(res.status));
-  return (await res.json()).properties.timeseries;
+  const steps: Step[] = (await res.json()).properties.timeseries;
+  // A cached answer may be hours old, so the hours already gone are dropped: the first one is then "now".
+  const ahead = steps.filter((s) => Date.parse(s.time) > Date.now() - 3600000);
+  if (!ahead.length) throw new Error("Outdated answer");
+  return ahead;
 }
 
 /** MET's weather symbols written as the WMO codes the rest of the site uses. */
@@ -68,6 +72,21 @@ export async function GET(req: NextRequest) {
     const lat = Number(sp.get("lat")), lon = Number(sp.get("lon"));
     if (!sp.has("lat") || !valid(lat, lon)) return NextResponse.json({ error: "Invalid coordinates." }, { status: 400 });
     const steps = await series(lat, lon);
+    // Hour by hour, for the forecast and warnings when the usual source does not answer.
+    if (sp.get("hourly")) {
+      const offset = Math.round(lon / 15) * 3600;
+      const hours = steps.filter((s) => s.data.next_1_hours).map((s) => {
+        const c = now(s), d = s.data.instant.details;
+        const local = new Date(Date.parse(s.time) + offset * 1000).toISOString().slice(0, 16);
+        const rain = c.precipitation ?? 0, snowing = c.weather_code === 73;
+        return {
+          time: local, temp: c.temperature_2m, feels: c.apparent_temperature ?? c.temperature_2m, rain, chance: null, snow: snowing ? rain : 0, code: c.weather_code ?? 0,
+          gust: d.wind_speed_of_gust === undefined ? null : Math.round(d.wind_speed_of_gust * 3.6), wind: c.wind_speed_10m, visibility: null,
+          uv: d.ultraviolet_index_clear_sky ?? null, pressure: c.pressure_msl, humidity: c.relative_humidity_2m, soilTemp: null, soilMoisture: null, evaporation: null,
+        };
+      });
+      return NextResponse.json({ offset, hours }, { headers: { "Cache-Control": "public, s-maxage=1800" } });
+    }
     // Days are counted by the sun at this longitude, close enough to local time for a daily range.
     const shift = Math.round(lon / 15) * 3600000;
     const days = new Map<string, { date: string; code: number | null; max: number; min: number; precip: number; uv: number }>();

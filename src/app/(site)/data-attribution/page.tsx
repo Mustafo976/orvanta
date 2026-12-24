@@ -21,7 +21,7 @@ export default async function DataAttributionPage() {
           <p className="mb-4">{tr("d.noncommercial")}</p>
           <ul className="space-y-2">
             {[
-              ["Open-Meteo (CC BY 4.0): forecast, ERA5, air quality", "https://open-meteo.com/"],
+              ["Open-Meteo (CC BY 4.0): forecast, ERA5; air quality from Copernicus Atmosphere Monitoring Service (CAMS)", "https://open-meteo.com/"],
               ["NOAA / CIRES / DOE 20th Century Reanalysis v3, via NOAA PSL", "https://psl.noaa.gov/data/gridded/data.20thC_ReanV3.html"],
               ["NOAA NCEI Hazard Event Database", "https://www.ngdc.noaa.gov/hazel/view/hazards/earthquake/search"],
               ["NOAA NCEI Climate at a Glance / NASA GISTEMP", "https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/"],

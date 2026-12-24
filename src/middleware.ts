@@ -1,5 +1,6 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { ACCOUNTS_ENABLED } from "@/lib/config";
+import { contentSecurityPolicy } from "@/lib/csp";
 import { updateSession } from "@/lib/supabase/middleware";
 
 // A brake against runaway scripts. The count lives in each server instance, so it limits
@@ -22,15 +23,24 @@ export async function middleware(request: NextRequest) {
     if (tooMany(`${ip}|${heavy ? "ndvi" : "api"}`, heavy ? 6 : 120)) {
       return NextResponse.json({ error: "Too many requests. Please wait a minute." }, { status: 429, headers: { "Retry-After": "60" } });
     }
-    return NextResponse.next();
+    const passed = NextResponse.next();
+    passed.headers.set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+    return passed;
   }
+  const nonce = btoa(crypto.randomUUID());
+  const csp = contentSecurityPolicy(nonce);
   if (!ACCOUNTS_ENABLED) {
     if (path === "/account" || path.startsWith("/account/") || path.startsWith("/auth/")) {
       return NextResponse.redirect(new URL("/", request.url));
     }
-    return NextResponse.next();
   }
-  return await updateSession(request);
+  // Next.js reads the nonce from the request header and puts it on its own scripts.
+  const headers = new Headers(request.headers);
+  headers.set("x-nonce", nonce);
+  headers.set("Content-Security-Policy", csp);
+  const response = ACCOUNTS_ENABLED ? await updateSession(new NextRequest(request, { headers })) : NextResponse.next({ request: { headers } });
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
 }
 
 export const config = {

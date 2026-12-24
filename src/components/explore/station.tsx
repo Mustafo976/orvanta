@@ -88,6 +88,9 @@ export function StationPanel({ lat, lon, place, events, onSelect, onSave, onShar
           {stat(t("y.dust"), value(a, "dust", " µg/m³"))}
         </div>
       )}
+      {a && (
+        <p className="ov-source" dir="ltr"><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a> · Copernicus Atmosphere Monitoring Service information 2026</p>
+      )}
 
       <h3>{t("y.nearEvents")}</h3>
       <div className="ov-chips" dir="ltr">

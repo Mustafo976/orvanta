@@ -14,7 +14,7 @@ export function Footer() {
           <div className="lg:col-span-5">
             <Image src="/logo-orvanta.svg" alt="ORVANTA" width={220} height={50} className="h-10 w-auto mb-6" />
             <p className="text-[15px] leading-7 text-[#41524a] max-w-md">{t("footer.tagline")}</p>
-            <p className="mt-6 text-[13px] leading-6 text-[#5f7268] max-w-md">{t("footer.independent")}</p>
+            <p className="mt-6 text-[13px] leading-6 text-[#4f6158] max-w-md">{t("footer.independent")}</p>
           </div>
           <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-8">
             <div>
@@ -59,8 +59,8 @@ export function Footer() {
           </div>
         </div>
         <hr className="hairline my-2" />
-        <div className="flex flex-col md:flex-row justify-between gap-4 text-[12px] text-[#5f7268] tracking-[0.01em] pt-6">
-          <p>© {new Date().getFullYear()} ORVANTA. {t("footer.builtBy")}</p>
+        <div className="flex flex-col md:flex-row justify-between gap-4 text-[12px] text-[#4f6158] tracking-[0.01em] pt-6">
+          <p>© {new Date().getFullYear()} ORVANTA.</p>
           <p>{t("footer.credit")}</p>
         </div>
       </div>

@@ -42,7 +42,7 @@ Data, maps and services. Generated from src/lib/sources.ts; terms read on 24 Dec
 - Use: Forecast, ERA5 history, air (CAMS), sea
 - Terms: CC BY 4.0; free API for non-commercial use only
 - Source: https://open-meteo.com/en/licence
-- Credit: Weather data by Open-Meteo.com. Air quality: Copernicus Atmosphere Monitoring Service (CAMS). Place search uses GeoNames data (CC BY 4.0).
+- Credit: Weather data by Open-Meteo.com. Air quality: generated using Copernicus Atmosphere Monitoring Service information 2026; neither the European Commission nor ECMWF is responsible for its use. Place search uses GeoNames data (CC BY 4.0).
 
 ## MET Norway
 - Use: Spare forecast
@@ -84,7 +84,7 @@ Data, maps and services. Generated from src/lib/sources.ts; terms read on 24 Dec
 - Use: Past disasters, global temperature
 - Terms: US government data
 - Source: https://www.ncei.noaa.gov/
-- Credit: NOAA National Centers for Environmental Information
+- Credit: NOAA National Centers for Environmental Information. NCEI/WDS Global Significant Earthquake Database, doi:10.7289/V5TD9V7K
 
 ## NOAA 20th Century Reanalysis v3
 - Use: Temperature since 1850
@@ -96,7 +96,7 @@ Data, maps and services. Generated from src/lib/sources.ts; terms read on 24 Dec
 - Use: Global temperature
 - Terms: NASA open data
 - Source: https://data.giss.nasa.gov/gistemp/
-- Credit: GISTEMP Team, NASA Goddard Institute for Space Studies
+- Credit: GISTEMP Team, NASA Goddard Institute for Space Studies Cite: GISTEMP Team, GISS Surface Temperature Analysis (GISTEMP), NASA Goddard Institute for Space Studies, data.giss.nasa.gov/gistemp/; Lenssen et al. (2024), doi:10.1029/2023JD040179.
 
 ## NOAA GML
 - Use: Carbon dioxide and methane
@@ -117,7 +117,7 @@ Data, maps and services. Generated from src/lib/sources.ts; terms read on 24 Dec
 - Credit: NOAA Space Weather Prediction Center
 
 ## NASA/JPL CNEOS
-- Use: Asteroids and meteors (off until a contact address is set)
+- Use: Asteroids and meteors (server only, one request at a time, cached)
 - Terms: JPL API terms
 - Source: https://ssd-api.jpl.nasa.gov/doc/
 - Credit: NASA/JPL-Caltech CNEOS

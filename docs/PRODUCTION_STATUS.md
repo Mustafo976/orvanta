@@ -1,5 +1,16 @@
 # ORVANTA — Production Status
 
+## Current: 1.7.0 (24 December 2026)
+- Live: <https://orvanta-blush.vercel.app>. Guest access only; registration disabled in Supabase.
+- Per-request script nonces (CSP), API rate limit at the edge, first-aid text hidden pending qualified review.
+- Contact mailbox configured; it has not been confirmed as monitored. No operator has been appointed.
+- Source and licence register: [LICENSES.md](LICENSES.md).
+- **Not ready for public announcement:** an adult operator and professional legal review are still needed.
+
+---
+
+## History (19 December 2026, outdated: accounts and Google sign-in are now switched off)
+
 Last updated: 2026-12-19 (final)
 
 ## Infrastructure
@@ -8,7 +19,7 @@ Last updated: 2026-12-19 (final)
 | --- | --- | --- |
 | Local folder | Complete | `~/Projects/orvanta` |
 | Independent codebase | Complete | Next.js 16 + TypeScript, no EduBridge code reused |
-| GitHub repo | Complete | <https://github.com/Mustafo976/orvanta> |
+| GitHub repo | Complete | this repository |
 | Supabase project | Created | `orvanta`, ref `zcstrxcuinuuhbbfddhy`, region `eu-central-1`, plan: free org `BrightMinds` |
 | Supabase schema | Applied | Migration `202612190001_init.sql` executed; 8 tables verified |
 | RLS | Applied | All tables RLS-enabled; own-row policies verified |

@@ -736,7 +736,7 @@ function Workspace({ userId }: { userId: string | null }) {
             </>
           )}
           {(["summary", "monthly", "report", "audit", "error", "settings"] as string[]).includes(panel) && <ResearchPanel id={panel as ResearchPanelId} research={research} />}
-          {WEATHER_PANELS.includes(panel) && <p className="ov-source"><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Weather data by Open-Meteo.com</a> (CC BY 4.0){panel === "forecast" ? " · CAMS" : ""}</p>}
+          {WEATHER_PANELS.includes(panel) && <p className="ov-source"><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Weather data by Open-Meteo.com</a> (CC BY 4.0){panel === "forecast" ? " · Generated using Copernicus Atmosphere Monitoring Service information 2026" : ""}</p>}
         </Modal>
       )}
     </div>

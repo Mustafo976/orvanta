@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { CONTACT_EMAIL, USER_AGENT } from "@/lib/config";
+import { jplFetch } from "@/lib/data/jpl";
 
 // Near-Earth objects (NASA/JPL, asked from the server and cached) and the Sun (NOAA SWPC).
 export const runtime = "nodejs";
@@ -18,7 +19,7 @@ const AU_KM = 149597870.7;
 export async function GET() {
   const [cad, flares, kp] = await Promise.allSettled([
     // JPL asks every caller to leave a contact address; without one we do not call.
-    CONTACT_EMAIL ? json("https://ssd-api.jpl.nasa.gov/cad.api?date-min=now&date-max=%2B30&dist-max=10LD&sort=date", 21600) : Promise.reject(new Error("off")),
+    CONTACT_EMAIL ? jplFetch("https://ssd-api.jpl.nasa.gov/cad.api?date-min=now&date-max=%2B30&dist-max=10LD&sort=date").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }) : Promise.reject(new Error("off")),
     json("https://services.swpc.noaa.gov/json/goes/primary/xray-flares-7-day.json", 1800),
     json("https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json", 1800),
   ]);

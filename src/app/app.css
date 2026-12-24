@@ -62,7 +62,7 @@
 
 .ov-side { position: absolute; z-index: 550; right: 8px; top: 62px; display: flex; flex-direction: column; }
 .ov-side button { position: relative; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; margin-bottom: 8px; border: 1px solid var(--ov-line); border-radius: 12px; background: #fff; color: var(--ov-green); box-shadow: 0 4px 12px rgba(20,40,30,0.14); cursor: pointer; }
-.ov-side em { position: absolute; top: -5px; right: -5px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: #d94f2a; color: #fff; font-size: 10px; line-height: 18px; font-style: normal; font-weight: 700; }
+.ov-side em { position: absolute; top: -5px; right: -5px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: #b8401f; color: #fff; font-size: 10px; line-height: 18px; font-style: normal; font-weight: 700; }
 
 .ov-busy, .ov-toast { position: absolute; z-index: 560; left: 50%; transform: translateX(-50%); border-radius: 99px; font-size: 12px; box-shadow: 0 4px 14px rgba(20,40,30,0.18); }
 .ov-busy { bottom: calc(var(--ov-tabs) + var(--ov-time) + 16px); bottom: calc(var(--ov-tabs) + var(--ov-time) + 16px + env(safe-area-inset-bottom, 0px)); padding: 5px 12px; background: #fff; color: var(--ov-mute); white-space: nowrap; }

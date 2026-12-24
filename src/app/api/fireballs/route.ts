@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { CONTACT_EMAIL, USER_AGENT } from "@/lib/config";
+import { CONTACT_EMAIL } from "@/lib/config";
+import { jplFetch } from "@/lib/data/jpl";
 
 // Bright meteors seen by US government sensors (NASA/JPL CNEOS Fireball API). Asked from our
 // server only and cached, as its fair use policy requires.
@@ -17,7 +18,7 @@ export async function GET(req: NextRequest) {
   // JPL asks every caller to leave a contact address; without one we do not call.
   if (!CONTACT_EMAIL) return NextResponse.json({ events: [], disabled: true });
   try {
-    const res = await fetch(`https://ssd-api.jpl.nasa.gov/fireball.api?date-min=${start}&date-max=${end}T23:59:59&req-loc=true`, { headers: { "User-Agent": USER_AGENT }, next: { revalidate: 21600 }, signal: AbortSignal.timeout(20000) });
+    const res = await jplFetch(`https://ssd-api.jpl.nasa.gov/fireball.api?date-min=${start}&date-max=${end}T23:59:59&req-loc=true`);
     if (!res.ok) throw new Error(String(res.status));
     const d = (await res.json()) as { fields?: string[]; data?: (string | null)[][] };
     const at = (row: (string | null)[], name: string) => row[d.fields?.indexOf(name) ?? -1] ?? null;

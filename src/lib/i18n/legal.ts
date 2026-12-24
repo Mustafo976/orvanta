@@ -19,11 +19,12 @@ export const LEGAL: Record<Locale, LegalText> = {
     noEmail: "A private contact address has not been set up yet. Until it is, please do not post personal data anywhere public to reach us. You can erase everything on your device with the button on the Privacy page.",
     contact: [
       ["Privacy requests", "Send questions about your data, deletion requests and complaints privately to the address above. Never put personal data in a public issue."],
-      ["Bugs and copyright", "Technical bugs without personal data may be reported at https://github.com/Mustafo976/orvanta/issues. For a copyright concern, write to the address above with the page and the material."],
+      ["Bugs and copyright", "Send technical bugs and copyright concerns to the address above, with the page and the material."],
       ["Accounts created earlier", "Accounts are switched off. To have an earlier account and its saved data deleted, write from that e-mail address."],
+      ["What happens to your message", "The address above is a free e-mail mailbox run by Google. Your address and message reach it and are used only to answer you. No reply time is promised. Do not send health details or documents."],
     ],
     privacy: [
-      ["Who runs ORVANTA", "ORVANTA is an independent, non-commercial educational project built by Mustafo Nigmanjonov. It is not a company or a government service. The legal details and country of the responsible operator have not been published yet."],
+      ["Who runs ORVANTA", "ORVANTA is an independent, non-commercial educational project. It is not a company or a government service. The legal details and country of the responsible operator have not been published yet."],
       ["No account needed", "Registration and sign-in are switched off. The site keeps no database of its visitors. Data of accounts created earlier stays in Supabase, is not used, and is deleted on request."],
       ["What reaches the servers", "Like any website, the hosting provider (Vercel) receives your IP address, browser type and the addresses requested, which can contain rounded coordinates and search words, and keeps logs under its own terms. The site counts requests per IP address in memory for one minute to stop abuse."],
       ["Your location", "GPS is asked only after you press a button that needs it, and the site works without it. If GPS is unavailable or refused after you press “My location”, the hosting provider estimates a rough place from your IP address and the site tells you it is approximate.", "Coordinates of the chosen point are sent to the services below to answer you. Addresses and shared links carry them rounded to about 1 km. The SOS message contains your precise position only if you send it yourself."],
@@ -53,11 +54,12 @@ export const LEGAL: Record<Locale, LegalText> = {
     noEmail: "Приватный адрес для связи пока не настроен. Пока его нет, не публикуйте личные данные в открытых местах, чтобы связаться с нами. Всё на своём устройстве вы можете стереть кнопкой на странице приватности.",
     contact: [
       ["Запросы о данных", "Вопросы о данных, просьбы об удалении и жалобы отправляйте лично на адрес выше. Никогда не пишите личные данные в открытых обсуждениях."],
-      ["Ошибки и авторские права", "Технические ошибки без личных данных можно сообщить на https://github.com/Mustafo976/orvanta/issues. По авторским правам напишите на адрес выше, указав страницу и материал."],
+      ["Ошибки и авторские права", "Об ошибках и авторских правах пишите на адрес выше, указав страницу и материал."],
       ["Ранее созданные аккаунты", "Аккаунты отключены. Чтобы удалить старый аккаунт и сохранённое в нём, напишите с той же почты."],
+      ["Что происходит с вашим письмом", "Адрес выше — бесплатный почтовый ящик Google. Ваш адрес и письмо попадают туда и используются только для ответа. Срок ответа не обещается. Не присылайте сведения о здоровье и документы."],
     ],
     privacy: [
-      ["Кто ведёт ORVANTA", "ORVANTA — независимый некоммерческий учебный проект, который сделал Мустафо Нигманжонов. Это не компания и не государственная служба. Юридические сведения и страна ответственного оператора пока не опубликованы."],
+      ["Кто ведёт ORVANTA", "ORVANTA — независимый некоммерческий учебный проект. Это не компания и не государственная служба. Юридические сведения и страна ответственного оператора пока не опубликованы."],
       ["Аккаунт не нужен", "Регистрация и вход отключены. Сайт не ведёт базу своих посетителей. Данные ранее созданных аккаунтов остаются в Supabase, не используются и удаляются по просьбе."],
       ["Что получают серверы", "Как любой сайт, хостинг (Vercel) получает ваш IP-адрес, тип браузера и запрошенные адреса, в которых могут быть округлённые координаты и слова поиска, и хранит журналы по своим правилам. Сайт одну минуту считает в памяти запросы с одного IP, чтобы не допустить злоупотреблений."],
       ["Ваше местоположение", "GPS запрашивается только после нажатия кнопки, которой он нужен, и без него сайт работает. Если после нажатия «Моё место» GPS недоступен или запрещён, хостинг примерно определяет место по IP-адресу, и сайт сообщает, что оно приблизительное.", "Координаты выбранной точки передаются службам ниже, чтобы ответить вам. В адресе страницы и ссылках они округлены примерно до 1 км. Точное место есть в сообщении SOS только если вы сами его отправите."],
@@ -87,11 +89,12 @@ export const LEGAL: Record<Locale, LegalText> = {
     noEmail: "Shaxsiy aloqa manzili hali o‘rnatilmagan. Ungacha biz bilan bog‘lanish uchun shaxsiy ma’lumotlarni ochiq joyda e’lon qilmang. Qurilmangizdagi hamma narsani maxfiylik sahifasidagi tugma bilan o‘chirishingiz mumkin.",
     contact: [
       ["Ma’lumotlar bo‘yicha so‘rovlar", "Savol, o‘chirish so‘rovi va shikoyatlarni yuqoridagi manzilga shaxsan yuboring. Ochiq muhokamalarga shaxsiy ma’lumot yozmang."],
-      ["Xatolar va mualliflik huquqi", "Shaxsiy ma’lumotsiz texnik xatolarni https://github.com/Mustafo976/orvanta/issues sahifasida bildirish mumkin. Mualliflik huquqi bo‘yicha yuqoridagi manzilga sahifa va materialni ko‘rsatib yozing."],
+      ["Xatolar va mualliflik huquqi", "Xatolar va mualliflik huquqi bo‘yicha sahifa va materialni ko‘rsatib, yuqoridagi manzilga yozing."],
       ["Avval ochilgan hisoblar", "Hisoblar o‘chirib qo‘yilgan. Eski hisob va undagi ma’lumotlarni o‘chirish uchun o‘sha pochtadan yozing."],
+      ["Xatingiz bilan nima bo‘ladi", "Yuqoridagi manzil Google’ning bepul pochta qutisi. Manzilingiz va xatingiz unga boradi va faqat javob berish uchun ishlatiladi. Javob muddati va’da qilinmaydi. Sog‘liq ma’lumotlari va hujjat yubormang."],
     ],
     privacy: [
-      ["ORVANTAni kim yuritadi", "ORVANTA — Mustafo Nigmanjonov yaratgan mustaqil, notijorat o‘quv loyihasi. Bu kompaniya yoki davlat xizmati emas. Mas’ul operatorning huquqiy ma’lumotlari va mamlakati hali e’lon qilinmagan."],
+      ["ORVANTAni kim yuritadi", "ORVANTA — mustaqil, notijorat o‘quv loyihasi. Bu kompaniya yoki davlat xizmati emas. Mas’ul operatorning huquqiy ma’lumotlari va mamlakati hali e’lon qilinmagan."],
       ["Hisob kerak emas", "Ro‘yxatdan o‘tish va kirish o‘chirilgan. Sayt tashrif buyuruvchilar bazasini yuritmaydi. Avval ochilgan hisoblar ma’lumoti Supabase’da qoladi, ishlatilmaydi va so‘rov bo‘yicha o‘chiriladi."],
       ["Serverlarga nima boradi", "Har qanday sayt kabi, xosting (Vercel) IP manzilingiz, brauzer turi va so‘ralgan manzillarni oladi (ularda yaxlitlangan koordinata va qidiruv so‘zlari bo‘lishi mumkin) va o‘z qoidalariga ko‘ra jurnal saqlaydi. Sayt suiiste’molning oldini olish uchun bir IP so‘rovlarini bir daqiqa xotirada sanaydi."],
       ["Joylashuvingiz", "GPS faqat unga muhtoj tugmani bosganingizdan keyin so‘raladi, usiz ham sayt ishlaydi. «Mening joyim» bosilgach GPS ishlamasa yoki rad etilsa, xosting IP manzil bo‘yicha taxminiy joyni aniqlaydi va sayt buni taxminiy deb aytadi.", "Tanlangan nuqta koordinatalari javob berish uchun quyidagi xizmatlarga yuboriladi. Sahifa manzili va havolalarda ular taxminan 1 km gacha yaxlitlanadi. Aniq joyingiz SOS xabarida faqat uni o‘zingiz yuborsangiz bo‘ladi."],
@@ -121,11 +124,12 @@ export const LEGAL: Record<Locale, LegalText> = {
     noEmail: "尚未设置私密联系地址。在此之前，请不要为了联系我们而在公开场所发布个人数据。您可以用隐私页面上的按钮清除本设备上的全部数据。",
     contact: [
       ["数据请求", "有关数据的问题、删除请求和投诉，请私下发送到上述地址。切勿在公开讨论中填写个人数据。"],
-      ["故障与版权", "不含个人数据的技术故障可在 https://github.com/Mustafo976/orvanta/issues 报告。版权问题请写信到上述地址，并注明页面和内容。"],
+      ["故障与版权", "技术故障和版权问题请发送到上述邮箱，并注明页面和内容。"],
       ["以前创建的账户", "账户功能已关闭。如需删除以前的账户及其保存的数据，请用该邮箱写信。"],
+      ["您的邮件会怎样处理", "上述地址是 Google 运营的免费邮箱。您的邮箱地址和邮件会进入该邮箱，仅用于回复您。不承诺回复时限。请勿发送健康信息或证件。"],
     ],
     privacy: [
-      ["谁运营 ORVANTA", "ORVANTA 是 Mustafo Nigmanjonov 制作的独立、非商业教育项目，不是公司或政府服务。负责运营者的法律信息和所在国家尚未公布。"],
+      ["谁运营 ORVANTA", "ORVANTA 是独立、非商业教育项目，不是公司或政府服务。负责运营者的法律信息和所在国家尚未公布。"],
       ["无需账户", "注册和登录已关闭。本站不建立访客数据库。以前创建的账户数据保存在 Supabase，不再使用，可应要求删除。"],
       ["服务器收到什么", "与任何网站一样，托管商（Vercel）会收到您的 IP 地址、浏览器类型和请求的网址（可能包含取整后的坐标和搜索词），并按其条款保存日志。本站在内存中按 IP 统计一分钟内的请求以防滥用。"],
       ["您的位置", "只有当您点击需要定位的按钮后才请求 GPS，不授权也能使用本站。若点击“我的位置”后 GPS 不可用或被拒绝，托管商会根据 IP 地址估算大致位置，网站会说明这是大致位置。", "所选地点的坐标会发送给下列服务以回应您。网页地址和分享链接中的坐标精确到约1公里。只有当您自己发送 SOS 信息时，其中才包含精确位置。"],
@@ -155,11 +159,12 @@ export const LEGAL: Record<Locale, LegalText> = {
     noEmail: "Todavía no hay una dirección de contacto privada. Mientras tanto, no publique datos personales en lugares públicos para contactarnos. Puede borrar todo lo de su dispositivo con el botón de la página de privacidad.",
     contact: [
       ["Solicitudes de privacidad", "Envíe en privado a la dirección anterior sus preguntas, solicitudes de borrado y quejas. No ponga datos personales en una incidencia pública."],
-      ["Errores y derechos de autor", "Los errores técnicos sin datos personales pueden comunicarse en https://github.com/Mustafo976/orvanta/issues. Por derechos de autor, escriba a la dirección indicando la página y el material."],
+      ["Errores y derechos de autor", "Envía los errores técnicos y las cuestiones de derechos de autor a la dirección de arriba, indicando la página y el material."],
       ["Cuentas anteriores", "Las cuentas están desactivadas. Para borrar una cuenta anterior y sus datos, escriba desde ese correo."],
+      ["Qué pasa con su mensaje", "La dirección de arriba es un buzón gratuito de Google. Su dirección y su mensaje llegan allí y solo se usan para responderle. No se promete un plazo de respuesta. No envíe datos de salud ni documentos."],
     ],
     privacy: [
-      ["Quién gestiona ORVANTA", "ORVANTA es un proyecto educativo independiente y no comercial creado por Mustafo Nigmanjonov. No es una empresa ni un servicio público. Los datos legales y el país del responsable aún no se han publicado."],
+      ["Quién gestiona ORVANTA", "ORVANTA es un proyecto educativo independiente y no comercial. No es una empresa ni un servicio público. Los datos legales y el país del responsable aún no se han publicado."],
       ["Sin cuenta", "El registro y el acceso están desactivados. El sitio no mantiene una base de datos de visitantes. Los datos de cuentas anteriores permanecen en Supabase, no se usan y se borran a petición."],
       ["Qué llega a los servidores", "Como en cualquier web, el alojamiento (Vercel) recibe su IP, el tipo de navegador y las direcciones solicitadas, que pueden contener coordenadas redondeadas y búsquedas, y guarda registros según sus condiciones. El sitio cuenta en memoria las solicitudes por IP durante un minuto contra abusos."],
       ["Su ubicación", "El GPS se pide solo al pulsar un botón que lo necesita, y el sitio funciona sin él. Si tras pulsar «Mi ubicación» el GPS falla o se rechaza, el alojamiento estima un lugar aproximado por su IP y el sitio lo indica.", "Las coordenadas del punto elegido se envían a los servicios siguientes para responderle. En direcciones y enlaces van redondeadas a 1 km aprox. El mensaje SOS lleva su posición exacta solo si usted lo envía."],
@@ -189,11 +194,12 @@ export const LEGAL: Record<Locale, LegalText> = {
     noEmail: "لم يُنشأ بعد عنوان تواصل خاص. إلى ذلك الحين لا تنشر بيانات شخصية في مكان عام للتواصل معنا. يمكنك مسح كل ما على جهازك بالزر في صفحة الخصوصية.",
     contact: [
       ["طلبات الخصوصية", "أرسل أسئلتك وطلبات الحذف والشكاوى بشكل خاص إلى العنوان أعلاه. لا تكتب بيانات شخصية في نقاش عام."],
-      ["الأعطال وحقوق النشر", "يمكن الإبلاغ عن الأعطال التقنية دون بيانات شخصية على https://github.com/Mustafo976/orvanta/issues. لمسائل حقوق النشر اكتب إلى العنوان أعلاه مع تحديد الصفحة والمادة."],
+      ["الأعطال وحقوق النشر", "أرسل الأعطال التقنية وشكاوى حقوق النشر إلى العنوان أعلاه مع ذكر الصفحة والمادة."],
       ["الحسابات السابقة", "الحسابات متوقفة. لحذف حساب سابق وبياناته اكتب من البريد نفسه."],
+      ["ماذا يحدث لرسالتك", "العنوان أعلاه صندوق بريد مجاني تديره Google. يصل إليه عنوانك ورسالتك ولا يُستخدمان إلا للرد عليك. لا نعد بمهلة للرد. لا ترسل معلومات صحية أو مستندات."],
     ],
     privacy: [
-      ["من يدير ORVANTA", "ORVANTA مشروع تعليمي مستقل غير تجاري أنشأه Mustafo Nigmanjonov، وليس شركة ولا خدمة حكومية. لم تُنشر بعد البيانات القانونية للمشغّل المسؤول وبلده."],
+      ["من يدير ORVANTA", "ORVANTA مشروع تعليمي مستقل غير تجاري ، وليس شركة ولا خدمة حكومية. لم تُنشر بعد البيانات القانونية للمشغّل المسؤول وبلده."],
       ["لا حاجة إلى حساب", "التسجيل والدخول متوقفان. لا يحتفظ الموقع بقاعدة بيانات للزوار. بيانات الحسابات السابقة تبقى في Supabase ولا تُستخدم وتُحذف عند الطلب."],
       ["ما يصل إلى الخوادم", "كأي موقع، يتلقى المستضيف (Vercel) عنوان IP ونوع المتصفح والعناوين المطلوبة التي قد تحوي إحداثيات مقرّبة وكلمات بحث، ويحفظ سجلات وفق شروطه. يعدّ الموقع طلبات كل عنوان IP في الذاكرة لدقيقة لمنع الإساءة."],
       ["موقعك", "لا يُطلب GPS إلا بعد ضغطك زرًا يحتاجه، والموقع يعمل دونه. إن ضغطت «موقعي» وتعذّر GPS أو رُفض، يقدّر المستضيف مكانًا تقريبيًا من عنوان IP ويُعلمك الموقع أنه تقريبي.", "تُرسل إحداثيات النقطة المختارة إلى الخدمات أدناه للإجابة. وفي العناوين والروابط تُقرَّب إلى نحو كيلومتر. تحوي رسالة SOS موقعك الدقيق فقط إذا أرسلتها بنفسك."],
@@ -223,11 +229,12 @@ export const LEGAL: Record<Locale, LegalText> = {
     noEmail: "Aucune adresse de contact privée n’est encore configurée. En attendant, ne publiez pas de données personnelles en public pour nous joindre. Le bouton de la page Confidentialité efface tout sur votre appareil.",
     contact: [
       ["Demandes sur vos données", "Envoyez en privé à l’adresse ci-dessus vos questions, demandes d’effacement et réclamations. Jamais de données personnelles dans un ticket public."],
-      ["Bogues et droit d’auteur", "Les bogues sans données personnelles peuvent être signalés sur https://github.com/Mustafo976/orvanta/issues. Pour le droit d’auteur, écrivez à l’adresse en indiquant la page et l’élément."],
+      ["Bogues et droit d’auteur", "Signalez les bogues et les questions de droit d’auteur à l’adresse ci-dessus, en précisant la page et le contenu."],
       ["Comptes créés auparavant", "Les comptes sont désactivés. Pour supprimer un ancien compte et ses données, écrivez depuis cette adresse e-mail."],
+      ["Ce que devient votre message", "L’adresse ci-dessus est une boîte gratuite gérée par Google. Votre adresse et votre message y arrivent et servent uniquement à vous répondre. Aucun délai de réponse n’est promis. N’envoyez ni données de santé ni documents."],
     ],
     privacy: [
-      ["Qui gère ORVANTA", "ORVANTA est un projet éducatif indépendant et non commercial réalisé par Mustafo Nigmanjonov. Ce n’est ni une entreprise ni un service public. Les informations légales et le pays du responsable ne sont pas encore publiés."],
+      ["Qui gère ORVANTA", "ORVANTA est un projet éducatif indépendant et non commercial. Ce n’est ni une entreprise ni un service public. Les informations légales et le pays du responsable ne sont pas encore publiés."],
       ["Sans compte", "L’inscription et la connexion sont désactivées. Le site ne tient pas de base de visiteurs. Les données d’anciens comptes restent chez Supabase, inutilisées, et sont effacées sur demande."],
       ["Ce qui arrive aux serveurs", "Comme tout site, l’hébergeur (Vercel) reçoit votre adresse IP, le type de navigateur et les adresses demandées, qui peuvent contenir des coordonnées arrondies et des recherches, et garde des journaux selon ses conditions. Le site compte en mémoire les requêtes par IP pendant une minute contre les abus."],
       ["Votre position", "Le GPS n’est demandé qu’après un appui sur un bouton qui en a besoin ; le site marche sans. Si après « Ma position » le GPS échoue ou est refusé, l’hébergeur estime un lieu approximatif d’après l’IP et le site le signale.", "Les coordonnées du point choisi sont envoyées aux services ci-dessous pour vous répondre. Dans les adresses et liens elles sont arrondies à environ 1 km. Le message SOS ne contient votre position exacte que si vous l’envoyez."],
@@ -257,11 +264,12 @@ export const LEGAL: Record<Locale, LegalText> = {
     noEmail: "Ainda não há um endereço de contacto privado. Até lá, não publique dados pessoais em locais públicos para nos contactar. O botão na página de privacidade apaga tudo no seu dispositivo.",
     contact: [
       ["Pedidos de privacidade", "Envie em privado para o endereço acima perguntas, pedidos de eliminação e reclamações. Nunca coloque dados pessoais num tópico público."],
-      ["Erros e direitos de autor", "Erros técnicos sem dados pessoais podem ser comunicados em https://github.com/Mustafo976/orvanta/issues. Sobre direitos de autor, escreva indicando a página e o material."],
+      ["Erros e direitos de autor", "Envie erros técnicos e questões de direitos de autor para o endereço acima, indicando a página e o material."],
       ["Contas anteriores", "As contas estão desligadas. Para apagar uma conta anterior e os seus dados, escreva a partir desse e-mail."],
+      ["O que acontece à sua mensagem", "O endereço acima é uma caixa de correio gratuita gerida pela Google. O seu endereço e a mensagem chegam lá e servem apenas para responder. Não se promete prazo de resposta. Não envie dados de saúde nem documentos."],
     ],
     privacy: [
-      ["Quem gere o ORVANTA", "O ORVANTA é um projeto educativo independente e não comercial criado por Mustafo Nigmanjonov. Não é empresa nem serviço público. Os dados legais e o país do responsável ainda não foram publicados."],
+      ["Quem gere o ORVANTA", "O ORVANTA é um projeto educativo independente e não comercial. Não é empresa nem serviço público. Os dados legais e o país do responsável ainda não foram publicados."],
       ["Sem conta", "O registo e o início de sessão estão desligados. O site não mantém base de dados de visitantes. Dados de contas anteriores ficam no Supabase, não são usados e são apagados a pedido."],
       ["O que chega aos servidores", "Como em qualquer site, o alojamento (Vercel) recebe o seu IP, o tipo de navegador e os endereços pedidos, que podem conter coordenadas arredondadas e pesquisas, e guarda registos segundo as suas condições. O site conta em memória os pedidos por IP durante um minuto contra abusos."],
       ["A sua localização", "O GPS só é pedido depois de premir um botão que precisa dele; o site funciona sem. Se após «A minha localização» o GPS falhar ou for recusado, o alojamento estima um local aproximado pelo IP e o site avisa.", "As coordenadas do ponto escolhido são enviadas aos serviços abaixo para lhe responder. Em endereços e ligações vão arredondadas a cerca de 1 km. A mensagem SOS só leva a posição exata se a enviar."],
@@ -291,11 +299,12 @@ export const LEGAL: Record<Locale, LegalText> = {
     noEmail: "निजी संपर्क पता अभी तय नहीं हुआ है। तब तक हमसे संपर्क के लिए निजी जानकारी सार्वजनिक जगह पर न डालें। गोपनीयता पृष्ठ के बटन से अपने उपकरण का सब कुछ मिटा सकते हैं।",
     contact: [
       ["डेटा संबंधी अनुरोध", "प्रश्न, हटाने के अनुरोध और शिकायतें ऊपर के पते पर निजी रूप से भेजें। सार्वजनिक चर्चा में निजी जानकारी न लिखें।"],
-      ["त्रुटियाँ और कॉपीराइट", "निजी जानकारी के बिना तकनीकी त्रुटि https://github.com/Mustafo976/orvanta/issues पर बताई जा सकती है। कॉपीराइट के लिए पृष्ठ और सामग्री बताकर ऊपर के पते पर लिखें।"],
+      ["त्रुटियाँ और कॉपीराइट", "तकनीकी त्रुटियाँ और कॉपीराइट संबंधी बातें पृष्ठ और सामग्री बताकर ऊपर दिए पते पर भेजें।"],
       ["पहले बने खाते", "खाते बंद हैं। पुराना खाता और उसका डेटा हटाने के लिए उसी ईमेल से लिखें।"],
+      ["आपके संदेश का क्या होता है", "ऊपर दिया पता Google का मुफ़्त मेलबॉक्स है। आपका पता और संदेश वहीं पहुँचते हैं और केवल उत्तर देने के लिए उपयोग होते हैं। उत्तर की कोई समय-सीमा नहीं दी जाती। स्वास्थ्य जानकारी या दस्तावेज़ न भेजें।"],
     ],
     privacy: [
-      ["ORVANTA कौन चलाता है", "ORVANTA, Mustafo Nigmanjonov द्वारा बनाया गया स्वतंत्र, गैर-व्यावसायिक शैक्षिक प्रोजेक्ट है। यह कंपनी या सरकारी सेवा नहीं है। ज़िम्मेदार संचालक का कानूनी विवरण और देश अभी प्रकाशित नहीं है।"],
+      ["ORVANTA कौन चलाता है", "ORVANTA,  स्वतंत्र, गैर-व्यावसायिक शैक्षिक प्रोजेक्ट है। यह कंपनी या सरकारी सेवा नहीं है। ज़िम्मेदार संचालक का कानूनी विवरण और देश अभी प्रकाशित नहीं है।"],
       ["खाते की ज़रूरत नहीं", "पंजीकरण और साइन-इन बंद हैं। साइट आगंतुकों का डेटाबेस नहीं रखती। पहले बने खातों का डेटा Supabase में रहता है, उपयोग नहीं होता और अनुरोध पर हटाया जाता है।"],
       ["सर्वर तक क्या पहुँचता है", "हर वेबसाइट की तरह होस्टिंग (Vercel) को आपका IP, ब्राउज़र का प्रकार और माँगे गए पते मिलते हैं (जिनमें गोल किए निर्देशांक और खोज शब्द हो सकते हैं), और वह अपनी शर्तों के अनुसार लॉग रखती है। दुरुपयोग रोकने के लिए साइट एक मिनट तक प्रति IP अनुरोध गिनती है।"],
       ["आपका स्थान", "GPS केवल उसकी ज़रूरत वाला बटन दबाने पर माँगा जाता है; उसके बिना भी साइट चलती है। “मेरा स्थान” दबाने पर GPS न मिले या मना हो, तो होस्टिंग IP से अनुमानित जगह निकालती है और साइट बताती है कि वह अनुमानित है।", "चुने गए बिंदु के निर्देशांक उत्तर देने के लिए नीचे की सेवाओं को जाते हैं। पते और लिंक में वे लगभग 1 किमी तक गोल होते हैं। SOS संदेश में सटीक स्थान तभी जाता है जब आप स्वयं भेजें।"],
@@ -325,11 +334,12 @@ export const LEGAL: Record<Locale, LegalText> = {
     noEmail: "Chưa thiết lập địa chỉ liên hệ riêng tư. Trong khi đó, đừng đăng dữ liệu cá nhân ở nơi công khai để liên hệ. Nút ở trang Quyền riêng tư xóa mọi thứ trên thiết bị của bạn.",
     contact: [
       ["Yêu cầu về dữ liệu", "Gửi riêng câu hỏi, yêu cầu xóa và khiếu nại tới địa chỉ trên. Không ghi dữ liệu cá nhân vào chỗ thảo luận công khai."],
-      ["Lỗi và bản quyền", "Lỗi kỹ thuật không kèm dữ liệu cá nhân có thể báo tại https://github.com/Mustafo976/orvanta/issues. Về bản quyền, hãy viết tới địa chỉ trên, nêu trang và nội dung."],
+      ["Lỗi và bản quyền", "Gửi lỗi kỹ thuật và vấn đề bản quyền đến địa chỉ trên, kèm trang và nội dung liên quan."],
       ["Tài khoản đã tạo trước đây", "Tài khoản đang tắt. Để xóa tài khoản cũ và dữ liệu, hãy viết từ email đó."],
+      ["Thư của bạn được xử lý thế nào", "Địa chỉ trên là hộp thư miễn phí do Google vận hành. Địa chỉ và nội dung thư của bạn đến đó và chỉ dùng để trả lời. Không cam kết thời hạn phản hồi. Đừng gửi thông tin sức khỏe hay giấy tờ."],
     ],
     privacy: [
-      ["Ai vận hành ORVANTA", "ORVANTA là dự án giáo dục độc lập, phi thương mại do Mustafo Nigmanjonov xây dựng, không phải công ty hay dịch vụ nhà nước. Thông tin pháp lý và quốc gia của người chịu trách nhiệm chưa được công bố."],
+      ["Ai vận hành ORVANTA", "ORVANTA là dự án giáo dục độc lập, phi thương mại, không phải công ty hay dịch vụ nhà nước. Thông tin pháp lý và quốc gia của người chịu trách nhiệm chưa được công bố."],
       ["Không cần tài khoản", "Đăng ký và đăng nhập đang tắt. Trang không lưu cơ sở dữ liệu khách truy cập. Dữ liệu tài khoản cũ nằm ở Supabase, không được dùng và sẽ xóa khi được yêu cầu."],
       ["Máy chủ nhận gì", "Như mọi trang web, nhà cung cấp lưu trữ (Vercel) nhận địa chỉ IP, loại trình duyệt và địa chỉ được yêu cầu (có thể chứa tọa độ làm tròn và từ tìm kiếm) và lưu nhật ký theo điều khoản của họ. Trang đếm yêu cầu theo IP trong bộ nhớ một phút để chống lạm dụng."],
       ["Vị trí của bạn", "GPS chỉ được hỏi sau khi bạn bấm nút cần đến nó; không cho phép vẫn dùng được. Nếu bấm “Vị trí của tôi” mà GPS không có hoặc bị từ chối, nhà cung cấp ước đoán nơi gần đúng theo IP và trang sẽ báo là gần đúng.", "Tọa độ điểm đã chọn được gửi tới các dịch vụ dưới đây để trả lời bạn. Trong địa chỉ và liên kết chúng được làm tròn khoảng 1 km. Tin SOS chỉ chứa vị trí chính xác khi chính bạn gửi."],

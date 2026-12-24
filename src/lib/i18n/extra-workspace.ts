@@ -113,7 +113,6 @@ export const WORKSPACE_EXTRA: Record<Locale, Dict> = {
     "i18n.selectLanguage": "Choose your interface language",
     "nav.openMenu": "Open menu",
     "nav.closeMenu": "Close menu",
-    "footer.builtBy": "Built by Mustafo Nigmanjonov.",
   },
   zh: {
     "workspace.presetTashkent": "乌兹别克斯坦塔什干地区",
@@ -225,7 +224,6 @@ export const WORKSPACE_EXTRA: Record<Locale, Dict> = {
     "i18n.selectLanguage": "选择界面语言",
     "nav.openMenu": "打开菜单",
     "nav.closeMenu": "关闭菜单",
-    "footer.builtBy": "由 Mustafo Nigmanjonov 构建。",
   },
   ru: {
     "workspace.presetTashkent": "Ташкентская область, Узбекистан",
@@ -337,7 +335,6 @@ export const WORKSPACE_EXTRA: Record<Locale, Dict> = {
     "i18n.selectLanguage": "Выберите язык интерфейса",
     "nav.openMenu": "Открыть меню",
     "nav.closeMenu": "Закрыть меню",
-    "footer.builtBy": "Создано Mustafo Nigmanjonov.",
   },
   uz: {
     "workspace.presetTashkent": "Toshkent viloyati, O‘zbekiston",
@@ -449,7 +446,6 @@ export const WORKSPACE_EXTRA: Record<Locale, Dict> = {
     "i18n.selectLanguage": "Interfeys tilini tanlang",
     "nav.openMenu": "Menyni ochish",
     "nav.closeMenu": "Menyni yopish",
-    "footer.builtBy": "Mustafo Nigmanjonov tomonidan yaratilgan.",
   },
   vi: {
     "workspace.presetTashkent": "Vùng Tashkent, Uzbekistan",
@@ -561,7 +557,6 @@ export const WORKSPACE_EXTRA: Record<Locale, Dict> = {
     "i18n.selectLanguage": "Chọn ngôn ngữ giao diện",
     "nav.openMenu": "Mở menu",
     "nav.closeMenu": "Đóng menu",
-    "footer.builtBy": "Xây dựng bởi Mustafo Nigmanjonov.",
   },
   es: {
     "workspace.presetTashkent": "Región de Taskent, Uzbekistán",
@@ -673,7 +668,6 @@ export const WORKSPACE_EXTRA: Record<Locale, Dict> = {
     "i18n.selectLanguage": "Elija el idioma de la interfaz",
     "nav.openMenu": "Abrir menú",
     "nav.closeMenu": "Cerrar menú",
-    "footer.builtBy": "Creado por Mustafo Nigmanjonov.",
   },
   ar: {
     "workspace.presetTashkent": "منطقة طشقند، أوزبكستان",
@@ -785,7 +779,6 @@ export const WORKSPACE_EXTRA: Record<Locale, Dict> = {
     "i18n.selectLanguage": "اختر لغة الواجهة",
     "nav.openMenu": "فتح القائمة",
     "nav.closeMenu": "إغلاق القائمة",
-    "footer.builtBy": "بناء Mustafo Nigmanjonov.",
   },
   fr: {
     "workspace.presetTashkent": "Région de Tachkent, Ouzbékistan",
@@ -897,7 +890,6 @@ export const WORKSPACE_EXTRA: Record<Locale, Dict> = {
     "i18n.selectLanguage": "Choisissez la langue de l'interface",
     "nav.openMenu": "Ouvrir le menu",
     "nav.closeMenu": "Fermer le menu",
-    "footer.builtBy": "Créé par Mustafo Nigmanjonov.",
   },
   pt: {
     "workspace.presetTashkent": "Região de Tashkent, Uzbequistão",
@@ -1009,7 +1001,6 @@ export const WORKSPACE_EXTRA: Record<Locale, Dict> = {
     "i18n.selectLanguage": "Escolha o idioma da interface",
     "nav.openMenu": "Abrir menu",
     "nav.closeMenu": "Fechar menu",
-    "footer.builtBy": "Criado por Mustafo Nigmanjonov.",
   },
   hi: {
     "workspace.presetTashkent": "ताशकेंत क्षेत्र, उज़्बेकिस्तान",
@@ -1121,6 +1112,5 @@ export const WORKSPACE_EXTRA: Record<Locale, Dict> = {
     "i18n.selectLanguage": "इंटरफ़ेस की भाषा चुनें",
     "nav.openMenu": "मेनू खोलें",
     "nav.closeMenu": "मेनू बंद करें",
-    "footer.builtBy": "Mustafo Nigmanjonov द्वारा निर्मित।",
   },
 };

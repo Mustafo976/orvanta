@@ -5,7 +5,7 @@
 
 ORVANTA is an independent Earth-observation and research platform. It combines satellite imagery, open environmental datasets, and transparent methods so people can explore environmental change with evidence rather than speculation.
 
-> This is an independent project built by Mustafo Nigmanjonov. It is not affiliated with, endorsed by, or partnered with NASA, ESA, USGS, or any university.
+> This is an independent project. It is not affiliated with, endorsed by, or partnered with NASA, ESA, USGS, or any university.
 
 ---
 
@@ -51,7 +51,7 @@ ORVANTA is an independent Earth-observation and research platform. It combines s
 ### Install
 
 ```bash
-git clone https://github.com/Mustafo976/orvanta.git
+git clone <repository-url>
 cd orvanta
 npm install
 cp .env.example .env.local
@@ -160,7 +160,7 @@ npx tsc --noEmit # TypeScript check
 
 ## 8. Deployment
 
-The app is deployed on Vercel from the GitHub repository `Mustafo976/orvanta`.
+The app is deployed on Vercel from its GitHub repository.
 
 Production environment variables must be set in **Vercel → Project → Settings → Environment Variables**:
 

@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { CONTACT_EMAIL } from "@/lib/config";
+import { jplFetch } from "@/lib/data/jpl";
 
 // Everything the original source says about one event.
 export const runtime = "nodejs";
@@ -142,7 +144,10 @@ async function ncei(kind: string, id: string): Promise<EventDetail> {
 
 async function fireball(stamp: string): Promise<EventDetail> {
   const day = `${stamp.slice(0, 4)}-${stamp.slice(4, 6)}-${stamp.slice(6, 8)}`;
-  const d = await json(`https://ssd-api.jpl.nasa.gov/fireball.api?date-min=${day}&date-max=${day}T23:59:59&req-loc=true`);
+  if (!CONTACT_EMAIL) throw new Error("Not found.");
+  const res = await jplFetch(`https://ssd-api.jpl.nasa.gov/fireball.api?date-min=${day}&date-max=${day}T23:59:59&req-loc=true`);
+  if (!res.ok) throw new Error(String(res.status));
+  const d = await res.json();
   const column = (name: string) => (d.fields as string[]).indexOf(name);
   const row = ((d.data || []) as (string | null)[][]).find((r) => r[column("date")]?.replace(/\D/g, "") === stamp);
   if (!row) throw new Error("Not found.");

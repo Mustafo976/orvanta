@@ -1,6 +1,6 @@
 # Third-party notices
 
-Data, maps and services. Generated from src/lib/sources.ts. "Unconfirmed" means the provider's own terms were not verified.
+Data, maps and services. Generated from src/lib/sources.ts; terms read on 24 December 2026.
 
 ## Sentinel-2 cloudless 2016 (EOX)
 - Use: Base map imagery (not NASA imagery)
@@ -58,13 +58,13 @@ Data, maps and services. Generated from src/lib/sources.ts. "Unconfirmed" means 
 
 ## Overpass API (two servers)
 - Use: Hospitals, pharmacies and other places nearby
-- Terms: ODbL; fair use (unconfirmed)
+- Terms: ODbL data; public servers, about 10,000 requests a day
 - Source: https://wiki.openstreetmap.org/wiki/Overpass_API
 - Credit: © OpenStreetMap contributors
 
 ## USGS Earthquake Catalog
 - Use: Earthquakes
-- Terms: US government data (unconfirmed)
+- Terms: US public domain (USGS-produced data); credit requested
 - Source: https://earthquake.usgs.gov/
 - Credit: U.S. Geological Survey
 
@@ -76,43 +76,43 @@ Data, maps and services. Generated from src/lib/sources.ts. "Unconfirmed" means 
 
 ## GDACS
 - Use: Disaster alerts
-- Terms: Indicative information, not for decisions (unconfirmed)
+- Terms: CC BY 4.0 (European Commission legal notice); indicative, not for decisions
 - Source: https://www.gdacs.org/
 - Credit: GDACS (United Nations and European Commission)
 
 ## NOAA NCEI hazards and Climate at a Glance
 - Use: Past disasters, global temperature
-- Terms: US government data (unconfirmed)
+- Terms: US government data
 - Source: https://www.ncei.noaa.gov/
 - Credit: NOAA National Centers for Environmental Information
 
 ## NOAA 20th Century Reanalysis v3
 - Use: Temperature since 1850
-- Terms: Open research data (unconfirmed)
+- Terms: Open research data
 - Source: https://psl.noaa.gov/data/gridded/data.20thC_ReanV3.html
-- Credit: NOAA/CIRES/DOE 20th Century Reanalysis V3, provided by NOAA PSL
+- Credit: NOAA/CIRES/DOE 20th Century Reanalysis V3. Data provided by the NOAA/OAR/PSL, Boulder, Colorado, USA, from their Web site at https://psl.noaa.gov/
 
 ## NASA GISTEMP
 - Use: Global temperature
-- Terms: NASA open data (unconfirmed)
+- Terms: NASA open data
 - Source: https://data.giss.nasa.gov/gistemp/
 - Credit: GISTEMP Team, NASA Goddard Institute for Space Studies
 
 ## NOAA GML
 - Use: Carbon dioxide and methane
-- Terms: US government data (unconfirmed)
+- Terms: US government data
 - Source: https://gml.noaa.gov/ccgg/trends/
-- Credit: NOAA Global Monitoring Laboratory
+- Credit: Data provided by NOAA Global Monitoring Laboratory, Boulder, Colorado, USA (https://gml.noaa.gov)
 
 ## NSIDC Sea Ice Index
 - Use: Arctic sea ice
-- Terms: Open data with citation (unconfirmed)
+- Terms: Open data with citation
 - Source: https://nsidc.org/data/g02135
 - Credit: Fetterer, F., K. Knowles, W. N. Meier, M. Savoie, A. K. Windnagel. Sea Ice Index, Version 4 [G02135]. National Snow and Ice Data Center. https://doi.org/10.7265/a98x-0f50
 
 ## NOAA SWPC
 - Use: Solar flares, aurora, geomagnetic index
-- Terms: US government data (unconfirmed)
+- Terms: US government data
 - Source: https://www.swpc.noaa.gov/
 - Credit: NOAA Space Weather Prediction Center
 

@@ -9,4 +9,7 @@ export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
 export const SITE = "https://orvanta-blush.vercel.app";
 
 /** How we introduce ourselves to the data services. */
-export const USER_AGENT = `ORVANTA/1.6.0 (${SITE}${CONTACT_EMAIL ? `; ${CONTACT_EMAIL}` : ""})`;
+export const USER_AGENT = `ORVANTA/1.6.1 (${SITE}${CONTACT_EMAIL ? `; ${CONTACT_EMAIL}` : ""})`;
+
+/** Our own first-aid instructions stay hidden until a qualified person has reviewed them; official pages are linked instead. */
+export const FIRST_AID_TEXT = process.env.NEXT_PUBLIC_FIRST_AID === "on";

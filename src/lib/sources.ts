@@ -1,5 +1,5 @@
 // The register of outside data. The attribution page shows it, so it cannot drift from the site.
-// "open" marks terms we could not confirm from the provider itself.
+// Terms were read on 24 December 2026. "open" marks terms that could not be confirmed.
 export type Source = { name: string; use: string; url: string; licence: string; credit: string; open?: boolean };
 
 export const SOURCES: Source[] = [
@@ -12,16 +12,16 @@ export const SOURCES: Source[] = [
   { name: "Open-Meteo", use: "Forecast, ERA5 history, air (CAMS), sea", url: "https://open-meteo.com/en/licence", licence: "CC BY 4.0; free API for non-commercial use only", credit: "Weather data by Open-Meteo.com. Air quality: Copernicus Atmosphere Monitoring Service (CAMS). Place search uses GeoNames data (CC BY 4.0)." },
   { name: "MET Norway", use: "Spare forecast", url: "https://api.met.no/doc/TermsOfService", licence: "CC BY 4.0 / NLOD", credit: "Weather data from MET Norway" },
   { name: "Photon (komoot)", use: "Place names, search, spare search nearby", url: "https://photon.komoot.io/", licence: "ODbL data; fair use", credit: "© OpenStreetMap contributors; search by Photon" },
-  { name: "Overpass API (two servers)", use: "Hospitals, pharmacies and other places nearby", url: "https://wiki.openstreetmap.org/wiki/Overpass_API", licence: "ODbL; fair use", credit: "© OpenStreetMap contributors", open: true },
-  { name: "USGS Earthquake Catalog", use: "Earthquakes", url: "https://earthquake.usgs.gov/", licence: "US government data", credit: "U.S. Geological Survey", open: true },
+  { name: "Overpass API (two servers)", use: "Hospitals, pharmacies and other places nearby", url: "https://wiki.openstreetmap.org/wiki/Overpass_API", licence: "ODbL data; public servers, about 10,000 requests a day", credit: "© OpenStreetMap contributors" },
+  { name: "USGS Earthquake Catalog", use: "Earthquakes", url: "https://earthquake.usgs.gov/", licence: "US public domain (USGS-produced data); credit requested", credit: "U.S. Geological Survey" },
   { name: "NASA EONET", use: "Fires, storms, volcanoes", url: "https://eonet.gsfc.nasa.gov/", licence: "NASA open data; linked sources keep their terms", credit: "NASA EONET" },
-  { name: "GDACS", use: "Disaster alerts", url: "https://www.gdacs.org/", licence: "Indicative information, not for decisions", credit: "GDACS (United Nations and European Commission)", open: true },
-  { name: "NOAA NCEI hazards and Climate at a Glance", use: "Past disasters, global temperature", url: "https://www.ncei.noaa.gov/", licence: "US government data", credit: "NOAA National Centers for Environmental Information", open: true },
-  { name: "NOAA 20th Century Reanalysis v3", use: "Temperature since 1850", url: "https://psl.noaa.gov/data/gridded/data.20thC_ReanV3.html", licence: "Open research data", credit: "NOAA/CIRES/DOE 20th Century Reanalysis V3, provided by NOAA PSL", open: true },
-  { name: "NASA GISTEMP", use: "Global temperature", url: "https://data.giss.nasa.gov/gistemp/", licence: "NASA open data", credit: "GISTEMP Team, NASA Goddard Institute for Space Studies", open: true },
-  { name: "NOAA GML", use: "Carbon dioxide and methane", url: "https://gml.noaa.gov/ccgg/trends/", licence: "US government data", credit: "NOAA Global Monitoring Laboratory", open: true },
-  { name: "NSIDC Sea Ice Index", use: "Arctic sea ice", url: "https://nsidc.org/data/g02135", licence: "Open data with citation", credit: "Fetterer, F., K. Knowles, W. N. Meier, M. Savoie, A. K. Windnagel. Sea Ice Index, Version 4 [G02135]. National Snow and Ice Data Center. https://doi.org/10.7265/a98x-0f50", open: true },
-  { name: "NOAA SWPC", use: "Solar flares, aurora, geomagnetic index", url: "https://www.swpc.noaa.gov/", licence: "US government data", credit: "NOAA Space Weather Prediction Center", open: true },
+  { name: "GDACS", use: "Disaster alerts", url: "https://www.gdacs.org/", licence: "CC BY 4.0 (European Commission legal notice); indicative, not for decisions", credit: "GDACS (United Nations and European Commission)" },
+  { name: "NOAA NCEI hazards and Climate at a Glance", use: "Past disasters, global temperature", url: "https://www.ncei.noaa.gov/", licence: "US government data", credit: "NOAA National Centers for Environmental Information" },
+  { name: "NOAA 20th Century Reanalysis v3", use: "Temperature since 1850", url: "https://psl.noaa.gov/data/gridded/data.20thC_ReanV3.html", licence: "Open research data", credit: "NOAA/CIRES/DOE 20th Century Reanalysis V3. Data provided by the NOAA/OAR/PSL, Boulder, Colorado, USA, from their Web site at https://psl.noaa.gov/" },
+  { name: "NASA GISTEMP", use: "Global temperature", url: "https://data.giss.nasa.gov/gistemp/", licence: "NASA open data", credit: "GISTEMP Team, NASA Goddard Institute for Space Studies" },
+  { name: "NOAA GML", use: "Carbon dioxide and methane", url: "https://gml.noaa.gov/ccgg/trends/", licence: "US government data", credit: "Data provided by NOAA Global Monitoring Laboratory, Boulder, Colorado, USA (https://gml.noaa.gov)" },
+  { name: "NSIDC Sea Ice Index", use: "Arctic sea ice", url: "https://nsidc.org/data/g02135", licence: "Open data with citation", credit: "Fetterer, F., K. Knowles, W. N. Meier, M. Savoie, A. K. Windnagel. Sea Ice Index, Version 4 [G02135]. National Snow and Ice Data Center. https://doi.org/10.7265/a98x-0f50" },
+  { name: "NOAA SWPC", use: "Solar flares, aurora, geomagnetic index", url: "https://www.swpc.noaa.gov/", licence: "US government data", credit: "NOAA Space Weather Prediction Center" },
   { name: "NASA/JPL CNEOS", use: "Asteroids and meteors (off until a contact address is set)", url: "https://ssd-api.jpl.nasa.gov/doc/", licence: "JPL API terms", credit: "NASA/JPL-Caltech CNEOS" },
   { name: "GDELT Project", use: "News headlines and links", url: "https://www.gdeltproject.org/about.html", licence: "Free use with citation and link; articles belong to publishers", credit: "GDELT Project" },
   { name: "Wikipedia", use: "Current events, places around a point", url: "https://en.wikipedia.org/wiki/Wikipedia:Reusing_Wikipedia_content", licence: "CC BY-SA 4.0", credit: "Wikipedia contributors" },

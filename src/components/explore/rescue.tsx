@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { distanceKm } from "@/lib/journal";
+import { FIRST_AID_TEXT } from "@/lib/config";
 import { noPlaces, readPlaces, watchPlaces, weekWarnings, writePlaces, type Place } from "@/lib/places";
 import { fetchPointWeather, formatDegrees, todayISO, type PointWeather } from "@/lib/weather";
 import { nearby, RADII, type Found, type Help } from "@/lib/nearby";
@@ -265,6 +266,13 @@ export function AidView({ onNumbers }: { onNumbers: () => void }) {
   const [beating, setBeating] = useState(false);
   // 110 presses a minute, the middle of the advised 100–120.
   useRepeat(beating && topic === "cpr", 545, (s) => s.beep(880, 0.08));
+  if (!FIRST_AID_TEXT) return (
+    <>
+      <button className="ov-btn-main" onClick={onNumbers}>📞 {t("s.v.numbers")}</button>
+      <ul className="ov-do">{AID.map((id) => <li key={id}>{AID_ICON[id]} <a href={AID_SOURCE[id]} target="_blank" rel="noreferrer">{t(`s.aid.${id}`)} · {new URL(AID_SOURCE[id]).hostname} ↗</a></li>)}</ul>
+    </>
+  );
+
   return (
     <>
       <button className="ov-big is-red" onClick={onNumbers}>📞 {t("s.callFirst")}</button>

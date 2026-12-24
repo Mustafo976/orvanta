@@ -1,4 +1,4 @@
-const CACHE_NAME = "orvanta-v7";
+const CACHE_NAME = "orvanta-v9";
 const APP_SHELL = ["/offline.html", "/manifest.json", "/favicon.svg", "/logo-orvanta.svg", "/logo-mark.svg"];
 
 self.addEventListener("install", (event) => {

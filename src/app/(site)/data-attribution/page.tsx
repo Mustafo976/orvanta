@@ -27,6 +27,8 @@ export default async function DataAttributionPage() {
               ["NOAA NCEI Climate at a Glance / NASA GISTEMP", "https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/"],
               ["USGS Earthquake Catalog", "https://earthquake.usgs.gov/"],
               ["NASA EONET", "https://eonet.gsfc.nasa.gov/"],
+              ["OpenStreetMap contributors (ODbL) via Overpass API: hospitals, pharmacies and other places nearby", "https://www.openstreetmap.org/copyright"],
+              ["Nominatim (OpenStreetMap Foundation): address search and the spare search for places nearby", "https://operations.osmfoundation.org/policies/nominatim/"],
               ["MET Norway Weather API: spare forecast source, CC BY 4.0", "https://api.met.no/"],
               ["NASA POWER: daily history from 1981", "https://power.larc.nasa.gov/"],
               ["Wikipedia: list of emergency telephone numbers, CC BY-SA 4.0", "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"],

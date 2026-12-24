@@ -4,7 +4,11 @@ import { useState, useSyncExternalStore } from "react";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { BAG, EMERGENCY, HAZARDS, HAZARD_ICON, hazardOf, type Hazard } from "@/lib/emergency";
 import { distanceKm } from "@/lib/journal";
+import { AidView, NearbyView, PlacesView, SosView, type HelpMap } from "./rescue";
 import type { Shown } from "./MapView";
+
+const VIEWS = [["sos", "🆘"], ["aid", "🩹"], ["nearby", "🏥"], ["numbers", "📞"], ["places", "🏠"], ["around", "📡"], ["guide", "📘"], ["bag", "🎒"]] as const;
+type View = (typeof VIEWS)[number][0];
 
 const BAG_STORE = "orvanta-bag-v1";
 const listeners = new Set<() => void>();
@@ -12,18 +16,19 @@ const readBag = () => { try { return localStorage.getItem(BAG_STORE) ?? ""; } ca
 const watchBag = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 
 /** Which way to look from here: an arrow on an eight-point compass. */
-function arrow(lat: number, lon: number, toLat: number, toLon: number) {
+export function arrow(lat: number, lon: number, toLat: number, toLon: number) {
   const r = Math.PI / 180;
   const y = Math.sin((toLon - lon) * r) * Math.cos(toLat * r);
   const x = Math.cos(lat * r) * Math.sin(toLat * r) - Math.sin(lat * r) * Math.cos(toLat * r) * Math.cos((toLon - lon) * r);
   return ["⬆️", "↗️", "➡️", "↘️", "⬇️", "↙️", "⬅️", "↖️"][Math.round((Math.atan2(y, x) / r + 360) / 45) % 8];
 }
 
-export function SafetyPanel({ lat, lon, place, country, events, onEvent }: {
+export function SafetyPanel({ lat, lon, place, country, events, onEvent, start, onMap }: {
   lat: number; lon: number; place: string; country: string | null; events: Shown[]; onEvent: (e: Shown) => void;
+  start?: View; onMap: (found: HelpMap) => void;
 }) {
   const { t, locale, formatNumber } = useI18n();
-  const [tab, setTab] = useState<"numbers" | "around" | "guide" | "bag">("numbers");
+  const [tab, setTab] = useState<View | null>(start ?? null);
   const [picked, setPicked] = useState<string | null>(null);
   const [hazard, setHazard] = useState<Hazard>("quake");
   const bag = useSyncExternalStore(watchBag, readBag, () => "").split(",").filter(Boolean);
@@ -46,11 +51,23 @@ export function SafetyPanel({ lat, lon, place, country, events, onEvent }: {
 
   return (
     <>
-      <div className="ov-chips">
-        {(["numbers", "around", "guide", "bag"] as const).map((id) => (
-          <button key={id} className={tab === id ? "is-on" : ""} onClick={() => setTab(id)}>{t(`h.tab.${id}`)}</button>
-        ))}
-      </div>
+      {tab === null ? (
+        <div className="ov-hub">
+          {VIEWS.map(([id, icon]) => (
+            <button key={id} className={id === "sos" ? "is-sos" : ""} onClick={() => setTab(id)}>
+              <i>{icon}</i>
+              <b>{t(`s.v.${id}`)}</b>
+              <small>{t(`s.v.${id}.d`)}</small>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <button className="ov-back" onClick={() => setTab(null)}><bdi className="ov-more">‹</bdi> {t(`s.v.${tab}`)}</button>
+      )}
+      {tab === "sos" && <SosView lat={lat} lon={lon} place={place} />}
+      {tab === "aid" && <AidView onNumbers={() => setTab("numbers")} />}
+      {tab === "nearby" && <NearbyView lat={lat} lon={lon} place={place} onMap={onMap} />}
+      {tab === "places" && <PlacesView lat={lat} lon={lon} place={place} events={events} onEvent={onEvent} />}
 
       {tab === "numbers" && (
         <>

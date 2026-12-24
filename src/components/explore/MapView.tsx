@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { colorAt, field, formatValue } from "@/lib/layers";
 import type { Grid } from "@/lib/weather";
 import type { Label } from "@/app/api/places/route";
-import { AuroraLayer, Night, Plates, Ruler, Sites } from "./map-extras";
+import { AuroraLayer, Night, Plates, Ruler, Sites, type Mark } from "./map-extras";
 import type { Aurora } from "@/app/api/aurora/route";
 import type { Site } from "@/app/api/sites/route";
 
@@ -224,7 +224,7 @@ export default function MapView({
   words: { source: string; save: string; share: string; more: string };
   onSave: (e: Shown) => void; onShare: (e: Shown) => void; onMore: (e: Shown) => void;
   /** Day of the night shadow, or null to hide it. */
-  night: string | null; aurora: Aurora | null; plates: boolean; sites: { list: Site[]; color: string }[]; ruler: [number, number][]; onSite: (s: Site) => void;
+  night: string | null; aurora: Aurora | null; plates: boolean; sites: { list: Mark[]; color: string; fit?: [number, number][] }[]; ruler: [number, number][]; onSite: (s: Site) => void;
 }) {
   const view = useCallback((v: View) => onView(v), [onView]);
   const [moved, setMoved] = useState(0);
@@ -255,7 +255,7 @@ export default function MapView({
       {night && <Night date={night} />}
       {aurora && <AuroraLayer data={aurora} />}
       {plates && <Plates center={center} />}
-      {sites.map((group) => <Sites key={group.color} sites={group.list} color={group.color} center={center} moreLabel={words.more} onPick={onSite} />)}
+      {sites.map((group) => <Sites key={group.color} sites={group.list} color={group.color} fit={group.fit} center={center} moreLabel={words.more} onPick={onSite} />)}
       <Ruler points={ruler} />
       {events.map((e) => (
         <Marker key={e.id} position={[e.lat, nearLon(e.lon, center)]} icon={eventIcon(e)}>

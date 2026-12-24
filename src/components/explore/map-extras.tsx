@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CircleMarker, ImageOverlay, Polygon, Polyline, Popup, Tooltip } from "react-leaflet";
+import { CircleMarker, ImageOverlay, Polygon, Polyline, Popup, Tooltip, useMap } from "react-leaflet";
 import { nightPolygon } from "@/lib/astro";
 import type { Aurora } from "@/app/api/aurora/route";
 import type { Site } from "@/app/api/sites/route";
@@ -69,15 +69,33 @@ export function Plates({ center }: { center: number }) {
   return <Polyline positions={shown} pathOptions={{ color: "#ff5a36", weight: 1.6, opacity: 0.85 }} interactive={false} />;
 }
 
-export function Sites({ sites, color, center, moreLabel, onPick }: { sites: Site[]; color: string; center: number; moreLabel: string; onPick: (s: Site) => void }) {
+/** A mapped point; places that help also carry directions and a phone. */
+export type Mark = Site & { route?: string; phone?: string };
+
+/** Brings a set of found places into view once. */
+function Fit({ points }: { points: [number, number][] }) {
+  const map = useMap();
+  const key = JSON.stringify(points);
+  useEffect(() => {
+    const list = JSON.parse(key) as [number, number][];
+    if (list.length) map.fitBounds(list, { padding: [50, 50], maxZoom: 15 });
+  }, [key, map]);
+  return null;
+}
+
+export function Sites({ sites, color, center, moreLabel, onPick, fit }: { sites: Mark[]; color: string; center: number; moreLabel: string; onPick: (s: Site) => void; fit?: [number, number][] }) {
   return (
     <>
+      {fit && <Fit points={fit} />}
       {sites.map((s) => (
         <CircleMarker key={`${s.name}-${s.lat}-${s.lon}`} center={[s.lat, nearLon(s.lon, center)]} radius={6} pathOptions={{ color: "#fff", weight: 1.5, fillColor: color, fillOpacity: 0.95 }} bubblingMouseEvents={false}>
           <Popup>
             <div style={{ fontSize: 12 }} dir="auto">
               <strong>{s.name}</strong>
-              <div className="ov-pop"><button className="is-main" onClick={() => onPick(s)}>{moreLabel}</button></div>
+              <div className="ov-pop">
+                {s.route ? <a href={s.route} target="_blank" rel="noreferrer">🧭</a> : <button className="is-main" onClick={() => onPick(s)}>{moreLabel}</button>}
+                {s.phone && <a href={`tel:${s.phone.replace(/[^+\d]/g, "")}`} dir="ltr">📞 {s.phone}</a>}
+              </div>
             </div>
           </Popup>
         </CircleMarker>

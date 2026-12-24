@@ -22,6 +22,7 @@ import { CenterPanel, type Tool } from "./center";
 import { PassportPanel } from "./passport";
 import { DocumentPanel } from "./document";
 import { SafetyPanel } from "./safety";
+import type { HelpMap } from "./rescue";
 import { ComparePanel, TodayPanel } from "./today";
 import { areaKm2 } from "@/lib/astro";
 import { distanceKm } from "@/lib/journal";
@@ -215,7 +216,18 @@ function Workspace({ userId }: { userId: string | null }) {
     }
     return () => controller.abort();
   }, [chosen, locale, notify, t]);
-  const siteGroups = useMemo(() => COLLECTIONS.filter(([id]) => chosen.includes(id)).map(([id, color]) => ({ color, list: sites[`${id}|${locale}`] ?? [] })), [chosen, sites, locale]);
+  // Places that help, shown on the map after a nearby search.
+  const [helpMap, setHelpMap] = useState<HelpMap | null>(null);
+  const siteGroups = useMemo(() => {
+    const groups: { color: string; list: (Site & { route?: string; phone?: string })[]; fit?: [number, number][] }[] =
+      COLLECTIONS.filter(([id]) => chosen.includes(id)).map(([id, color]) => ({ color, list: sites[`${id}|${locale}`] ?? [] }));
+    if (helpMap) {
+      const list = helpMap.list.map((p) => ({ name: p.name || t(`s.${helpMap.kind}`), lat: p.lat, lon: p.lon, phone: p.phone, route: `https://www.openstreetmap.org/directions?route=%3B${p.lat}%2C${p.lon}` }));
+      groups.push({ color: "#c62828", list, fit: [helpMap.origin, ...helpMap.list.slice(0, 10).map((p) => [p.lat, p.lon] as [number, number])] });
+      groups.push({ color: "#1769ff", list: [{ name: t("s.youHere"), lat: helpMap.origin[0], lon: helpMap.origin[1] }] });
+    }
+    return groups;
+  }, [chosen, sites, locale, helpMap, t]);
 
   const activeLayers = useMemo(() => [layers.sat && "truecolor", layers.ndvi && "ndvi"].filter(Boolean) as string[], [layers.sat, layers.ndvi]);
   const research = useResearch({ userId, lat, lon, placeName, imageryDate: date, activeLayers, notify });
@@ -552,6 +564,13 @@ function Workspace({ userId }: { userId: string | null }) {
           <button onClick={() => setRuler(null)} aria-label={t("common.close")}><X size={14} /></button>
         </div>
       )}
+      {helpMap && (
+        <div className="ov-ruler" role="status">
+          <span>{t(`s.${helpMap.kind}`)}: <b dir="ltr">{helpMap.list.length}</b></span>
+          <button onClick={() => open("safety")}>{t("s.list")}</button>
+          <button onClick={() => setHelpMap(null)} aria-label={t("common.close")}><X size={14} /></button>
+        </div>
+      )}
       {(gridBusy || eventsLoading) && <div className="ov-busy" role="status">{t("common.loading")}</div>}
       {toast && <button className="ov-toast" onClick={() => setToast(null)} role="status">{toast}</button>}
 
@@ -622,7 +641,7 @@ function Workspace({ userId }: { userId: string | null }) {
           {panel === "center" && <CenterPanel events={shownEvents} loading={eventsLoading} onTool={openTool} onEvent={showDetail} onEvents={() => open("events")} />}
           {panel === "passport" && <PassportPanel lat={lat} lon={lon} place={placeName || coords} />}
           {panel === "document" && <DocumentPanel lat={lat} lon={lon} date={date} place={placeName || coords} weather={weather} events={shownEvents} />}
-          {panel === "safety" && <SafetyPanel lat={lat} lon={lon} place={placeName || coords} country={countryCode} events={shownEvents} onEvent={showDetail} />}
+          {panel === "safety" && <SafetyPanel lat={lat} lon={lon} place={placeName || coords} country={countryCode} events={shownEvents} onEvent={showDetail} start={helpMap ? "nearby" : undefined} onMap={(found) => { setHelpMap(found); setPanel(null); }} />}
           {panel === "today" && <TodayPanel lat={lat} lon={lon} place={placeName || coords} country={countryCode} />}
           {panel === "compare" && <ComparePanel lat={lat} lon={lon} place={placeName || coords} />}
           {panel === "history" && <HistoryPanel lat={lat} lon={lon} place={placeName || coords} month={Number(date.slice(5, 7))} onYear={(y) => { setDate(withYear(date, y)); close(); }} />}
